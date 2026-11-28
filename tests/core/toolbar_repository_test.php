@@ -273,6 +273,8 @@ class toolbar_repository_test extends acp_base
 			'posting visibility' => ['sync_visibility', [], 'UPDATE ON phpbb_bbcodes WHEN NEW.display_on_posting = 1', ['more', 'more'], 1, [1]],
 			'BBCode registration' => ['sync_bbcode', [13, 'renamed=', true], 'UPDATE ON phpbb_abbc3_toolbar WHEN NEW.button_key = \'bbcode:renamed\'', ['more'], 0, [1]],
 			'group replacement' => ['set_group_ids', [15, [2, 3]], 'INSERT ON phpbb_abbc3_bbcode_groups WHEN NEW.group_id = 3', ['more', 'more'], 0, [2, 3]],
+			'BBCode removal group delete' => ['remove_bbcode', [15], 'DELETE ON phpbb_abbc3_bbcode_groups WHEN OLD.bbcode_id = 15', ['more', 'more'], 0, []],
+			'BBCode removal toolbar delete' => ['remove_bbcode', [15], 'DELETE ON phpbb_abbc3_toolbar WHEN OLD.bbcode_id = 15', ['more', 'more'], 0, []],
 		];
 	}
 
@@ -289,6 +291,7 @@ class toolbar_repository_test extends acp_base
 		$this->insert_button('bbcode:font', 13, 'more', 1, 'font');
 		$this->insert_button('bbcode:duplicate', 13, 'more', 2, 'font');
 		$this->insert_button('bbcode:highlight', 14, 'hidden', 1, 'highlight');
+		$this->insert_button('bbcode:align', 15, 'more', 1, 'align');
 		$this->db->sql_query('UPDATE ' . BBCODES_TABLE . ' SET display_on_posting = 0 WHERE bbcode_id = 13');
 		$before = $this->repository_state();
 		$this->db->sql_query("CREATE TRIGGER abbc3_reject_write BEFORE $trigger BEGIN SELECT RAISE(ABORT, 'ABBC3 test rejected write'); END");
@@ -322,6 +325,7 @@ class toolbar_repository_test extends acp_base
 		self::assertSame($placements, array_column($this->get_toolbar_rows(13), 'placement'));
 		self::assertSame($display, (int) $this->get_display_state(13));
 		self::assertSame($groups, $this->repository->get_group_ids(15));
+		self::assertSame($method === 'remove_bbcode' ? [] : ['bbcode:align'], array_column($this->get_toolbar_rows(15), 'button_key'));
 		if ($method === 'sync_bbcode')
 		{
 			self::assertSame('bbcode:renamed', $this->get_toolbar_rows(13)[0]['button_key']);
@@ -333,6 +337,7 @@ class toolbar_repository_test extends acp_base
 		return [
 			$this->get_toolbar_rows(13),
 			$this->get_toolbar_rows(14),
+			$this->get_toolbar_rows(15),
 			(int) $this->get_display_state(13),
 			(int) $this->get_display_state(14),
 			(new toolbar_repository($this->db, 'phpbb_'))->get_group_ids(15),

@@ -420,10 +420,14 @@ class toolbar_repository
 		try
 		{
 			$this->db->sql_query('DELETE FROM ' . $this->groups_table . ' WHERE bbcode_id = ' . (int) $bbcode_id);
+			$rows = [];
 			foreach (array_unique(array_filter(array_map('intval', $group_ids))) as $group_id)
 			{
-				$row = ['bbcode_id' => (int) $bbcode_id, 'group_id' => $group_id];
-				$this->db->sql_query('INSERT INTO ' . $this->groups_table . ' ' . $this->db->sql_build_array('INSERT', $row));
+				$rows[] = ['bbcode_id' => (int) $bbcode_id, 'group_id' => $group_id];
+			}
+			if ($rows)
+			{
+				$this->db->sql_multi_insert($this->groups_table, $rows);
 			}
 			$this->db->sql_transaction('commit');
 		}
@@ -435,16 +439,27 @@ class toolbar_repository
 	}
 
 	/**
-	 * Delete a custom BBCode’s toolbar entries and group assignments.
+	 * Delete a custom BBCode’s toolbar entries and group assignments in one transaction.
 	 *
 	 * @param int $bbcode_id Custom BBCode ID
 	 * @return void
+	 * @throws \Throwable If deleting the toolbar entries or group assignments fails
 	 */
 	public function remove_bbcode($bbcode_id)
 	{
 		$this->layout = $this->group_ids = $this->group_rules = null;
-		$this->db->sql_query('DELETE FROM ' . $this->groups_table . ' WHERE bbcode_id = ' . (int) $bbcode_id);
-		$this->db->sql_query('DELETE FROM ' . $this->toolbar_table . ' WHERE bbcode_id = ' . (int) $bbcode_id);
+		$this->db->sql_transaction('begin');
+		try
+		{
+			$this->db->sql_query('DELETE FROM ' . $this->groups_table . ' WHERE bbcode_id = ' . (int) $bbcode_id);
+			$this->db->sql_query('DELETE FROM ' . $this->toolbar_table . ' WHERE bbcode_id = ' . (int) $bbcode_id);
+			$this->db->sql_transaction('commit');
+		}
+		catch (\Throwable $e)
+		{
+			$this->db->sql_transaction('rollback');
+			throw $e;
+		}
 	}
 
 	/**
