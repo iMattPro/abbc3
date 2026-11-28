@@ -68,6 +68,7 @@ $lang = array_merge($lang, array(
 	// Utility BBCodes
 	'ABBC3_PLAIN_BBCODE'		=> 'Poista kaikki BBCodet valitusta tekstistä',
 	'ABBC3_NOSELECT_ERROR'		=> 'Tekstiä ei ollut valittuna.',
+	'ABBC3_TOOLBAR_LABEL'	=> 'BBCode-työkalurivi',
 	'ABBC3_MORE_BUTTONS'	=> 'Lisää',
 	'ABBC3_MORE_BUTTONS_SHOW'	=> 'Näytä lisää BBCode-painikkeita',
 	'ABBC3_MORE_BUTTONS_HIDE'	=> 'Piilota ylimääräiset BBCode-painikkeet',

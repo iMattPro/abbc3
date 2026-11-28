@@ -68,6 +68,7 @@ $lang = array_merge($lang, array(
 	// Utility BBCodes
 	'ABBC3_PLAIN_BBCODE'		=> 'Очистить выделенный текст от BBCode',
 	'ABBC3_NOSELECT_ERROR'		=> 'Пожалуйста, сначала выделите текст.',
+	'ABBC3_TOOLBAR_LABEL'	=> 'Панель инструментов ББ-кодов',
 	'ABBC3_MORE_BUTTONS'	=> 'Ещё',
 	'ABBC3_MORE_BUTTONS_SHOW'	=> 'Показать дополнительные кнопки ББ-кодов',
 	'ABBC3_MORE_BUTTONS_HIDE'	=> 'Скрыть дополнительные кнопки ББ-кодов',

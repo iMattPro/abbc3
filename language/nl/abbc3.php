@@ -69,6 +69,7 @@ $lang = array_merge($lang, array(
 	// Utility BBCodes
 	'ABBC3_PLAIN_BBCODE'		=> 'Verwijder alle BBcode-tags van de geselecteerde tekst',
 	'ABBC3_NOSELECT_ERROR'		=> 'Er is geen tekst geselecteerd.',
+	'ABBC3_TOOLBAR_LABEL'	=> 'BBCode-werkbalk',
 	'ABBC3_MORE_BUTTONS'	=> 'Meer',
 	'ABBC3_MORE_BUTTONS_SHOW'	=> 'Meer BBCode-knoppen weergeven',
 	'ABBC3_MORE_BUTTONS_HIDE'	=> 'Extra BBCode-knoppen verbergen',

@@ -69,6 +69,7 @@ $lang = array_merge($lang, array(
 	// Utility BBCodes
 	'ABBC3_PLAIN_BBCODE'		=> 'Eemalda kõik BBkoodi märgendid valitud tekstist',
 	'ABBC3_NOSELECT_ERROR'		=> 'Teksti ei valitud.',
+	'ABBC3_TOOLBAR_LABEL'	=> 'BBCode’i tööriistariba',
 	'ABBC3_MORE_BUTTONS'	=> 'Veel',
 	'ABBC3_MORE_BUTTONS_SHOW'	=> 'Kuva täiendavad BBCode’i nupud',
 	'ABBC3_MORE_BUTTONS_HIDE'	=> 'Peida täiendavad BBCode’i nupud',

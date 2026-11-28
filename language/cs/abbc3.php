@@ -68,6 +68,7 @@ $lang = array_merge($lang, array(
 	// Utility BBCodes
 	'ABBC3_PLAIN_BBCODE'		=> 'Odstraní všechny BBCode značky z vybraného textu',
 	'ABBC3_NOSELECT_ERROR'		=> 'Není vybrán žádný text.',
+	'ABBC3_TOOLBAR_LABEL'	=> 'Lišta nástrojů BBCode',
 	'ABBC3_MORE_BUTTONS'	=> 'Další',
 	'ABBC3_MORE_BUTTONS_SHOW'	=> 'Zobrazit další tlačítka BBCode',
 	'ABBC3_MORE_BUTTONS_HIDE'	=> 'Skrýt další tlačítka BBCode',

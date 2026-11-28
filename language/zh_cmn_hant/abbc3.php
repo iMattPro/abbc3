@@ -68,6 +68,7 @@ $lang = array_merge($lang, array(
 	// Utility BBCodes
 	'ABBC3_PLAIN_BBCODE'		=> '移除BBCode碼',
 	'ABBC3_NOSELECT_ERROR'		=> '未選擇文字',
+	'ABBC3_TOOLBAR_LABEL'	=> 'BBCode 工具列',
 	'ABBC3_MORE_BUTTONS'	=> '更多',
 	'ABBC3_MORE_BUTTONS_SHOW'	=> '顯示更多 BBCode 按鈕',
 	'ABBC3_MORE_BUTTONS_HIDE'	=> '隱藏額外的 BBCode 按鈕',

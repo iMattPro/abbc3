@@ -68,6 +68,7 @@ $lang = array_merge($lang, array(
 	// Utility BBCodes
 	'ABBC3_PLAIN_BBCODE'		=> 'Remover todas as tags BBCode do texto selecionado',
 	'ABBC3_NOSELECT_ERROR'		=> 'Nenhum texto foi selecionado.',
+	'ABBC3_TOOLBAR_LABEL'	=> 'Barra de ferramentas do BBCode',
 	'ABBC3_MORE_BUTTONS'	=> 'Mais',
 	'ABBC3_MORE_BUTTONS_SHOW'	=> 'Mostrar botões de BBCode adicionais',
 	'ABBC3_MORE_BUTTONS_HIDE'	=> 'Ocultar botões de BBCode adicionais',

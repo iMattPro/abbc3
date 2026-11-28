@@ -69,6 +69,7 @@ $lang = array_merge($lang, array(
 	// Utility BBCodes
 	'ABBC3_PLAIN_BBCODE'		=> 'Radera all BBcode taggar från makerad text',
 	'ABBC3_NOSELECT_ERROR'		=> 'Ingen text var makerad.',
+	'ABBC3_TOOLBAR_LABEL'	=> 'Verktygsfält för BBCode',
 	'ABBC3_MORE_BUTTONS'	=> 'Fler',
 	'ABBC3_MORE_BUTTONS_SHOW'	=> 'Visa fler BBCode-knappar',
 	'ABBC3_MORE_BUTTONS_HIDE'	=> 'Dölj extra BBCode-knappar',

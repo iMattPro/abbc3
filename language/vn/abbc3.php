@@ -70,6 +70,7 @@ $lang = array_merge($lang, array(
 	// Utility BBCodes
 	'ABBC3_PLAIN_BBCODE'		=> 'Loại bỏ hết các BBCode khỏi đoạn văn đã bôi đen',
 	'ABBC3_NOSELECT_ERROR'		=> 'Bạn chưa bôi đen đoạn văn nào.',
+	'ABBC3_TOOLBAR_LABEL'	=> 'Thanh công cụ BBCode',
 	'ABBC3_MORE_BUTTONS'	=> 'Thêm',
 	'ABBC3_MORE_BUTTONS_SHOW'	=> 'Hiện thêm các nút BBCode',
 	'ABBC3_MORE_BUTTONS_HIDE'	=> 'Ẩn các nút BBCode bổ sung',

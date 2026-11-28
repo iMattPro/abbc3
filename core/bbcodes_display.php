@@ -77,7 +77,7 @@ class bbcodes_display
 	/**
 	 * Display allowed custom BBCodes with icons
 	 *
-	 * Uses GIF images named exactly the same as the bbcode_tag
+	 * Uses images named exactly the same as the bbcode_tag
 	 *
 	 * @param array $custom_tags Template data of the bbcode
 	 * @param array $row         The data of the bbcode

@@ -28,6 +28,7 @@ class bbcode_editor_test extends \phpbb_functional_test_case
 	protected function setUp(): void
 	{
 		parent::setUp();
+		$this->add_lang_ext('vse/abbc3', 'abbc3');
 		$this->get_db();
 		$this->db->sql_query("UPDATE " . self::$config['table_prefix'] . "abbc3_toolbar SET font_icon = 'star', icon = 'glow' WHERE button_key = 'bbcode:glow'");
 		$this->db->sql_query("UPDATE " . self::$config['table_prefix'] . "abbc3_toolbar SET font_icon = '', icon = '' WHERE button_key = 'bbcode:fade'");
@@ -125,7 +126,8 @@ class bbcode_editor_test extends \phpbb_functional_test_case
 	protected function run_checks($crawler)
 	{
 		self::assertGreaterThan(0, $crawler->filter('[data-abbc3-toolbar]')->count());
-		self::assertGreaterThan(0, $crawler->filter('[role="toolbar"]')->count());
+		$toolbar = $crawler->filter('.abbc3-toolbar__surface[role="toolbar"]');
+		self::assertSame($this->lang('ABBC3_TOOLBAR_LABEL'), $toolbar->attr('aria-label'));
 		self::assertGreaterThan(0, $crawler->filter('[data-abbc3-more-toggle]')->count());
 		self::assertGreaterThan(0, $crawler->filter('[data-abbc3-more-tray]')->count());
 		self::assertGreaterThan(0, $crawler->filter('.abbc3-control__icon[src*="/images/icons/"]')->count());

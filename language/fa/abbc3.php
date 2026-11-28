@@ -69,6 +69,7 @@ $lang = array_merge($lang, array(
 	// Utility BBCodes
 	'ABBC3_PLAIN_BBCODE'		=> 'همه بی بی کد ها را از متن حذف کنید',
 	'ABBC3_NOSELECT_ERROR'		=> 'متنی انتخاب نشد',
+	'ABBC3_TOOLBAR_LABEL'	=> 'نوار ابزار BBCode',
 	'ABBC3_MORE_BUTTONS'	=> 'بیشتر',
 	'ABBC3_MORE_BUTTONS_SHOW'	=> 'نمایش دکمه‌های بیشتر BBCode',
 	'ABBC3_MORE_BUTTONS_HIDE'	=> 'پنهان کردن دکمه‌های اضافی BBCode',

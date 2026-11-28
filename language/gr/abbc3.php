@@ -70,6 +70,7 @@ $lang = array_merge($lang, array(
 	// Utility BBCodes
 	'ABBC3_PLAIN_BBCODE'		=> 'Αφαίρεση όλων των BBCode ετικετών από το επιλεγμένο κείμενο',
 	'ABBC3_NOSELECT_ERROR'		=> 'Δεν έχει επιλεχθεί κείμενο.',
+	'ABBC3_TOOLBAR_LABEL'	=> 'Γραμμή εργαλείων BBCode',
 	'ABBC3_MORE_BUTTONS'	=> 'Περισσότερα',
 	'ABBC3_MORE_BUTTONS_SHOW'	=> 'Εμφάνιση επιπλέον κουμπιών BBCode',
 	'ABBC3_MORE_BUTTONS_HIDE'	=> 'Απόκρυψη επιπλέον κουμπιών BBCode',

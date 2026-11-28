@@ -69,6 +69,7 @@ $lang = array_merge($lang, array(
 	// Utility BBCodes
 	'ABBC3_PLAIN_BBCODE'		=> 'Seçilen metinden tüm BBCode etiketlerini kaldır',
 	'ABBC3_NOSELECT_ERROR'		=> 'Hiç bir metin seçilmedi.',
+	'ABBC3_TOOLBAR_LABEL'	=> 'BBCode araç çubuğu',
 	'ABBC3_MORE_BUTTONS'	=> 'Daha fazla',
 	'ABBC3_MORE_BUTTONS_SHOW'	=> 'Ek BBCode düğmelerini göster',
 	'ABBC3_MORE_BUTTONS_HIDE'	=> 'Ek BBCode düğmelerini gizle',
