@@ -62,29 +62,31 @@
 	gap: 8px;
 }
 
-.abbc3-setting-row > div > strong,
-.abbc3-setting-row > div > h3 {
+/* Use the form ID where the ACP theme's generic content rules can override components. */
+form#abbc3_settings .abbc3-setting-row > div > strong,
+form#abbc3_settings .abbc3-setting-row > div > h3 {
 	display: block;
 	margin: 0;
-	color: #333;
+	color: inherit;
 	font-family: inherit;
 	font-size: 1em;
 	line-height: 1.2;
 }
 
-.abbc3-setting-row h3 label {
+form#abbc3_settings .abbc3-setting-row h3 label {
 	padding: 0;
 	font-size: inherit;
+	line-height: inherit;
 }
 
-.abbc3-setting-row p {
+form#abbc3_settings .abbc3-setting-row p {
 	margin: 3px 0 0;
 	font-size: 0.9em;
 	line-height: 1.35;
-	color: #666;
+	color: inherit;
 }
 
-.abbc3-switch {
+form#abbc3_settings .abbc3-switch {
 	position: relative;
 	display: inline-flex;
 	flex: 0 0 auto;
@@ -105,9 +107,18 @@
 	border: 0;
 }
 
-.abbc3-switch input {
+/* Clip the native inputs while keeping them focusable and out of layout.
+ * The maximum also caps widths forced by ACP themes with !important. */
+form#abbc3_settings .abbc3-switch > input,
+form#abbc3_settings .abbc3-format-picker input {
 	position: absolute;
-	opacity: 0;
+	inline-size: 1px;
+	max-inline-size: 1px;
+	block-size: 1px;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	clip-path: inset(50%);
 }
 
 .abbc3-switch > span[aria-hidden] {
@@ -179,6 +190,13 @@
 	color: #333;
 }
 
+form#abbc3_settings .abbc3-composer-title + p,
+form#abbc3_settings .abbc3-font-picker p,
+form#abbc3_settings .abbc3-live-preview .abbc3-live-preview__hint {
+	font-size: 0.85em;
+	line-height: 1.4;
+}
+
 .abbc3-live-preview__hint {
 	margin: 4px 0 8px;
 	color: #666;
@@ -237,15 +255,12 @@
 	border-radius: 4px;
 }
 
-.abbc3-format-picker label {
+form#abbc3_settings .abbc3-format-picker label {
 	position: relative;
 	cursor: pointer;
 	padding: 0;
-}
-
-.abbc3-format-picker input {
-	position: absolute;
-	opacity: 0;
+	font-size: 0.85em;
+	line-height: normal;
 }
 
 .abbc3-format-picker span {
@@ -253,6 +268,7 @@
 	padding: 3px 8px;
 	font-size: 11px;
 	font-weight: bold;
+	color: #333;
 	background: #fff;
 }
 
@@ -269,8 +285,10 @@
 	box-shadow: inset 0 0 0 2px #003d66;
 }
 
-.abbc3-composer-title {
+form#abbc3_settings .abbc3-composer-title {
 	margin: 16px 0 4px;
+	font-size: 1.4em;
+	line-height: normal;
 }
 
 .abbc3-label {
@@ -323,6 +341,11 @@
 	display: block;
 }
 
+form#abbc3_settings .abbc3-inspector label {
+	font-size: 0.85em;
+	line-height: normal;
+}
+
 .abbc3-inspector__identity strong,
 .abbc3-inspector__identity small {
 	overflow: hidden;
@@ -330,9 +353,11 @@
 	white-space: nowrap;
 }
 
-.abbc3-inspector__identity small {
+form#abbc3_settings .abbc3-inspector .abbc3-inspector__identity small {
 	margin-top: 2px;
 	color: #667;
+	font-size: inherit;
+	line-height: normal;
 }
 
 .abbc3-inspector__icon,
@@ -473,12 +498,13 @@
 	background: transparent;
 }
 
-.abbc3-font-picker label {
+form#abbc3_settings .abbc3-font-picker label {
 	display: block;
 	margin-bottom: 4px;
 	padding: 0;
 	font-size: 0.9em;
 	font-weight: bold;
+	line-height: normal;
 }
 
 .abbc3-font-picker input[type="search"],
@@ -492,16 +518,18 @@
 	resize: vertical;
 }
 
-.abbc3-font-picker ul {
+form#abbc3_settings .abbc3-font-picker ul {
 	display: flex;
 	flex-wrap: wrap;
 	gap: 4px;
 	margin: 6px 0 0;
 	padding: 0;
+	font-size: inherit;
+	line-height: normal;
 	list-style: none;
 }
 
-.abbc3-font-picker ul[hidden] {
+form#abbc3_settings .abbc3-font-picker ul[hidden] {
 	display: none;
 }
 
@@ -543,12 +571,12 @@
 	color: #b00;
 }
 
-.abbc3-setting-row .abbc3-integration-status {
+form#abbc3_settings .abbc3-setting-row .abbc3-integration-status {
 	margin: 0;
 	font-weight: bold;
 }
 
-.abbc3-setting-row[data-enabled="true"] .abbc3-integration-status {
+form#abbc3_settings .abbc3-setting-row[data-enabled="true"] .abbc3-integration-status {
 	color: #16803c;
 }
 
@@ -566,11 +594,14 @@
 	border-radius: 5px;
 }
 
-.abbc3-composer-column h3 {
+form#abbc3_settings .abbc3-composer-column h3 {
 	display: flex;
 	justify-content: space-between;
 	margin: 0 0 6px;
 	padding: 0 2px;
+	color: #333;
+	font-size: 1.2em;
+	line-height: 1.2;
 }
 
 .abbc3-column-count {
@@ -590,10 +621,12 @@
 	box-shadow: 0 0 0 2px rgba(10, 142, 208, 0.18);
 }
 
-.abbc3-composer-list {
+form#abbc3_settings .abbc3-composer .abbc3-composer-list {
 	min-height: 180px;
 	margin: 0;
 	padding: 2px;
+	font-size: inherit;
+	line-height: normal;
 	list-style: none;
 	border: 1px dashed transparent;
 	border-radius: 4px;
@@ -718,7 +751,7 @@
 		grid-template-columns: 1fr;
 	}
 
-	.abbc3-composer-list {
+	form#abbc3_settings .abbc3-composer .abbc3-composer-list {
 		min-height: 54px;
 	}
 
