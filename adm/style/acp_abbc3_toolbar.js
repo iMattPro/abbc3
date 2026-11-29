@@ -343,7 +343,7 @@
 			const control = document.createElement('span');
 			control.className = 'abbc3-select abbc3-menu__trigger abbc3-preview-select';
 			const label = document.createElement('span');
-			label.textContent = item.dataset.type === 'size' ? item.dataset.label.split(':')[0] : item.dataset.name;
+			label.textContent = item.dataset.type === 'size' ? item.dataset.label.split(':')[0] : form.dataset.previewFontLabel;
 			const chevron = document.createElement('span');
 			chevron.className = 'abbc3-menu__chevron';
 			chevron.textContent = '⌄';

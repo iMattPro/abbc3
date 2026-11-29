@@ -27,6 +27,7 @@ class acp_module_test extends \phpbb_functional_test_case
 	{
 		parent::setUp();
 		$this->add_lang('posting');
+		$this->add_lang_ext('vse/abbc3', 'abbc3');
 		$this->add_lang_ext('vse/abbc3', 'info_acp_abbc3');
 		$this->add_lang_ext('vse/abbc3', 'acp_abbc3');
 	}
@@ -53,6 +54,7 @@ class acp_module_test extends \phpbb_functional_test_case
 		self::assertSame(1, $crawler->filter('[data-font-picker][data-catalog-url] input[type="search"]')->count());
 		self::assertSame(1, $crawler->filter('[data-font-picker] [data-font-results][hidden]')->count());
 		self::assertSame(1, $crawler->filter('[data-abbc3-live-preview]')->count());
+		self::assertSame($this->lang('ABBC3_FONT_BBCODE'), $crawler->filter('#abbc3_settings')->attr('data-preview-font-label'));
 		self::assertSame(1, $crawler->filter('[data-abbc3-inspector]')->count());
 		self::assertSame(1, $crawler->filter('#abbc3_settings + [data-autosave-status] [role="status"]')->count());
 		self::assertSame(2, $crawler->filter('[data-abbc3-live-preview] input[name="abbc3_icons_type"]')->count());
