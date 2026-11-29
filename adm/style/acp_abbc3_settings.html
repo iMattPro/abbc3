@@ -15,6 +15,12 @@
 	<a href="{{ url }}" target="_blank" rel="noopener noreferrer">{{ text }} {{ _self.settings_icon('external-link', 'up-right-from-square') }}</a>
 {%- endmacro %}
 
+{% macro image_icon_option(icon, paths, root, unavailable = false) %}
+	{% set png = attribute(paths.png, icon)|default('') %}
+	{% set svg = attribute(paths.svg, icon)|default('') %}
+	<option value="{{ icon }}" data-icon-png="{{ (png ? root ~ png : '')|e('html_attr') }}" data-icon-svg="{{ (svg ? root ~ svg : '')|e('html_attr') }}"{% if unavailable %} disabled{% endif %}>{{ unavailable ? lang('ABBC3_ICON_UNAVAILABLE', icon) : icon }}</option>
+{% endmacro %}
+
 <img class="abbc3-settings-logo" src="{{ ROOT_PATH }}ext/vse/abbc3/adm/images/abbc3logo-wordmark.png" alt="{{ lang('ACP_ABBC3_MODULE')|e('html_attr') }}" width="360" height="40">
 <p>{{ lang('ABBC3_SETTINGS_EXPLAIN') }}</p>
 
@@ -81,7 +87,22 @@
 		<div class="abbc3-inspector" data-abbc3-inspector hidden>
 			<div class="abbc3-inspector__identity"><span class="abbc3-inspector__icon" data-inspector-icon hidden></span><span><strong data-inspector-label></strong><small data-inspector-tag></small></span></div>
 			<label><span>{{ lang('ABBC3_FONT_ICON') }}</span><input type="text" maxlength="64" placeholder="star" data-inspector-font-icon></label>
-			<label><span>{{ lang('ABBC3_IMAGE_ICON') }}</span><select data-inspector-icon-select><option value="">{{ lang('ABBC3_ICON_NONE') }}</option>{% for icon in ABBC3_AVAILABLE_ICONS %}<option value="{{ icon }}" data-icon-png="{{ ROOT_PATH ~ attribute(ABBC3_ICON_PATHS.png, icon)|default('') }}" data-icon-svg="{{ ROOT_PATH ~ attribute(ABBC3_ICON_PATHS.svg, icon)|default('') }}">{{ icon }}</option>{% endfor %}</select></label>
+			<label>
+				<span>{{ lang('ABBC3_IMAGE_ICON') }}</span>
+				<select data-inspector-icon-select>
+					<option value="">{{ lang('ABBC3_ICON_NONE') }}</option>
+					{% for label, icons in ABBC3_ICON_GROUPS %}
+						{% if icons %}
+							<optgroup label="{{ lang(label)|e('html_attr') }}">
+								{% for icon in icons %}{{ _self.image_icon_option(icon, ABBC3_ICON_PATHS, ROOT_PATH) }}{% endfor %}
+							</optgroup>
+						{% endif %}
+					{% endfor %}
+				</select>
+				<template data-saved-icon-options>
+					{% for icon, available in ABBC3_SAVED_ICONS %}{{ _self.image_icon_option(icon, ABBC3_ICON_PATHS, ROOT_PATH, not available) }}{% endfor %}
+				</template>
+			</label>
 			<label><span>{{ lang('ABBC3_PLACEMENT') }}</span><select data-inspector-placement><option value="primary">{{ lang('ABBC3_TOOLBAR_PRIMARY') }}</option><option value="more">{{ lang('ABBC3_TOOLBAR_MORE') }}</option><option value="hidden">{{ lang('ABBC3_TOOLBAR_HIDDEN') }}</option></select></label>
 			<span class="abbc3-inspector__order">
 				<button type="button" data-inspector-move="up" title="{{ lang('MOVE_UP')|e('html_attr') }}" aria-label="{{ lang('MOVE_UP')|e('html_attr') }}">{{ _self.settings_icon('arrow-circle-up', 'circle-arrow-up', 'acp-icon acp-icon-move-up') }}</button>
@@ -91,6 +112,8 @@
 		</div>
 
 		<div class="abbc3-composer" data-abbc3-composer>
+			{% set preferred_icons = attribute(ABBC3_ICON_PATHS, ABBC3_ICONS_TYPE) %}
+			{% set alternate_icons = attribute(ABBC3_ICON_PATHS, ABBC3_ICONS_TYPE == 'svg' ? 'png' : 'svg') %}
 			<template data-divider-template>{{ _self.divider('primary') }}</template>
 			{% for placement in ['primary', 'more', 'hidden'] %}
 				<section class="abbc3-composer-column" data-composer-column data-placement="{{ placement }}">
@@ -102,7 +125,7 @@
 							{% if button.TYPE == 'separator' %}
 								{{ _self.divider(placement) }}
 							{% else %}
-								{% set icon_path = attribute(attribute(ABBC3_ICON_PATHS, ABBC3_ICONS_TYPE), button.ICON)|default('') %}
+								{% set icon_path = attribute(preferred_icons, button.ICON)|default(attribute(alternate_icons, button.ICON)|default('')) %}
 								{% set has_item_icon = button.TYPE == 'size' or button.NAME == 'font' or button.FONT_ICON or icon_path %}
 								<li class="abbc3-composer-item" data-key="{{ button.KEY }}" data-type="{{ button.TYPE }}" data-name="{{ button.NAME }}" data-label="{{ lang(button.LABEL)|e('html_attr') }}">
 									<button type="button" class="abbc3-drag" data-drag-handle aria-label="{{ lang('ABBC3_DRAG_BUTTON', lang(button.LABEL))|e('html_attr') }}">⠿</button>

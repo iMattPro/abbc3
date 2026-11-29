@@ -18,6 +18,7 @@ use phpbb\extension\manager as ext_manager;
 use phpbb\language\language;
 use phpbb\request\request;
 use phpbb\template\template;
+use vse\abbc3\core\toolbar_icons;
 use vse\abbc3\core\toolbar_registry;
 use vse\abbc3\core\toolbar_repository;
 
@@ -133,7 +134,26 @@ class acp_controller
 	 */
 	protected function display_settings()
 	{
-		$icon_data = $this->get_icon_data();
+		$icon_data = toolbar_icons::discover($this->ext_manager);
+		$toolbar = $this->toolbar_registry ? $this->toolbar_registry->get_admin_buttons() : [];
+		$icon_names = array_fill_keys(array_merge($icon_data['bundled'], $icon_data['custom']), true);
+		$saved_icons = [];
+		foreach ($toolbar as $buttons)
+		{
+			foreach ($buttons as $button)
+			{
+				$icon = $button['icon'];
+				if (isset($icon_names[$icon]))
+				{
+					continue;
+				}
+				$available = isset($icon_data['paths']['png'][$icon]) || isset($icon_data['paths']['svg'][$icon]);
+				if ($available || preg_match('/\.(?:png|svg)$/D', $icon))
+				{
+					$saved_icons[$icon] = $available;
+				}
+			}
+		}
 		$this->template->assign_vars([
 			'S_ABBC3_PIPES'			=> $this->config['abbc3_pipes'],
 			'S_ABBC3_BBCODE_BAR'	=> $this->config['abbc3_bbcode_bar'],
@@ -142,58 +162,29 @@ class acp_controller
 			'ABBC3_ICONS_TYPE'		=> $this->config['abbc3_icons_type'],
 			'S_ABBC3_GOOGLE_FONTS'	=> $this->get_google_fonts(),
 			'S_ABBC3_MEDIA_EMBED'	=> (int) $this->ext_manager->is_enabled('phpbb/mediaembed'),
-			'ABBC3_AVAILABLE_ICONS'	=> $icon_data['names'],
+			'ABBC3_ICON_GROUPS'		=> [
+				'ABBC3_BUNDLED_ICONS' => $icon_data['bundled'],
+				'ABBC3_CUSTOM_ICON_FILES' => $icon_data['custom'],
+			],
+			'ABBC3_SAVED_ICONS'		=> $saved_icons,
 			'ABBC3_ICON_PATHS'		=> $icon_data['paths'],
 			'U_ACTION'				=> $this->u_action,
 		]);
 
-		if ($this->toolbar_registry)
+		foreach ($toolbar as $placement => $buttons)
 		{
-			foreach ($this->toolbar_registry->get_admin_buttons() as $placement => $buttons)
+			foreach ($buttons as $button)
 			{
-				foreach ($buttons as $button)
-				{
-					$this->template->assign_block_vars('toolbar_' . $placement, [
-						'KEY' => $button['key'],
-						'TYPE' => $button['type'],
-						'NAME' => $button['name'],
-						'LABEL' => $button['label'],
-						'ICON' => $button['icon'],
-						'FONT_ICON' => $button['font_icon'],
-					]);
-				}
+				$this->template->assign_block_vars('toolbar_' . $placement, [
+					'KEY' => $button['key'],
+					'TYPE' => $button['type'],
+					'NAME' => $button['name'],
+					'LABEL' => $button['label'],
+					'ICON' => $button['icon'],
+					'FONT_ICON' => $button['font_icon'],
+				]);
 			}
 		}
-	}
-
-	/**
-	 * Find bundled and board-local toolbar icons for both image formats.
-	 *
-	 * @return array Icon names and paths grouped by format
-	 */
-	protected function get_icon_data()
-	{
-		$names = [];
-		$paths = ['png' => [], 'svg' => []];
-		foreach (['svg', 'png'] as $extension)
-		{
-			$found = $this->ext_manager->get_finder()
-				->set_extensions(['vse/abbc3'])
-				->suffix('.' . $extension)
-				->extension_directory('/images/icons')
-				->core_path('images/abbc3/icons/')
-				->find();
-			foreach (array_keys($found) as $path)
-			{
-				$name = pathinfo($path, PATHINFO_FILENAME);
-				$names[$name] = $name;
-				$paths[$extension][$name] = $path;
-			}
-		}
-		ksort($names);
-		ksort($paths['png']);
-		ksort($paths['svg']);
-		return ['names' => array_values($names), 'paths' => $paths];
 	}
 
 	/**

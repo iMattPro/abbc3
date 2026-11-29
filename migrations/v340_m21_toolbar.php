@@ -38,7 +38,7 @@ class v340_m21_toolbar extends container_aware_migration
 						'bbcode_id' => ['UINT', 0],
 						'placement' => ['VCHAR:16', 'more'],
 						'sort_order' => ['UINT', 0],
-						'icon' => ['VCHAR:64', ''],
+						'icon' => ['VCHAR:255', ''],
 						'font_icon' => ['VCHAR:64', ''],
 					],
 					'PRIMARY_KEY' => 'button_key',

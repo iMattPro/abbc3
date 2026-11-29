@@ -216,6 +216,10 @@ class toolbar_repository_test extends acp_base
 		return [
 			'duplicates and unknown entries' => [['bbcode:font', 'unknown', 'bbcode:font'], ['bbcode:font', 'bbcode:highlight'], 'new_icon', ' FA-Star ', 'new_icon', 'star', 'more'],
 			'invalid icons and omitted button' => [['bbcode:font'], [], '../font', 'fa-<star>', 'font', '', 'hidden'],
+			'custom filename' => [['bbcode:font'], [], 'local-icon.svg', '', 'local-icon.svg', '', 'hidden'],
+			'maximum-length custom filename' => [['bbcode:font'], [], str_repeat('a', 251) . '.svg', '', str_repeat('a', 251) . '.svg', '', 'hidden'],
+			'oversized custom filename' => [['bbcode:font'], [], str_repeat('a', 252) . '.svg', '', 'font', '', 'hidden'],
+			'invalid custom filename' => [['bbcode:font'], [], '../local-icon.svg', '', 'font', '', 'hidden'],
 			'clear icons explicitly' => [['bbcode:font'], [], '', '', '', '', 'hidden'],
 		];
 	}

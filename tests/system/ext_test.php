@@ -217,6 +217,10 @@ class ext_test extends \phpbb_database_test_case
 			self::assertNotFalse($this->migrator->migration_state(self::INTEGRITY));
 			self::assertFalse($this->tools->sql_column_exists(BBCODES_TABLE, 'bbcode_group'));
 			self::assertArrayHasKey('bbcode:font', (new toolbar_repository($this->db, 'phpbb_'))->get_layout());
+			$legacy_icon = str_repeat('a', 64);
+			$this->db->sql_query("UPDATE phpbb_abbc3_toolbar SET icon = '$legacy_icon' WHERE button_key = 'bbcode:highlight'");
+			$filename = str_repeat('b', 251) . '.png';
+			$this->db->sql_query("UPDATE phpbb_abbc3_toolbar SET icon = '$filename' WHERE button_key = 'bbcode:font'");
 
 			$this->manager->disable(self::EXTENSION);
 			self::assertFalse($this->manager->is_enabled(self::EXTENSION));
@@ -231,6 +235,8 @@ class ext_test extends \phpbb_database_test_case
 			self::assertSame($font['enhanced'], $this->definition(13)['bbcode_tpl']);
 			$layout = (new toolbar_repository($this->db, 'phpbb_'))->get_layout();
 			self::assertSame('hidden', $layout['bbcode:highlight']['placement']);
+			self::assertSame($legacy_icon, $layout['bbcode:highlight']['icon']);
+			self::assertSame($filename, $layout['bbcode:font']['icon']);
 			self::assertNull($this->config_text->get('abbc3_disable_state'));
 
 			$this->manager->disable(self::EXTENSION);

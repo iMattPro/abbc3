@@ -11,7 +11,8 @@ Install Advanced [BBCode] Box today and unlock a world of enhanced formatting po
 [![codecov](https://codecov.io/gh/iMattPro/abbc3/branch/master/graph/badge.svg?token=C5Big3OlKM)](https://codecov.io/gh/iMattPro/abbc3)
 [![Latest Stable Version](https://poser.pugx.org/vse/abbc3/v/stable)](https://www.phpbb.com/customise/db/extension/advanced_bbcode_box/)
 
-## Features:
+## Features
+
 * Customizable icon-based BBCode toolbar
 * Custom BBCode sorting/arrangement
 * BBCodes can be assigned to certain user groups for private use.
@@ -29,14 +30,17 @@ Install Advanced [BBCode] Box today and unlock a world of enhanced formatting po
 * Multiple languages supported. View the pre-installed [localizations](https://github.com/iMattPro/abbc3/tree/master/language).
 
 ## Minimum Requirements
+
 * phpBB 3.3.5
 * PHP 7.2 or higher
 
 ## Install
+
 * Get [the latest release](https://www.phpbb.com/customise/db/extension/advanced_bbcode_box/) at phpBB.com.
 
-## Customize:
-* Read the [How To: Customize BBCode Icons & Toolbar](https://www.phpbb.com/customise/db/extension/advanced_bbcode_box/faq/1551) at phpBB.com
+## Customize
+
+Add custom PNG or SVG icons to `images/abbc3/icons/`. The Image icon picker lists custom files by filename, so `url.png` and `url.svg` each select that exact file. Use letters (A–Z), digits, underscores, or hyphens before the lowercase extension. A filename can be up to 255 characters, including the extension.
 
 ## Integrate with an extension editor
 
@@ -51,6 +55,7 @@ Use lowercase BBCode tags without brackets. Use `list` for the unordered list bu
 The list applies to Primary and More in that include. Omit it or pass an empty list for the normal toolbar. This option controls button visibility only. Your extension still handles which BBCodes users can submit.
 
 ## License
+
 [GNU General Public License v2](https://opensource.org/licenses/GPL-2.0)
 
 © 2013 - Matt Friedman

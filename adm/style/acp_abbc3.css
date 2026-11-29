@@ -346,6 +346,7 @@ form#abbc3_settings .abbc3-composer-title {
 }
 
 form#abbc3_settings .abbc3-inspector label {
+	min-inline-size: 0;
 	font-size: 0.85em;
 	line-height: normal;
 }

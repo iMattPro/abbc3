@@ -177,10 +177,13 @@ class acp_test extends \phpbb_database_test_case
 			'png' => [
 				'bold' => 'ext/vse/abbc3/images/icons/bold.png',
 				'user' => 'images/abbc3/icons/user.png',
+				'user.png' => 'images/abbc3/icons/user.png',
 			],
 			'svg' => [
-				'badge' => 'images/abbc3/icons/badge.svg',
 				'bold' => 'ext/vse/abbc3/images/icons/bold.svg',
+				'badge' => 'images/abbc3/icons/badge.svg',
+				'bold.svg' => 'images/abbc3/icons/bold.svg',
+				'badge.svg' => 'images/abbc3/icons/badge.svg',
 			],
 		];
 		$finder = $this->createMock(\phpbb\finder::class);
@@ -189,8 +192,15 @@ class acp_test extends \phpbb_database_test_case
 		$finder->method('core_path')->with('images/abbc3/icons/')->willReturnSelf();
 		$finder->expects(self::exactly(2))->method('suffix')->withConsecutive(['.svg'], ['.png'])->willReturnSelf();
 		$finder->expects(self::exactly(2))->method('find')->willReturnOnConsecutiveCalls(
-			array_fill_keys(array_reverse($icon_paths['svg']), true),
-			array_fill_keys(array_reverse($icon_paths['png']), true)
+			[
+				'ext/vse/abbc3/images/icons/bold.svg' => 'vse/abbc3',
+				'images/abbc3/icons/bold.svg' => '/',
+				'images/abbc3/icons/badge.svg' => '/',
+			],
+			[
+				'ext/vse/abbc3/images/icons/bold.png' => 'vse/abbc3',
+				'images/abbc3/icons/user.png' => '/',
+			]
 		);
 		$manager = $this->createMock(\phpbb\extension\manager::class);
 		$manager->method('get_finder')->willReturn($finder);
@@ -204,7 +214,11 @@ class acp_test extends \phpbb_database_test_case
 			'ABBC3_ICONS_TYPE'		=> $this->config['abbc3_icons_type'],
 			'S_ABBC3_GOOGLE_FONTS'	=> "Droid Sans\nRoboto",
 			'S_ABBC3_MEDIA_EMBED'	=> 0,
-			'ABBC3_AVAILABLE_ICONS'	=> ['badge', 'bold', 'user'],
+			'ABBC3_ICON_GROUPS'		=> [
+				'ABBC3_BUNDLED_ICONS' => ['bold'],
+				'ABBC3_CUSTOM_ICON_FILES' => ['badge.svg', 'bold.svg', 'user.png'],
+			],
+			'ABBC3_SAVED_ICONS'		=> [],
 			'ABBC3_ICON_PATHS'		=> $icon_paths,
 			'U_ACTION'				=> 'foo',
 		];

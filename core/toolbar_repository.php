@@ -131,7 +131,7 @@ class toolbar_repository
 						$this->db->sql_query('INSERT INTO ' . $this->toolbar_table . ' ' . $this->db->sql_build_array('INSERT', $sql_ary));
 						continue;
 					}
-					if (array_key_exists($key, $icons) && preg_match('/^(?:[a-z0-9_-]{1,64})?$/i', $icons[$key]))
+					if (array_key_exists($key, $icons) && preg_match('/^(?:[a-zA-Z0-9_-]{1,64}|[a-zA-Z0-9_-]{1,251}\.(?:png|svg))?$/D', $icons[$key]))
 					{
 						$sql_ary['icon'] = $icons[$key];
 					}

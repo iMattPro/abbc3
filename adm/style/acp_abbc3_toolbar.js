@@ -32,6 +32,10 @@
 	const inspectorIcon = inspector.querySelector('[data-inspector-icon]');
 	const inspectorTag = inspector.querySelector('[data-inspector-tag]');
 	const hiddenPlacement = placementSelect.querySelector('option[value="hidden"]');
+	const savedIcons = inspector.querySelector('[data-saved-icon-options]');
+	const savedIconOptions = new Map([ ...savedIcons.content.querySelectorAll('option') ].map(option => [option.value, option]));
+	const iconOptions = new Map([ ...iconSelect.options ].map(option => [option.value, option]));
+	let savedIconOption = null;
 	let selected = null;
 	let drag = null;
 	let saving = false;
@@ -283,7 +287,7 @@
 	};
 
 	const iconPath = name => {
-		const option = [ ...iconSelect.options ].find(candidate => candidate.value === name);
+		const option = iconOptions.get(name) || savedIconOptions.get(name);
 		if (!option) {
 			return '';
 		}
@@ -293,6 +297,16 @@
 	};
 
 	const iconName = item => item.querySelector('[data-icon-value]').value;
+	const selectIcon = name => {
+		if (savedIconOption) {
+			savedIconOption.remove();
+		}
+		savedIconOption = savedIconOptions.get(name);
+		if (savedIconOption) {
+			iconSelect.options[0].after(savedIconOption);
+		}
+		iconSelect.value = name;
+	};
 	const fontIconName = item => item.querySelector('[data-font-icon-value]').value;
 	const normalizeFontIcon = value => value.trim().replace(/^fa-/i, '').toLowerCase().replace(/[^a-z0-9-]/g, '');
 	const isSelectControl = item => item.dataset.type === 'size' || item.dataset.name === 'font';
@@ -454,6 +468,7 @@
 		});
 		selected = item;
 		inspector.hidden = !item;
+		selectIcon(item && !isDivider(item) ? iconName(item) : '');
 		if (!item) {
 			return;
 		}
@@ -471,7 +486,6 @@
 			return;
 		}
 		inspectorTag.textContent = `[${item.dataset.name}]`;
-		iconSelect.value = iconName(item);
 		fontIconInput.value = fontIconName(item);
 		iconSelect.disabled = isSelectControl(item);
 		fontIconInput.disabled = isSelectControl(item);
@@ -522,6 +536,7 @@
 			return;
 		}
 		selected.querySelector('[data-icon-value]').value = iconSelect.value;
+		selectIcon(iconName(selected));
 		updateItemIcon(selected);
 		renderIcon(inspectorIcon, selected);
 		renderPreview();
@@ -621,8 +636,21 @@
 		}
 	};
 
+	const tracksDrag = event => {
+		if (!drag) {
+			return false;
+		}
+		if (event.type.startsWith('mouse')) {
+			return drag.pointerId === null;
+		}
+		if (drag.pointerId === null && event.pointerType === 'mouse' && event.isPrimary) {
+			drag.pointerId = event.pointerId;
+		}
+		return event.pointerId === drag.pointerId;
+	};
+
 	const moveDrag = event => {
-		if (!drag || event.pointerId !== drag.pointerId) {
+		if (!tracksDrag(event)) {
 			return;
 		}
 		event.preventDefault();
@@ -649,7 +677,7 @@
 		}
 	};
 
-	composer.addEventListener('pointerdown', event => {
+	const startDrag = event => {
 		const handle = event.target.closest('[data-drag-handle]');
 		if (!handle || event.button !== 0 || drag || window.matchMedia('(max-width: 1050px)').matches) {
 			return;
@@ -670,20 +698,27 @@
 		ghost.style.top = `${rect.top}px`;
 		document.body.appendChild(ghost);
 		item.remove();
-		drag = { item, origin, placeholder, ghost, pointerId: event.pointerId, startX: event.clientX, startY: event.clientY };
+		drag = { item, origin, placeholder, ghost, pointerId: event.type === 'pointerdown' ? event.pointerId : null, startX: event.clientX, startY: event.clientY };
 		document.body.classList.add('abbc3-is-dragging');
-	});
+	};
 
-	window.addEventListener('pointermove', moveDrag, { passive: false });
-	window.addEventListener('pointerup', event => {
-		if (!drag || event.pointerId !== drag.pointerId) {
+	const endDrag = event => {
+		if ((event.type === 'mouseup' && event.button !== 0) || !tracksDrag(event)) {
 			return;
 		}
 		const target = document.elementFromPoint(event.clientX, event.clientY);
 		finishDrag(isDivider(drag.item) && !!(target && target.closest('[data-placement="hidden"]')));
-	});
+	};
+
+	composer.addEventListener('pointerdown', startDrag);
+	// Safari can send only mousedown for the first press after a native picker closes.
+	composer.addEventListener('mousedown', startDrag);
+	window.addEventListener('pointermove', moveDrag, { passive: false });
+	window.addEventListener('mousemove', moveDrag);
+	window.addEventListener('pointerup', endDrag);
+	window.addEventListener('mouseup', endDrag);
 	window.addEventListener('pointercancel', event => {
-		if (drag && event.pointerId === drag.pointerId) {
+		if (tracksDrag(event)) {
 			finishDrag(true);
 		}
 	});

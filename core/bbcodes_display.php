@@ -24,6 +24,9 @@ use s9e\TextFormatter\Utils;
  */
 class bbcodes_display
 {
+	/** @var array|null */
+	protected $icon_sets;
+
 	/** @var auth */
 	protected $auth;
 
@@ -321,35 +324,17 @@ class bbcodes_display
 	 */
 	public function get_icons()
 	{
-		static $icon_sets = [];
-		$type = $this->config['abbc3_icons_type'] === 'svg' ? 'svg' : 'png';
-
-		if (!isset($icon_sets[$type]))
+		if ($this->icon_sets === null)
 		{
-			$icons = [];
-			// Prefer the configured format, but use the other format before falling
-			// back to text. This keeps every control visible with partial icon sets.
-			foreach ([$type, $type === 'png' ? 'svg' : 'png'] as $extension)
-			{
-				$found = $this->extension_manager->get_finder()
-					->set_extensions(['vse/abbc3'])
-					->suffix(".{$extension}")
-					->extension_directory('/images/icons')
-					->core_path('images/abbc3/icons/')
-					->find();
-				foreach (array_keys($found) as $path)
-				{
-					$name = basename($path, ".{$extension}");
-					if (!isset($icons[$name]))
-					{
-						$icons[$name] = $path;
-					}
-				}
-			}
-			$icon_sets[$type] = $icons;
+			$paths = toolbar_icons::discover($this->extension_manager)['paths'];
+			$this->icon_sets = [
+				'png' => $paths['png'] + $paths['svg'],
+				'svg' => $paths['svg'] + $paths['png'],
+			];
 		}
 
-		return $icon_sets[$type];
+		$type = $this->config['abbc3_icons_type'] === 'svg' ? 'svg' : 'png';
+		return $this->icon_sets[$type];
 	}
 
 	/**
