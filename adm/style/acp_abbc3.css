@@ -102,7 +102,7 @@ form#abbc3_settings .abbc3-switch {
 	height: 1px;
 	padding: 0;
 	overflow: hidden;
-	clip: rect(0, 0, 0, 0);
+	clip-path: inset(50%);
 	white-space: nowrap;
 	border: 0;
 }
@@ -333,6 +333,10 @@ form#abbc3_settings .abbc3-composer-title {
 	align-items: center;
 	gap: 9px;
 	min-width: 0;
+}
+
+.abbc3-inspector__identity > span:last-child {
+	min-inline-size: 0;
 }
 
 .abbc3-inspector__identity strong,
