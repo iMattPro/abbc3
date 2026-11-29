@@ -69,6 +69,8 @@ class acp_module_test extends \phpbb_functional_test_case
 		self::assertGreaterThan(0, $crawler->filter('[data-key="core:bold"]')->count());
 		self::assertSame(1, $crawler->filter('[data-key="bbcode:fade"] .abbc3-item-select--text')->count());
 		self::assertSame(1, $crawler->filter('[data-key="bbcode:fade"] [data-item-icon][hidden]')->count());
+		self::assertSame(1, $crawler->filter('[data-name="font"] [data-item-icon][aria-hidden="true"]')->count());
+		self::assertSame(0, $crawler->filter('[data-item-icon][hidden][aria-hidden], [data-inspector-icon][hidden][aria-hidden]')->count());
 		self::assertSame(1, $crawler->filter('[data-inspector-font-icon]')->count());
 		self::assertSame(1, $crawler->filter('[data-inspector-icon-select] option[value=""]')->count());
 		self::assertSame(4, $crawler->filter('.abbc3-settings-group .abbc3-setting-row input[type="checkbox"]')->count());

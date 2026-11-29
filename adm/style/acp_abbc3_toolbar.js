@@ -298,6 +298,11 @@
 	const isSelectControl = item => item.dataset.type === 'size' || item.dataset.name === 'font';
 	const setIconVisibility = (container, visible) => {
 		container.hidden = !visible;
+		if (visible) {
+			container.setAttribute('aria-hidden', 'true');
+		} else {
+			container.removeAttribute('aria-hidden');
+		}
 		const button = container.closest('[data-item-select]');
 		if (button) {
 			button.classList.toggle('abbc3-item-select--text', !visible);
@@ -461,8 +466,8 @@
 		iconSelect.closest('label').hidden = divider;
 		fontIconInput.closest('label').hidden = divider;
 		inspectorTag.hidden = divider;
-		inspectorIcon.hidden = divider;
 		if (divider) {
+			setIconVisibility(inspectorIcon, false);
 			return;
 		}
 		inspectorTag.textContent = `[${item.dataset.name}]`;

@@ -26,7 +26,7 @@
 	</li>
 {% endmacro %}
 
-<noscript><div class="errorbox"><h3>{{ lang('ERROR') }}</h3><p>{{ lang('ABBC3_JAVASCRIPT_REQUIRED') }}</p></div></noscript>
+<noscript><div class="errorbox"><strong>{{ lang('ERROR') }}</strong><p>{{ lang('ABBC3_JAVASCRIPT_REQUIRED') }}</p></div></noscript>
 
 <form id="abbc3_settings" method="post" action="{{ U_ACTION }}"
 	data-preview-font-label="{{ lang('ABBC3_FONT_BBCODE')|e('html_attr') }}"
@@ -79,7 +79,7 @@
 		<p>{{ lang('ABBC3_TOOLBAR_COMPOSER_EXPLAIN') }}</p>
 
 		<div class="abbc3-inspector" data-abbc3-inspector hidden>
-			<div class="abbc3-inspector__identity"><span class="abbc3-inspector__icon" data-inspector-icon aria-hidden="true"></span><span><strong data-inspector-label></strong><small data-inspector-tag></small></span></div>
+			<div class="abbc3-inspector__identity"><span class="abbc3-inspector__icon" data-inspector-icon hidden></span><span><strong data-inspector-label></strong><small data-inspector-tag></small></span></div>
 			<label><span>{{ lang('ABBC3_FONT_ICON') }}</span><input type="text" maxlength="64" placeholder="star" data-inspector-font-icon></label>
 			<label><span>{{ lang('ABBC3_IMAGE_ICON') }}</span><select data-inspector-icon-select><option value="">{{ lang('ABBC3_ICON_NONE') }}</option>{% for icon in ABBC3_AVAILABLE_ICONS %}<option value="{{ icon }}" data-icon-png="{{ ROOT_PATH ~ attribute(ABBC3_ICON_PATHS.png, icon)|default('') }}" data-icon-svg="{{ ROOT_PATH ~ attribute(ABBC3_ICON_PATHS.svg, icon)|default('') }}">{{ icon }}</option>{% endfor %}</select></label>
 			<label><span>{{ lang('ABBC3_PLACEMENT') }}</span><select data-inspector-placement><option value="primary">{{ lang('ABBC3_TOOLBAR_PRIMARY') }}</option><option value="more">{{ lang('ABBC3_TOOLBAR_MORE') }}</option><option value="hidden">{{ lang('ABBC3_TOOLBAR_HIDDEN') }}</option></select></label>
@@ -106,7 +106,7 @@
 								{% set has_item_icon = button.TYPE == 'size' or button.NAME == 'font' or button.FONT_ICON or icon_path %}
 								<li class="abbc3-composer-item" data-key="{{ button.KEY }}" data-type="{{ button.TYPE }}" data-name="{{ button.NAME }}" data-label="{{ lang(button.LABEL)|e('html_attr') }}">
 									<button type="button" class="abbc3-drag" data-drag-handle aria-label="{{ lang('ABBC3_DRAG_BUTTON', lang(button.LABEL))|e('html_attr') }}">⠿</button>
-									<button type="button" class="abbc3-item-select{{ not has_item_icon ? ' abbc3-item-select--text' }}" data-item-select aria-pressed="false" title="{{ lang(button.LABEL)|e('html_attr') }}"><span class="abbc3-item-icon" data-item-icon aria-hidden="true"{% if not has_item_icon %} hidden{% endif %}>{% if button.TYPE == 'size' or button.NAME == 'font' %}<span style="font-size:14px">Aa</span>{% elseif button.FONT_ICON %}<i class="fa fa-{{ button.FONT_ICON }} fa-fw" aria-hidden="true"></i>{% elseif icon_path %}<img src="{{ ROOT_PATH ~ icon_path }}" alt="">{% endif %}</span><span class="abbc3-item-meta"><strong>[{{ button.NAME }}]</strong></span></button>
+									<button type="button" class="abbc3-item-select{{ not has_item_icon ? ' abbc3-item-select--text' }}" data-item-select aria-pressed="false" title="{{ lang(button.LABEL)|e('html_attr') }}"><span class="abbc3-item-icon" data-item-icon{% if has_item_icon %} aria-hidden="true"{% else %} hidden{% endif %}>{% if button.TYPE == 'size' or button.NAME == 'font' %}<span style="font-size:14px">Aa</span>{% elseif button.FONT_ICON %}<i class="fa fa-{{ button.FONT_ICON }} fa-fw" aria-hidden="true"></i>{% elseif icon_path %}<img src="{{ ROOT_PATH ~ icon_path }}" alt="">{% endif %}</span><span class="abbc3-item-meta"><strong>[{{ button.NAME }}]</strong></span></button>
 									<input type="hidden" name="toolbar_{{ placement }}[]" value="{{ button.KEY }}" data-toolbar-key>
 									<input type="hidden" name="toolbar_icon[{{ button.KEY }}]" value="{{ button.ICON }}" data-icon-value>
 									<input type="hidden" name="toolbar_font_icon[{{ button.KEY }}]" value="{{ button.FONT_ICON }}" data-font-icon-value>
