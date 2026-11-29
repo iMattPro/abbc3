@@ -115,6 +115,8 @@ class bbcode_editor_test extends \phpbb_functional_test_case
 		$crawler = self::request('GET', 'adm/index.php?i=users&u=2&mode=sig&sid=' . $this->sid);
 		$this->run_checks($crawler);
 		self::assertSame(1, $crawler->filter('form#user_signature [data-abbc3-toolbar][data-abbc3-acp]')->count());
+		$signature_form = $crawler->filter('form#user_signature');
+		self::assertSame(1, $signature_form->filterXPath('descendant::script[contains(., "abbc3-editor--pending")][following-sibling::*[@id="format-buttons"]]')->count());
 	}
 
 	/**
