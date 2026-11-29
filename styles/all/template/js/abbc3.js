@@ -258,6 +258,9 @@
 			textarea.matches('dd > textarea') &&
 			toolbar.closest('fieldset') === textarea.closest('fieldset')) {
 			textarea.before(toolbar);
+		} else if (textarea instanceof HTMLTextAreaElement && textarea.matches('.message-box > textarea') &&
+			textarea.parentElement.parentElement === toolbar.parentElement) {
+			textarea.before(toolbar);
 		}
 		toolbar.querySelectorAll('.abbc3-control__icon').forEach(icon => {
 			const showFallback = () => icon.closest('.abbc3-control').classList.add('abbc3-control--icon-error');

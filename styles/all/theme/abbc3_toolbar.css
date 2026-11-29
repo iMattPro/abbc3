@@ -7,7 +7,6 @@
 	--abbc3-surface-strong: rgba(127, 127, 127, 0.16);
 	position: relative;
 	box-sizing: border-box;
-	width: 80%;
 	max-width: 100%;
 	margin: 15px 0 2px;
 	color: inherit;
@@ -298,10 +297,6 @@
 	direction: rtl;
 }
 
-form td .abbc3-toolbar {
-	width: 98%;
-}
-
 .abbc3-toolbar[data-abbc3-acp],
 .abbc3-toolbar[data-abbc3-acp] + textarea {
 	box-sizing: border-box;
@@ -319,7 +314,6 @@ form td .abbc3-toolbar {
 @media (max-width: 700px) {
 	.abbc3-toolbar {
 		--abbc3-control-size: 34px;
-		width: 100%;
 	}
 
 	.abbc3-more__trigger {
