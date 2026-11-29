@@ -303,10 +303,21 @@ class listener implements EventSubscriberInterface
 	 */
 	protected function template_button(array $button)
 	{
+		$core_aliases = [
+			'core:bold' => 'b',
+			'core:italic' => 'i',
+			'core:underline' => 'u',
+			'core:list' => 'list',
+			'core:list_ordered' => 'list=',
+			'core:list_item' => '*',
+			'core:color' => 'color',
+		];
+
 		return [
 			'KEY' => $button['key'],
 			'TYPE' => $button['type'],
 			'NAME' => $button['name'],
+			'BBCODE_TAG' => $button['tag'] ?? ($core_aliases[$button['key']] ?? (strpos($button['key'], 'core:') === 0 ? $button['name'] : '')),
 			'LABEL' => $button['label'],
 			'OPEN' => $button['open'] ?? '',
 			'CLOSE' => $button['close'] ?? '',

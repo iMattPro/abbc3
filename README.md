@@ -38,6 +38,18 @@ Install Advanced [BBCode] Box today and unlock a world of enhanced formatting po
 ## Customize:
 * Read the [How To: Customize BBCode Icons & Toolbar](https://www.phpbb.com/customise/db/extension/advanced_bbcode_box/faq/1551) at phpBB.com
 
+## Integrate with an extension editor
+
+When your editor includes phpBB's `posting_buttons.html`, pass the optional `abbc3_excluded_bbcodes` list to hide specific ABBC3 controls for that editor.
+
+```twig
+{% INCLUDE 'posting_buttons.html' with {'abbc3_excluded_bbcodes': ['b', 'color', 'list=', 'spoiler']} %}
+```
+
+Use lowercase BBCode tags without brackets. Use `list` for the unordered list button and `list=` for the ordered list button. If a custom BBCode tag ends in `=`, you can pass either the full tag or its base name.
+
+The list applies to Primary and More in that include. Omit it or pass an empty list for the normal toolbar. This option controls button visibility only. Your extension still handles which BBCodes users can submit.
+
 ## License
 [GNU General Public License v2](https://opensource.org/licenses/GPL-2.0)
 
