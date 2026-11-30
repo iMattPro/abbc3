@@ -1,35 +1,21 @@
-<form>
-	<div class="panel">
-		<div class="inner">
-			<fieldset>
-				<dl>
-					<dt><label for="bbcode_wizard_example">{{ lang('ABBC3_BBCODE_WIZ_EXAMPLE') ~ lang('COLON') }}</label></dt>
-					<dd>
-						<input type="text" id="bbcode_wizard_example" name="bbcode_wizard_example" readonly="readonly" value="{{ lang('ABBC3_URL_EXAMPLE') }}" size="45" class="inputbox disabled">
-					</dd>
-				</dl>
-				<hr>
-				<dl>
-					<dt><label for="bbcode_wizard_link">{{ lang('ABBC3_URL_LINK') ~ lang('COLON') }}</label></dt>
-					<dd>
-						<input type="text" id="bbcode_wizard_link" name="bbcode_wizard_link" value="" class="inputbox" size="45">
-					</dd>
-				</dl>
-				<dl>
-					<dt><label for="bbcode_wizard_description">{{ lang('ABBC3_URL_DESCRIPTION') ~ lang('COLON') }}</label></dt>
-					<dd>
-						<input type="text" id="bbcode_wizard_description" name="bbcode_wizard_description" value="" class="inputbox" size="45">
-					</dd>
-				</dl>
-			</fieldset>
-		</div>
+{% set title = lang('ABBC3_URL_WIZARD_TITLE') %}
+<div class="panel abbc3-wizard-panel">
+	<h2 class="abbc3-wizard-title">{{ title == 'ABBC3_URL_WIZARD_TITLE' ? lang('ABBC3_BBCODE_WIZ_HELP') : title }}</h2>
+
+	<div class="abbc3-wizard-field">
+		<label for="bbcode_wizard_link">{{ lang('ABBC3_URL_LINK') }}</label>
+		<input type="text" id="bbcode_wizard_link" name="bbcode_wizard_link" class="inputbox">
 	</div>
-	<div class="panel" style="margin-bottom: 0;">
-		<div class="inner">
-			<fieldset class="submit-buttons">
-				<input type="button" name="bbcode_wizard_submit" id="bbcode_wizard_submit" value="{{ lang('ABBC3_BBCODE_WIZ_SUBMIT') }}" class="button1 button button-form" data-bbcode="url">&nbsp;
-				<input type="button" name="bbcode_wizard_cancel" id="bbcode_wizard_cancel" value="{{ lang('CANCEL') }}" class="button2 button button-form">
-			</fieldset>
-		</div>
+	<div class="abbc3-wizard-field">
+		<label for="bbcode_wizard_description">{{ lang('ABBC3_URL_DESCRIPTION') }}</label>
+		<input type="text" id="bbcode_wizard_description" name="bbcode_wizard_description" class="inputbox">
 	</div>
-</form>
+	<div class="abbc3-wizard-field abbc3-wizard-field--example">
+		<label for="bbcode_wizard_example">{{ lang('ABBC3_BBCODE_WIZ_EXAMPLE') }}</label>
+		<input type="text" id="bbcode_wizard_example" name="bbcode_wizard_example" readonly value="{{ lang('ABBC3_URL_EXAMPLE') }}" class="inputbox">
+	</div>
+	<div class="abbc3-wizard-actions">
+		<input type="button" name="bbcode_wizard_cancel" id="bbcode_wizard_cancel" value="{{ lang('CANCEL') }}" class="button2">
+		<input type="button" name="bbcode_wizard_submit" id="bbcode_wizard_submit" value="{{ lang('ABBC3_BBCODE_WIZ_SUBMIT') }}" class="button1" data-bbcode="url">
+	</div>
+</div>

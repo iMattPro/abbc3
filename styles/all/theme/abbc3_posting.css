@@ -11,25 +11,136 @@
 }
 
 .abbc3-wizard {
-	font-size: 0.625rem;
-	background: #fff;
-	border: 5px solid #12a3eb;
-	border-radius: 11px;
-	box-shadow: 2px 2px 4px #555555;
+	--abbc3-wizard-gutter: 5px;
+	--abbc3-wizard-max-height: calc(100vh - 2rem);
 	position: fixed;
 	z-index: 500;
 	inset-block-start: 50%;
 	inset-inline-start: 50%;
 	box-sizing: border-box;
 	width: min(500px, calc(100vw - 2rem));
-	max-height: calc(100vh - 2rem);
+	max-height: var(--abbc3-wizard-max-height);
 	overflow: auto;
-	padding: 5px;
+	padding: var(--abbc3-wizard-gutter);
 	transform: translate(-50%, -50%);
 }
 
 .abbc3-wizard[hidden] {
 	display: none;
+}
+
+.abbc3-wizard .abbc3-wizard-panel {
+	display: grid;
+	gap: 1rem;
+	box-sizing: border-box;
+	max-block-size: calc(var(--abbc3-wizard-max-height) - 2 * var(--abbc3-wizard-gutter));
+	overflow: auto;
+	margin: 0;
+	padding: clamp(0.875rem, 4vw, 1.25rem);
+	border: 1px solid rgba(127, 127, 127, 0.32);
+	border-color: color-mix(in srgb, currentColor 24%, transparent);
+	border-radius: 12px;
+	box-shadow: 0 2px 5px rgba(0, 0, 0, 0.18);
+	font-size: max(1em, 0.75rem);
+	line-height: 1.45;
+}
+
+.abbc3-wizard-panel .abbc3-wizard-title,
+.abbc3-wizard-panel h3,
+.abbc3-wizard-panel p {
+	margin: 0;
+	padding: 0;
+}
+
+.abbc3-wizard-panel .abbc3-wizard-title,
+.abbc3-wizard-panel h3 {
+	font-family: inherit;
+	font-weight: 600;
+	line-height: 1.25;
+	color: inherit;
+	border: 0;
+	text-transform: none;
+}
+
+.abbc3-wizard-panel .abbc3-wizard-title {
+	font-size: 1.3em;
+}
+
+.abbc3-wizard-panel h3,
+.abbc3-wizard-panel p {
+	font-size: 1em;
+}
+
+.abbc3-wizard-field,
+.abbc3-wizard-panel .abbc3-wizard-example {
+	display: grid;
+	gap: 0.3rem;
+	min-inline-size: 0;
+}
+
+.abbc3-wizard-field label {
+	padding: 0;
+	font-weight: 600;
+}
+
+.abbc3-wizard-field--example {
+	font-size: 0.875em;
+}
+
+.abbc3-wizard-field--example label {
+	font-weight: inherit;
+}
+
+.abbc3-wizard-panel .abbc3-wizard-field :is(.inputbox, select) {
+	box-sizing: border-box;
+	inline-size: 100%;
+	min-inline-size: 0;
+	min-block-size: 2.25rem;
+	margin: 0;
+	padding-block: 0.375rem;
+	padding-inline-start: 0.625rem;
+	border-radius: 6px;
+	font: inherit;
+}
+
+.abbc3-wizard-panel .abbc3-wizard-field input.inputbox {
+	padding-inline-end: 0.625rem;
+}
+
+.abbc3-wizard-panel .codebox {
+	min-inline-size: 0;
+	margin: 0;
+	border-radius: 6px;
+}
+
+.abbc3-wizard-panel .codebox code {
+	display: block;
+	overflow-x: auto;
+	padding: 0.5rem 0.625rem;
+	white-space: pre;
+}
+
+.abbc3-wizard-actions {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: flex-end;
+	gap: 0.5rem;
+}
+
+.abbc3-wizard-panel .abbc3-wizard-actions input {
+	box-sizing: border-box;
+	max-inline-size: 100%;
+	min-block-size: 2.25rem;
+	margin: 0;
+	padding: 0.375rem 0.75rem;
+	border-radius: 6px;
+	font-size: inherit;
+	white-space: normal;
+}
+
+.abbc3-wizard-panel :is(input, select, a):focus-visible {
+	outline: 2px solid currentColor;
+	outline-offset: 2px;
 }
 
 .abbc3-darken {

@@ -124,7 +124,8 @@
 				if (darken) {
 					darken.classList.add('abbc3-darken');
 				}
-				const firstControl = wizard.querySelector('input:not([type="hidden"]), select, button');
+				const firstControl = wizard.querySelector('[data-abbc3-wizard-initial-focus]') ||
+					wizard.querySelector('input:not([type="hidden"]), select, button');
 				if (firstControl) {
 					firstControl.focus();
 				}

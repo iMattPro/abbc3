@@ -72,9 +72,11 @@ $lang = array_merge($lang, array(
 	'ABBC3_MORE_BUTTONS'		=> 'More',
 	'ABBC3_MORE_BUTTONS_SHOW'	=> 'Show additional BBCode buttons',
 	'ABBC3_MORE_BUTTONS_HIDE'	=> 'Hide additional BBCode buttons',
-	'ABBC3_BBCODE_WIZ_HELP'	=> 'BBCode dialog',
+	'ABBC3_BBCODE_WIZ_HELP'	    => 'BBCode dialog',
 
 	// BBCode Wizards
+	'ABBC3_URL_WIZARD_TITLE'	=> 'Insert a link',
+	'ABBC3_BBVIDEO_WIZARD_TITLE'=> 'Embed media',
 	'ABBC3_BBCODE_WIZ_SUBMIT'	=> 'Insert into message',
 	'ABBC3_BBCODE_WIZ_EXAMPLE'	=> 'Example',
 	'ABBC3_BBVIDEO_SITES'		=> 'Allowed sites',

@@ -1,24 +1,21 @@
-<form>
-	<div class="panel">
-		<div class="inner">
-			<h2>{{ lang('ABBC3_PIPE_TABLES') }}</h2>
-			<p>{{ lang('ABBC3_PIPE_TABLES_EXPLAIN') }} <a href="https://pandoc.org/MANUAL.html#extension-pipe_tables" target="_blank" rel="noopener noreferrer">{{ lang('ABBC3_PIPE_DOCUMENTATION') }}</a>.</p>
-			<h3>{{ lang('ABBC3_PIPE_SIMPLE') ~ lang('COLON') }}</h3>
-			<pre>{{ lang('ABBC3_PIPE_SIMPLE_EX') }}</pre>
-			<br>
-			<h3>{{ lang('ABBC3_PIPE_COMPACT') ~ lang('COLON') }}</h3>
-			<p>{{ lang('ABBC3_PIPE_COMPACT_EXPLAIN') }}</p>
-			<pre>{{ lang('ABBC3_PIPE_COMPACT_EX') }}</pre>
-			<br>
-			<h3>{{ lang('ABBC3_PIPE_ALIGNMENT') ~ lang('COLON') }}</h3>
-			<pre>{{ lang('ABBC3_PIPE_ALIGNMENT_EX') }}</pre>
-		</div>
+<div class="panel abbc3-wizard-panel">
+	<h2 class="abbc3-wizard-title">{{ lang('ABBC3_PIPE_TABLES') }}</h2>
+	<p>{{ lang('ABBC3_PIPE_TABLES_EXPLAIN') }} <a href="https://pandoc.org/MANUAL.html#extension-pipe_tables" target="_blank" rel="noopener noreferrer" data-abbc3-wizard-initial-focus>{{ lang('ABBC3_PIPE_DOCUMENTATION') }}</a>.</p>
+
+	<div class="abbc3-wizard-example">
+		<h3>{{ lang('ABBC3_PIPE_SIMPLE') }}</h3>
+		<pre class="codebox" dir="ltr"><code>{{ lang('ABBC3_PIPE_SIMPLE_EX') }}</code></pre>
 	</div>
-	<div class="panel" style="margin-bottom: 0;">
-		<div class="inner">
-			<fieldset class="submit-buttons">
-				<input type="button" name="bbcode_wizard_cancel" id="bbcode_wizard_cancel" value="{{ lang('CLOSE_WINDOW') }}" class="button2 button button-form">
-			</fieldset>
-		</div>
+	<div class="abbc3-wizard-example">
+		<h3>{{ lang('ABBC3_PIPE_COMPACT') }}</h3>
+		<p>{{ lang('ABBC3_PIPE_COMPACT_EXPLAIN') }}</p>
+		<pre class="codebox" dir="ltr"><code>{{ lang('ABBC3_PIPE_COMPACT_EX') }}</code></pre>
 	</div>
-</form>
+	<div class="abbc3-wizard-example">
+		<h3>{{ lang('ABBC3_PIPE_ALIGNMENT') }}</h3>
+		<pre class="codebox" dir="ltr"><code>{{ lang('ABBC3_PIPE_ALIGNMENT_EX') }}</code></pre>
+	</div>
+	<div class="abbc3-wizard-actions">
+		<input type="button" name="bbcode_wizard_cancel" id="bbcode_wizard_cancel" value="{{ lang('CLOSE_WINDOW') }}" class="button2">
+	</div>
+</div>

@@ -1,41 +1,27 @@
-<form>
-	<div class="panel">
-		<div class="inner">
-			<fieldset>
-				<dl>
-					<dt><label for="bbvideo_wizard_sites">{{ lang('ABBC3_BBVIDEO_SITES') ~ lang('COLON') }}</label></dt>
-					<dd>
-						<select id="bbvideo_wizard_sites" name="bbvideo_wizard_sites" style="max-width: 38ch;">
-							{% for siteId, siteData in ABBC3_BBVIDEO_SITES %}
-								<option value="{{ siteData.example }}"{% if siteId == ABBC3_BBVIDEO_DEFAULT %} selected="selected"{% endif %}>{{ siteData.name }}</option>
-							{% endfor %}
-						</select>
-					</dd>
-				</dl>
-				{% if attribute(ABBC3_BBVIDEO_SITES, ABBC3_BBVIDEO_DEFAULT) is defined %}
-				<dl>
-					<dt><label for="bbvideo_wizard_example">{{ lang('ABBC3_BBCODE_WIZ_EXAMPLE') ~ lang('COLON') }}</label></dt>
-					<dd>
-						<input type="text" id="bbvideo_wizard_example" name="bbvideo_wizard_example" readonly="readonly" value="{{ attribute(ABBC3_BBVIDEO_SITES, ABBC3_BBVIDEO_DEFAULT).example }}" size="45" class="inputbox disabled">
-					</dd>
-				</dl>
-				{% endif %}
-				<hr>
-				<dl>
-					<dt><label for="bbvideo_wizard_link">{{ lang('ABBC3_URL_LINK') ~ lang('COLON') }}</label></dt>
-					<dd>
-						<input type="text" id="bbvideo_wizard_link" name="bbvideo_wizard_link" value="" class="inputbox" size="45">
-					</dd>
-				</dl>
-			</fieldset>
-		</div>
+{% set title = lang('ABBC3_BBVIDEO_WIZARD_TITLE') %}
+<div class="panel abbc3-wizard-panel">
+	<h2 class="abbc3-wizard-title">{{ title == 'ABBC3_BBVIDEO_WIZARD_TITLE' ? lang('ABBC3_BBCODE_WIZ_HELP') : title }}</h2>
+
+	<div class="abbc3-wizard-field">
+		<label for="bbvideo_wizard_link">{{ lang('ABBC3_URL_LINK') }}</label>
+		<input type="text" id="bbvideo_wizard_link" name="bbvideo_wizard_link" class="inputbox">
 	</div>
-	<div class="panel" style="margin-bottom:0">
-		<div class="inner">
-			<fieldset class="submit-buttons">
-				<input type="button" name="bbcode_wizard_submit" id="bbcode_wizard_submit" value="{{ lang('ABBC3_BBCODE_WIZ_SUBMIT') }}" class="button1 button button-form" data-bbcode="bbvideo">&nbsp;
-				<input type="button" name="bbcode_wizard_cancel" id="bbcode_wizard_cancel" value="{{ lang('CANCEL') }}" class="button2 button button-form">
-			</fieldset>
-		</div>
+	<div class="abbc3-wizard-field">
+		<label for="bbvideo_wizard_sites">{{ lang('ABBC3_BBVIDEO_SITES') }}</label>
+		<select id="bbvideo_wizard_sites" name="bbvideo_wizard_sites">
+			{% for siteId, siteData in ABBC3_BBVIDEO_SITES %}
+				<option value="{{ siteData.example }}"{% if siteId == ABBC3_BBVIDEO_DEFAULT %} selected="selected"{% endif %}>{{ siteData.name }}</option>
+			{% endfor %}
+		</select>
 	</div>
-</form>
+	{% if attribute(ABBC3_BBVIDEO_SITES, ABBC3_BBVIDEO_DEFAULT) is defined %}
+		<div class="abbc3-wizard-field abbc3-wizard-field--example">
+			<label for="bbvideo_wizard_example">{{ lang('ABBC3_BBCODE_WIZ_EXAMPLE') }}</label>
+			<input type="text" id="bbvideo_wizard_example" name="bbvideo_wizard_example" readonly value="{{ attribute(ABBC3_BBVIDEO_SITES, ABBC3_BBVIDEO_DEFAULT).example }}" class="inputbox">
+		</div>
+	{% endif %}
+	<div class="abbc3-wizard-actions">
+		<input type="button" name="bbcode_wizard_cancel" id="bbcode_wizard_cancel" value="{{ lang('CANCEL') }}" class="button2">
+		<input type="button" name="bbcode_wizard_submit" id="bbcode_wizard_submit" value="{{ lang('ABBC3_BBCODE_WIZ_SUBMIT') }}" class="button1" data-bbcode="bbvideo">
+	</div>
+</div>
