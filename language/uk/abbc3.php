@@ -35,7 +35,7 @@ $lang = array_merge($lang, array(
 	'ABBC3_OFFTOPIC'			=> 'Не по темі',
 
 	// Font BBCode
-	'ABBC3_FONT_BBCODE'			=> 'Шрифт',
+	'ABBC3_FONT_BBCODE'			=> 'Сімейство шрифтів',
 	'ABBC3_FONT_SAFE'			=> 'Стандартні шрифти',
 	'ABBC3_GOOGLE_FONTS'		=> 'Шрифти Google',
 
@@ -47,7 +47,7 @@ $lang = array_merge($lang, array(
 	'ABBC3_DROPSHADOW_HELPLINE'	=> 'Чітка тінь: [dropshadow=колір]текст[/dropshadow]',
 	'ABBC3_FADE_HELPLINE'		=> 'Мигаючий текст: [fade]текст[/fade]',
 	'ABBC3_FLOAT_HELPLINE'		=> 'Розташування: [float=left|right]текст[/float]  Підказка: left - зліва з обтіканням, right - справа з обтіканням',
-	'ABBC3_FONT_HELPLINE'		=> 'Шрифт: [font=Comic Sans MS]текст[/font]',
+	'ABBC3_FONT_HELPLINE'		=> 'Сімейство шрифтів: [font=Comic Sans MS]текст[/font]',
 	'ABBC3_GLOW_HELPLINE'		=> 'Сяючий текст: [glow=колір]текст[/glow]',
 	'ABBC3_HIDDEN_HELPLINE'		=> 'Прихований від гостей вміст: [hidden]текст[/hidden]',
 	'ABBC3_HIGHLIGHT_HELPLINE'	=> 'Виділення маркером: [highlight=yellow]текст[/highlight]  Підказка: колір можна вказати в RGB, до прикладу - #FF0000',
@@ -68,13 +68,15 @@ $lang = array_merge($lang, array(
 	// Utility BBCodes
 	'ABBC3_PLAIN_BBCODE'		=> 'Очистити виділений текст від BB-коду',
 	'ABBC3_NOSELECT_ERROR'		=> 'Будь ласка, спочатку виділіть текст.',
-	'ABBC3_TOOLBAR_LABEL'	=> 'Панель інструментів BBCode',
-	'ABBC3_MORE_BUTTONS'	=> 'Більше',
+	'ABBC3_TOOLBAR_LABEL'		=> 'Панель інструментів BBCode',
+	'ABBC3_MORE_BUTTONS'		=> 'Більше',
 	'ABBC3_MORE_BUTTONS_SHOW'	=> 'Показати додаткові кнопки BBCode',
 	'ABBC3_MORE_BUTTONS_HIDE'	=> 'Приховати додаткові кнопки BBCode',
-	'ABBC3_BBCODE_WIZ_HELP'	=> 'Діалогове вікно BBCode',
+	'ABBC3_BBCODE_WIZ_HELP'	    => 'Діалогове вікно BBCode',
 
 	// BBCode Wizards
+	'ABBC3_URL_WIZARD_TITLE'	=> 'Вставити посилання',
+	'ABBC3_BBVIDEO_WIZARD_TITLE'=> 'Вбудувати медіа',
 	'ABBC3_BBCODE_WIZ_SUBMIT'	=> 'Вставити повідомлення',
 	'ABBC3_BBCODE_WIZ_EXAMPLE'	=> 'Приклад',
 	'ABBC3_BBVIDEO_SITES'		=> 'Дозволені сайти',
@@ -94,10 +96,6 @@ $lang = array_merge($lang, array(
 	'ABBC3_PIPE_SIMPLE_EX'		=> "| Header 1 | Header 2 |\n|----------|----------|\n| Cell 1   | Cell 2   |",
 	'ABBC3_PIPE_COMPACT_EX'		=> "Header 1|Header 2\n-|-\nCell 1|Cell 2",
 	'ABBC3_PIPE_ALIGNMENT_EX'	=> "| Left | Center | Right |\n|:-----|:------:|------:|\n|   x  |    x   |   x   |",
-
-	// ACP
-	'ABBC3_BBCODE_GROUP'		=> 'Групи, котрі можуть використовувати BB-код',
-	'ABBC3_BBCODE_GROUP_INFO'	=> 'Якщо група вибрана, то всі її користувачі можуть використовувати BB-код.',
 
 	// BBCode FAQ
 	'ABBC3_FAQ_TITLE'			=> 'BB-коди Advanced [BBCode] Box',

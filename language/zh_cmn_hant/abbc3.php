@@ -35,7 +35,7 @@ $lang = array_merge($lang, array(
 	'ABBC3_OFFTOPIC'			=> '離題',
 
 	// Font BBCode
-	'ABBC3_FONT_BBCODE'			=> '字體',
+	'ABBC3_FONT_BBCODE'			=> '字體家族',
 	'ABBC3_FONT_SAFE'			=> '網路字體',
 	'ABBC3_GOOGLE_FONTS'		=> 'Google字體',
 
@@ -47,7 +47,7 @@ $lang = array_merge($lang, array(
 	'ABBC3_DROPSHADOW_HELPLINE'	=> '立體影子: [dropshadow=color]文字[/dropshadow]',
 	'ABBC3_FADE_HELPLINE'		=> '文字漸入/漸出: [fade]文字[/fade]',
 	'ABBC3_FLOAT_HELPLINE'		=> '飄移文字: [float=left|right]文字[/float]',
-	'ABBC3_FONT_HELPLINE'		=> '字體: [font=Comic Sans MS]文字[/font]',
+	'ABBC3_FONT_HELPLINE'		=> '字體家族: [font=Comic Sans MS]文字[/font]',
 	'ABBC3_GLOW_HELPLINE'		=> '發光: [glow=color]文字[/glow]',
 	'ABBC3_HIDDEN_HELPLINE'		=> '對訪客隱藏: [hidden]文字[/hidden]',
 	'ABBC3_HIGHLIGHT_HELPLINE'	=> '螢光筆: [highlight=yellow]文字[/highlight]  提示：你也可以使用 color=#FF0000',
@@ -68,13 +68,15 @@ $lang = array_merge($lang, array(
 	// Utility BBCodes
 	'ABBC3_PLAIN_BBCODE'		=> '移除BBCode碼',
 	'ABBC3_NOSELECT_ERROR'		=> '未選擇文字',
-	'ABBC3_TOOLBAR_LABEL'	=> 'BBCode 工具列',
-	'ABBC3_MORE_BUTTONS'	=> '更多',
+	'ABBC3_TOOLBAR_LABEL'		=> 'BBCode 工具列',
+	'ABBC3_MORE_BUTTONS'		=> '更多',
 	'ABBC3_MORE_BUTTONS_SHOW'	=> '顯示更多 BBCode 按鈕',
 	'ABBC3_MORE_BUTTONS_HIDE'	=> '隱藏額外的 BBCode 按鈕',
-	'ABBC3_BBCODE_WIZ_HELP'	=> 'BBCode 對話框',
+	'ABBC3_BBCODE_WIZ_HELP'	    => 'BBCode 對話框',
 
 	// BBCode Wizards
+	'ABBC3_URL_WIZARD_TITLE'	=> '插入連結',
+	'ABBC3_BBVIDEO_WIZARD_TITLE'=> '嵌入媒體',
 	'ABBC3_BBCODE_WIZ_SUBMIT'	=> '輸入至訊息',
 	'ABBC3_BBCODE_WIZ_EXAMPLE'	=> '範例',
 	'ABBC3_BBVIDEO_SITES'		=> '可連結之網站',
@@ -94,10 +96,6 @@ $lang = array_merge($lang, array(
 	'ABBC3_PIPE_SIMPLE_EX'		=> "| Header 1 | Header 2 |\n|----------|----------|\n| Cell 1   | Cell 2   |",
 	'ABBC3_PIPE_COMPACT_EX'		=> "Header 1|Header 2\n-|-\nCell 1|Cell 2",
 	'ABBC3_PIPE_ALIGNMENT_EX'	=> "| Left | Center | Right |\n|:-----|:------:|------:|\n|   x  |    x   |   x   |",
-
-	// ACP
-	'ABBC3_BBCODE_GROUP'		=> '變更可使用此BBCode的使用者群組',
-	'ABBC3_BBCODE_GROUP_INFO'	=> '如果未選擇任何群組，則所有人皆可使用此BBCode。',
 
 	// BBCode FAQ
 	'ABBC3_FAQ_TITLE'			=> '高級 BBCode 框 BBCode',

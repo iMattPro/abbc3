@@ -43,5 +43,7 @@ class quick_reply_test extends \vse\abbc3\tests\event\listener_base
 
 		$this->listener->set_quick_reply();
 		$this->listener->add_to_quickreply($event);
+
+		self::assertSame((bool) $enabled, $this->language->is_set('BBCODE_B_HELP'));
 	}
 }

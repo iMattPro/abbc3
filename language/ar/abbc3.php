@@ -36,7 +36,7 @@ $lang = array_merge($lang, array(
 	'ABBC3_OFFTOPIC'			=> 'خارج عن الموضوع',
 
 	// Font BBCode
-	'ABBC3_FONT_BBCODE'			=> 'قائمة الخطوط',
+	'ABBC3_FONT_BBCODE'			=> 'عائلة الخطوط',
 	'ABBC3_FONT_SAFE'			=> 'خطوط آمنة',
 	'ABBC3_GOOGLE_FONTS'		=> 'خطوط جوجل',
 
@@ -48,7 +48,7 @@ $lang = array_merge($lang, array(
 	'ABBC3_DROPSHADOW_HELPLINE'	=> 'نص مع ظل خفيف: [dropshadow=color]النص[/dropshadow]',
 	'ABBC3_FADE_HELPLINE'		=> 'نص يتلاشي / يظهر بالتدريج: [fade]النص[/fade]',
 	'ABBC3_FLOAT_HELPLINE'		=> 'مكان النص: [float=left|right]النص[/float]',
-	'ABBC3_FONT_HELPLINE'		=> 'نوع الخط: [font=Comic Sans MS]النص[/font]',
+	'ABBC3_FONT_HELPLINE'		=> 'عائلة الخطوط: [font=Comic Sans MS]النص[/font]',
 	'ABBC3_GLOW_HELPLINE'		=> 'نص متوهج: [glow=color]النص[/glow]',
 	'ABBC3_HIDDEN_HELPLINE'		=> 'إخفاء من الزائرين: [hidden]النص[/hidden]',
 	'ABBC3_HIGHLIGHT_HELPLINE'	=> 'نص بخلفية ملونة: [highlight=yellow]النص[/highlight]  تلميح: تستطيع استخدام صيغة الألوان #FF0000',
@@ -69,13 +69,15 @@ $lang = array_merge($lang, array(
 	// Utility BBCodes
 	'ABBC3_PLAIN_BBCODE'		=> 'حذف جميع الوسوم لـ BBCode من النص المُحدد',
 	'ABBC3_NOSELECT_ERROR'		=> 'لم يتم تحديد النص.',
-	'ABBC3_TOOLBAR_LABEL'	=> 'شريط أدوات BBCode',
-	'ABBC3_MORE_BUTTONS'	=> 'المزيد',
+	'ABBC3_TOOLBAR_LABEL'		=> 'شريط أدوات BBCode',
+	'ABBC3_MORE_BUTTONS'		=> 'المزيد',
 	'ABBC3_MORE_BUTTONS_SHOW'	=> 'إظهار أزرار BBCode الإضافية',
 	'ABBC3_MORE_BUTTONS_HIDE'	=> 'إخفاء أزرار BBCode الإضافية',
-	'ABBC3_BBCODE_WIZ_HELP'	=> 'مربع حوار BBCode',
+	'ABBC3_BBCODE_WIZ_HELP'	    => 'مربع حوار BBCode',
 
 	// BBCode Wizards
+	'ABBC3_URL_WIZARD_TITLE'	=> 'إدراج رابط',
+	'ABBC3_BBVIDEO_WIZARD_TITLE'=> 'تضمين وسائط',
 	'ABBC3_BBCODE_WIZ_SUBMIT'	=> 'إدخال إلى الرسالة',
 	'ABBC3_BBCODE_WIZ_EXAMPLE'	=> 'مثال',
 	'ABBC3_BBVIDEO_SITES'		=> 'مواقع الفيديوهات المُتاحة',
@@ -95,10 +97,6 @@ $lang = array_merge($lang, array(
 	'ABBC3_PIPE_SIMPLE_EX'		=> "| ترويسة 1 | ترويسة 2 |\n|----------|----------|\n| خلية 1   | خلية 2   |",
 	'ABBC3_PIPE_COMPACT_EX'		=> "ترويسة 1|ترويسة 2\n-|-\nخلية 1|خلية 2",
 	'ABBC3_PIPE_ALIGNMENT_EX'	=> "| يسار | وسط | يمين |\n|:-----|:------:|------:|\n|   x  |    x   |   x   |",
-
-	// ACP
-	'ABBC3_BBCODE_GROUP'		=> 'إدارة المجموعات التي تستطيع استخدام هذا الـBBCode',
-	'ABBC3_BBCODE_GROUP_INFO'	=> 'إذا لم يتم تحديد أي مجموعة, فسوف يستطيع جميع الأعضاء استخدام هذا الـBBCode.',
 
 	// BBCode FAQ
 	'ABBC3_FAQ_TITLE'			=> 'محرر الكتابة المتقدم',

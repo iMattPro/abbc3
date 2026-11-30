@@ -35,7 +35,7 @@ $lang = array_merge($lang, array(
 	'ABBC3_OFFTOPIC'			=> 'Mimo téma (offtopic)',
 
 	// Font BBCode
-	'ABBC3_FONT_BBCODE'			=> 'Písma',
+	'ABBC3_FONT_BBCODE'			=> 'Rodina písem',
 	'ABBC3_FONT_SAFE'			=> 'Bezpečná písma',
 	'ABBC3_GOOGLE_FONTS'		=> 'Google písma',
 
@@ -47,7 +47,7 @@ $lang = array_merge($lang, array(
 	'ABBC3_DROPSHADOW_HELPLINE'	=> 'Text vrhající stíny: [dropshadow=color]text[/dropshadow]',
 	'ABBC3_FADE_HELPLINE'		=> 'Zesílení a zeslabení textu [fade]text[/fade]',
 	'ABBC3_FLOAT_HELPLINE'		=> 'Vznášející se text: [float=left|right]text[/float]',
-	'ABBC3_FONT_HELPLINE'		=> 'Druh písma: [font=Comic Sans MS]text[/font]',
+	'ABBC3_FONT_HELPLINE'		=> 'Rodina písem: [font=Comic Sans MS]text[/font]',
 	'ABBC3_GLOW_HELPLINE'		=> 'Zářící text: [glow=color]text[/glow]',
 	'ABBC3_HIDDEN_HELPLINE'		=> 'Skrýt před hosty: [hidden]text[/hidden]',
 	'ABBC3_HIGHLIGHT_HELPLINE'	=> 'Zvýraznit text: [highlight=yellow]text[/highlight]  Tip: můžete použít také color=#FF0000',
@@ -68,13 +68,15 @@ $lang = array_merge($lang, array(
 	// Utility BBCodes
 	'ABBC3_PLAIN_BBCODE'		=> 'Odstraní všechny BBCode značky z vybraného textu',
 	'ABBC3_NOSELECT_ERROR'		=> 'Není vybrán žádný text.',
-	'ABBC3_TOOLBAR_LABEL'	=> 'Lišta nástrojů BBCode',
-	'ABBC3_MORE_BUTTONS'	=> 'Další',
+	'ABBC3_TOOLBAR_LABEL'		=> 'Lišta nástrojů BBCode',
+	'ABBC3_MORE_BUTTONS'		=> 'Další',
 	'ABBC3_MORE_BUTTONS_SHOW'	=> 'Zobrazit další tlačítka BBCode',
 	'ABBC3_MORE_BUTTONS_HIDE'	=> 'Skrýt další tlačítka BBCode',
-	'ABBC3_BBCODE_WIZ_HELP'	=> 'Dialog BBCode',
+	'ABBC3_BBCODE_WIZ_HELP'	    => 'Dialog BBCode',
 
 	// BBCode Wizards
+	'ABBC3_URL_WIZARD_TITLE'	=> 'Vložit odkaz',
+	'ABBC3_BBVIDEO_WIZARD_TITLE'=> 'Vložit multimédia',
 	'ABBC3_BBCODE_WIZ_SUBMIT'	=> 'Vložit do zprávy',
 	'ABBC3_BBCODE_WIZ_EXAMPLE'	=> 'Například',
 	'ABBC3_BBVIDEO_SITES'		=> 'Povolené stránky',
@@ -94,10 +96,6 @@ $lang = array_merge($lang, array(
 	'ABBC3_PIPE_SIMPLE_EX'		=> "| Header 1 | Header 2 |\n|----------|----------|\n| Cell 1   | Cell 2   |",
 	'ABBC3_PIPE_COMPACT_EX'		=> "Header 1|Header 2\n-|-\nCell 1|Cell 2",
 	'ABBC3_PIPE_ALIGNMENT_EX'	=> "| Left | Center | Right |\n|:-----|:------:|------:|\n|   x  |    x   |   x   |",
-
-	// ACP
-	'ABBC3_BBCODE_GROUP'		=> 'Spravovat skupiny, které mohou používat tento BBCode',
-	'ABBC3_BBCODE_GROUP_INFO'	=> 'Pokud nebudou vybrány žádné skupiny, tak tento BBCode budou moci používat všichni uživatelé.',
 
 	// BBCode FAQ
 	'ABBC3_FAQ_TITLE'			=> 'Pokročilé BBCode Box BBCodes',

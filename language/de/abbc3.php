@@ -36,7 +36,7 @@ $lang = array_merge($lang, array(
 	'ABBC3_OFFTOPIC'			=> 'Off-Topic',
 
 	// Font BBCode
-	'ABBC3_FONT_BBCODE'			=> 'Schriftarten',
+	'ABBC3_FONT_BBCODE'			=> 'Schriftfamilie',
 	'ABBC3_FONT_SAFE'			=> 'Sichere Schriftarten',
 	'ABBC3_GOOGLE_FONTS'		=> 'Google Schriftarten',
 
@@ -48,7 +48,7 @@ $lang = array_merge($lang, array(
 	'ABBC3_DROPSHADOW_HELPLINE'	=> 'Text mit Schattenfall: [dropshadow=color]Text[/dropshadow]',
 	'ABBC3_FADE_HELPLINE'		=> 'Text ein-/ausblenden: [fade]Text[/fade]',
 	'ABBC3_FLOAT_HELPLINE'		=> 'Umfließender Text (Links/Rechts): [float=left|right]Text[/float]',
-	'ABBC3_FONT_HELPLINE'		=> 'Schriftart: [font=Comic Sans MS]Text[/font]',
+	'ABBC3_FONT_HELPLINE'		=> 'Schriftfamilie: [font=Comic Sans MS]Text[/font]',
 	'ABBC3_GLOW_HELPLINE'		=> 'Glühender Text: [glow=color]Text[/glow]',
 	'ABBC3_HIDDEN_HELPLINE'		=> 'Inhalt für Gäste verstecken: [hidden]Text[/hidden]',
 	'ABBC3_HIGHLIGHT_HELPLINE'	=> 'Text hervorheben (Gelb): [highlight=yellow]text[/highlight]  Tipp: Du kannst auch color=#FF0000 benutzen',
@@ -69,13 +69,15 @@ $lang = array_merge($lang, array(
 	// Utility BBCodes
 	'ABBC3_PLAIN_BBCODE'		=> 'Alle BBCodes aus dem markierten Text entfernen',
 	'ABBC3_NOSELECT_ERROR'		=> 'Es wurde kein Text markiert',
-	'ABBC3_TOOLBAR_LABEL'	=> 'BBCode-Werkzeugleiste',
-	'ABBC3_MORE_BUTTONS'	=> 'Mehr',
+	'ABBC3_TOOLBAR_LABEL'		=> 'BBCode-Werkzeugleiste',
+	'ABBC3_MORE_BUTTONS'		=> 'Mehr',
 	'ABBC3_MORE_BUTTONS_SHOW'	=> 'Weitere BBCode-Schaltflächen anzeigen',
 	'ABBC3_MORE_BUTTONS_HIDE'	=> 'Weitere BBCode-Schaltflächen ausblenden',
-	'ABBC3_BBCODE_WIZ_HELP'	=> 'BBCode-Dialog',
+	'ABBC3_BBCODE_WIZ_HELP'	    => 'BBCode-Dialog',
 
 	// BBCode Wizards
+	'ABBC3_URL_WIZARD_TITLE'	=> 'Link einfügen',
+	'ABBC3_BBVIDEO_WIZARD_TITLE'=> 'Medien einbetten',
 	'ABBC3_BBCODE_WIZ_SUBMIT'	=> 'In die Nachricht einfügen',
 	'ABBC3_BBCODE_WIZ_EXAMPLE'	=> 'Beispiel',
 	'ABBC3_BBVIDEO_SITES'		=> 'Zugelassene Websites',
@@ -95,10 +97,6 @@ $lang = array_merge($lang, array(
 	'ABBC3_PIPE_SIMPLE_EX'		=> "| Header 1 | Header 2 |\n|----------|----------|\n| Cell 1   | Cell 2   |",
 	'ABBC3_PIPE_COMPACT_EX'		=> "Header 1|Header 2\n-|-\nCell 1|Cell 2",
 	'ABBC3_PIPE_ALIGNMENT_EX'	=> "| Left | Center | Right |\n|:-----|:------:|------:|\n|   x  |    x   |   x   |",
-
-	// ACP
-	'ABBC3_BBCODE_GROUP'		=> 'Gruppen verwalten, die diesen BBCode verwenden können.',
-	'ABBC3_BBCODE_GROUP_INFO'	=> 'Wenn keine Gruppen ausgewählt sind, können alle Benutzer diesen BBCode verwenden.',
 
 	// BBCode FAQ
 	'ABBC3_FAQ_TITLE'			=> 'Erweiterte BBCode-Box BBCodes',

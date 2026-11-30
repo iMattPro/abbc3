@@ -54,7 +54,6 @@ services:
         arguments:
             - '@dbal.conn'
             - '@group_helper'
-            - '@language'
             - '@request'
             - '@vse.abbc3.toolbar_repository'
 
@@ -81,6 +80,7 @@ services:
         class: vse\abbc3\event\acp_listener
         arguments:
             - '@vse.abbc3.acp_manager'
+            - '@language'
         tags:
             - { name: event.listener }
 

@@ -35,7 +35,7 @@ $lang = array_merge($lang, array(
 	'ABBC3_OFFTOPIC'			=> 'מחוץ לנושא',
 
 	// Font BBCode
-	'ABBC3_FONT_BBCODE'			=> 'תפריט פונטים',
+	'ABBC3_FONT_BBCODE'			=> 'משפחת גופנים',
 	'ABBC3_FONT_SAFE'			=> 'פונטים בטוחים',
 	'ABBC3_GOOGLE_FONTS'		=> 'פונטים של Google',
 
@@ -47,7 +47,7 @@ $lang = array_merge($lang, array(
 	'ABBC3_DROPSHADOW_HELPLINE'	=> 'צל בטקסט: [dropshadow=color]text[/dropshadow]',
 	'ABBC3_FADE_HELPLINE'		=> 'עמעום טקסט פנימה / החוצה: [fade]טקסט[/fade]',
 	'ABBC3_FLOAT_HELPLINE'		=> 'טקסט צף: [float=left|right]text[/float]',
-	'ABBC3_FONT_HELPLINE'		=> 'סוג פונט: [font=Comic Sans MS]text[/font]',
+	'ABBC3_FONT_HELPLINE'		=> 'משפחת גופנים: [font=Comic Sans MS]text[/font]',
 	'ABBC3_GLOW_HELPLINE'		=> 'טקסט זוהר: [glow=color]text[/glow]',
 	'ABBC3_HIDDEN_HELPLINE'		=> 'הסתר מאורחים: [hidden]text[/hidden]',
 	'ABBC3_HIGHLIGHT_HELPLINE'	=> 'הדגש טקסט: [highlight=yellow]text[/highlight] טיפ: אתה יכול להתשמש גם ב color=#FF0000',
@@ -68,13 +68,15 @@ $lang = array_merge($lang, array(
 	// Utility BBCodes
 	'ABBC3_PLAIN_BBCODE'		=> 'מחק את כל תגי ה BBCode מהטקסט המסומן',
 	'ABBC3_NOSELECT_ERROR'		=> 'לא נבחר טקסט.',
-	'ABBC3_TOOLBAR_LABEL'	=> 'סרגל הכלים של BBCode',
-	'ABBC3_MORE_BUTTONS'	=> 'עוד',
+	'ABBC3_TOOLBAR_LABEL'		=> 'סרגל הכלים של BBCode',
+	'ABBC3_MORE_BUTTONS'		=> 'עוד',
 	'ABBC3_MORE_BUTTONS_SHOW'	=> 'הצגת כפתורי BBCode נוספים',
 	'ABBC3_MORE_BUTTONS_HIDE'	=> 'הסתרת כפתורי BBCode נוספים',
-	'ABBC3_BBCODE_WIZ_HELP'	=> 'תיבת דו־שיח של BBCode',
+	'ABBC3_BBCODE_WIZ_HELP'	    => 'תיבת דו־שיח של BBCode',
 
 	// BBCode Wizards
+	'ABBC3_URL_WIZARD_TITLE'	=> 'הוספת קישור',
+	'ABBC3_BBVIDEO_WIZARD_TITLE'=> 'הטמעת מדיה',
 	'ABBC3_BBCODE_WIZ_SUBMIT'	=> 'הכנס לתוך ההודעה',
 	'ABBC3_BBCODE_WIZ_EXAMPLE'	=> 'דוגמא',
 	'ABBC3_BBVIDEO_SITES'		=> 'אתרים מורשים ב',
@@ -94,10 +96,6 @@ $lang = array_merge($lang, array(
 	'ABBC3_PIPE_SIMPLE_EX'		=> "| Header 1 | Header 2 |\n|----------|----------|\n| Cell 1   | Cell 2   |",
 	'ABBC3_PIPE_COMPACT_EX'		=> "Header 1|Header 2\n-|-\nCell 1|Cell 2",
 	'ABBC3_PIPE_ALIGNMENT_EX'	=> "| Left | Center | Right |\n|:-----|:------:|------:|\n|   x  |    x   |   x   |",
-
-	// ACP
-	'ABBC3_BBCODE_GROUP'		=> 'נהל קבוצות שיכולות להתשמש ב BBCode זה',
-	'ABBC3_BBCODE_GROUP_INFO'	=> 'אם לא נבחרו שום קבוצות, כל המשתמשים יכולים להשתמש ב BBCode זה.',
 
 	// BBCode FAQ
 	'ABBC3_FAQ_TITLE'			=> 'תיבת BBCode מתקדמת BBCodes',

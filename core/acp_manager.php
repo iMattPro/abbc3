@@ -12,7 +12,6 @@ namespace vse\abbc3\core;
 
 use phpbb\db\driver\driver_interface;
 use phpbb\group\helper;
-use phpbb\language\language;
 use phpbb\request\request;
 
 /**
@@ -26,9 +25,6 @@ class acp_manager
 	/** @var helper */
 	protected $group_helper;
 
-	/** @var language */
-	protected $language;
-
 	/** @var request */
 	protected $request;
 
@@ -40,16 +36,14 @@ class acp_manager
 	 *
 	 * @param driver_interface        $db
 	 * @param helper                  $group_helper
-	 * @param language                $language
 	 * @param request                 $request
 	 * @param toolbar_repository|null $toolbar_repository Toolbar and group assignment repository
 	 * @access public
 	 */
-	public function __construct(driver_interface $db, helper $group_helper, language $language, request $request, toolbar_repository $toolbar_repository = null)
+	public function __construct(driver_interface $db, helper $group_helper, request $request, toolbar_repository $toolbar_repository = null)
 	{
 		$this->db = $db;
 		$this->group_helper = $group_helper;
-		$this->language = $language;
 		$this->request = $request;
 		$this->toolbar_repository = $toolbar_repository;
 	}

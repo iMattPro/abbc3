@@ -37,7 +37,7 @@ $lang = array_merge($lang, array(
 	'ABBC3_OFFTOPIC'			=> 'Chủ đề đóng',
 
 	// Font BBCode
-	'ABBC3_FONT_BBCODE'			=> 'Danh sách font chữ',
+	'ABBC3_FONT_BBCODE'			=> 'Họ phông chữ',
 	'ABBC3_FONT_SAFE'			=> 'Phông chữ hệ thống',
 	'ABBC3_GOOGLE_FONTS'		=> 'Phông chữ của Google',
 
@@ -49,7 +49,7 @@ $lang = array_merge($lang, array(
 	'ABBC3_DROPSHADOW_HELPLINE'	=> 'Tạo hiệu ứng bóng đổ cho đoạn văn: [dropshadow=color]đoạn văn[/dropshadow]',
 	'ABBC3_FADE_HELPLINE'		=> 'Hiệu ứng fadein / fadeout: [fade]đoạn văn[/fade]',
 	'ABBC3_FLOAT_HELPLINE'		=> 'Float: [float=left|right]đoạn văn[/float]',
-	'ABBC3_FONT_HELPLINE'		=> 'Định dạng Font: [font=Comic Sans MS]đoạn văn[/font]',
+	'ABBC3_FONT_HELPLINE'		=> 'Họ phông chữ: [font=Comic Sans MS]đoạn văn[/font]',
 	'ABBC3_GLOW_HELPLINE'		=> 'Glow: [glow=color]đoạn văn[/glow]',
 	'ABBC3_HIDDEN_HELPLINE'		=> 'Ẩn với khách: [hidden]đoạn văn[/hidden]',
 	'ABBC3_HIGHLIGHT_HELPLINE'	=> 'Làm nổi bật màu nền: [highlight=yellow]đoạn văn[/highlight]  Gợi ý: Bạn cũng có thể sử dụng mã màu: ví dụ color=#FF0000',
@@ -70,13 +70,15 @@ $lang = array_merge($lang, array(
 	// Utility BBCodes
 	'ABBC3_PLAIN_BBCODE'		=> 'Loại bỏ hết các BBCode khỏi đoạn văn đã bôi đen',
 	'ABBC3_NOSELECT_ERROR'		=> 'Bạn chưa bôi đen đoạn văn nào.',
-	'ABBC3_TOOLBAR_LABEL'	=> 'Thanh công cụ BBCode',
-	'ABBC3_MORE_BUTTONS'	=> 'Thêm',
+	'ABBC3_TOOLBAR_LABEL'		=> 'Thanh công cụ BBCode',
+	'ABBC3_MORE_BUTTONS'		=> 'Thêm',
 	'ABBC3_MORE_BUTTONS_SHOW'	=> 'Hiện thêm các nút BBCode',
 	'ABBC3_MORE_BUTTONS_HIDE'	=> 'Ẩn các nút BBCode bổ sung',
-	'ABBC3_BBCODE_WIZ_HELP'	=> 'Hộp thoại BBCode',
+	'ABBC3_BBCODE_WIZ_HELP'	    => 'Hộp thoại BBCode',
 
 	// BBCode Wizards
+	'ABBC3_URL_WIZARD_TITLE'	=> 'Chèn liên kết',
+	'ABBC3_BBVIDEO_WIZARD_TITLE'=> 'Nhúng nội dung đa phương tiện',
 	'ABBC3_BBCODE_WIZ_SUBMIT'	=> 'Chèn vào nội dung',
 	'ABBC3_BBCODE_WIZ_EXAMPLE'	=> 'Ví dụ',
 	'ABBC3_BBVIDEO_SITES'		=> 'Những trang video cho phép',
@@ -96,10 +98,6 @@ $lang = array_merge($lang, array(
 	'ABBC3_PIPE_SIMPLE_EX'		=> "| Header 1 | Header 2 |\n|----------|----------|\n| Cell 1   | Cell 2   |",
 	'ABBC3_PIPE_COMPACT_EX'		=> "Header 1|Header 2\n-|-\nCell 1|Cell 2",
 	'ABBC3_PIPE_ALIGNMENT_EX'	=> "| Left | Center | Right |\n|:-----|:------:|------:|\n|   x  |    x   |   x   |",
-
-	// ACP
-	'ABBC3_BBCODE_GROUP'		=> 'Quản lý những nhóm có khả năng sử dụng BBCode này',
-	'ABBC3_BBCODE_GROUP_INFO'	=> 'Nếu không có nhóm nào được chọn, tất cả mọi thành viên đều được sử dụng BBCode này.',
 
 	// BBCode FAQ
 	'ABBC3_FAQ_TITLE'			=> 'Hộp BBCode nâng cao BBCodes',

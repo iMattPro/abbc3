@@ -35,7 +35,7 @@ $lang = array_merge($lang, array(
 	'ABBC3_OFFTOPIC'			=> 'Ohi aiheesta',
 
 	// Font BBCode
-	'ABBC3_FONT_BBCODE'			=> 'Fontit',
+	'ABBC3_FONT_BBCODE'			=> 'Fonttiperhe',
 	'ABBC3_FONT_SAFE'			=> 'Turvalliset fontit',
 	'ABBC3_GOOGLE_FONTS'		=> 'Google fontit',
 
@@ -47,7 +47,7 @@ $lang = array_merge($lang, array(
 	'ABBC3_DROPSHADOW_HELPLINE'	=> 'Varjotettu teksti: [dropshadow=color]teksti[/dropshadow]',
 	'ABBC3_FADE_HELPLINE'		=> 'Tekstin häivytys: [fade]teksti[/fade]',
 	'ABBC3_FLOAT_HELPLINE'		=> 'Leijuva teksti: [float=left|right]teksti[/float]',
-	'ABBC3_FONT_HELPLINE'		=> 'Fontin tyyppi: [font=Comic Sans MS]teksti[/font]',
+	'ABBC3_FONT_HELPLINE'		=> 'Fonttiperhe: [font=Comic Sans MS]teksti[/font]',
 	'ABBC3_GLOW_HELPLINE'		=> 'Hehkuva teksti: [glow=color]teksti[/glow]',
 	'ABBC3_HIDDEN_HELPLINE'		=> 'Piilota vierailijoilta: [hidden]teksti[/hidden]',
 	'ABBC3_HIGHLIGHT_HELPLINE'	=> 'Tekstin korostus: [highlight=yellow]teksti[/highlight]  Vinkki: voit myös käyttää: color=#FF0000',
@@ -68,13 +68,15 @@ $lang = array_merge($lang, array(
 	// Utility BBCodes
 	'ABBC3_PLAIN_BBCODE'		=> 'Poista kaikki BBCodet valitusta tekstistä',
 	'ABBC3_NOSELECT_ERROR'		=> 'Tekstiä ei ollut valittuna.',
-	'ABBC3_TOOLBAR_LABEL'	=> 'BBCode-työkalurivi',
-	'ABBC3_MORE_BUTTONS'	=> 'Lisää',
+	'ABBC3_TOOLBAR_LABEL'		=> 'BBCode-työkalurivi',
+	'ABBC3_MORE_BUTTONS'		=> 'Lisää',
 	'ABBC3_MORE_BUTTONS_SHOW'	=> 'Näytä lisää BBCode-painikkeita',
 	'ABBC3_MORE_BUTTONS_HIDE'	=> 'Piilota ylimääräiset BBCode-painikkeet',
-	'ABBC3_BBCODE_WIZ_HELP'	=> 'BBCode-valintaikkuna',
+	'ABBC3_BBCODE_WIZ_HELP'	    => 'BBCode-valintaikkuna',
 
 	// BBCode Wizards
+	'ABBC3_URL_WIZARD_TITLE'	=> 'Lisää linkki',
+	'ABBC3_BBVIDEO_WIZARD_TITLE'=> 'Upota mediaa',
 	'ABBC3_BBCODE_WIZ_SUBMIT'	=> 'Lisää viestiin',
 	'ABBC3_BBCODE_WIZ_EXAMPLE'	=> 'Esimerkki',
 	'ABBC3_BBVIDEO_SITES'		=> 'Videon sallitut sivut',
@@ -94,10 +96,6 @@ $lang = array_merge($lang, array(
 	'ABBC3_PIPE_SIMPLE_EX'		=> "| Header 1 | Header 2 |\n|----------|----------|\n| Cell 1   | Cell 2   |",
 	'ABBC3_PIPE_COMPACT_EX'		=> "Header 1|Header 2\n-|-\nCell 1|Cell 2",
 	'ABBC3_PIPE_ALIGNMENT_EX'	=> "| Left | Center | Right |\n|:-----|:------:|------:|\n|   x  |    x   |   x   |",
-
-	// ACP
-	'ABBC3_BBCODE_GROUP'		=> 'Hallitse ryhmiä jotka voivat käyttää tätä BBCodea',
-	'ABBC3_BBCODE_GROUP_INFO'	=> 'Jos ryhmiä ei valittu, kaikki voivat käyttää tätä BBCodea.',
 
 	// BBCode FAQ
 	'ABBC3_FAQ_TITLE'			=> 'Edistyneet BBCode Box BBCodes',

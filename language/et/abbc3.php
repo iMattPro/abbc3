@@ -36,7 +36,7 @@ $lang = array_merge($lang, array(
 	'ABBC3_OFFTOPIC'			=> 'Teemaväline',
 
 	// Font BBCode
-	'ABBC3_FONT_BBCODE'			=> 'Fondid',
+	'ABBC3_FONT_BBCODE'			=> 'Fondipere',
 	'ABBC3_FONT_SAFE'			=> 'Safe fondid',
 	'ABBC3_GOOGLE_FONTS'		=> 'Google fondid',
 
@@ -48,7 +48,7 @@ $lang = array_merge($lang, array(
 	'ABBC3_DROPSHADOW_HELPLINE'	=> 'Varjesta tekst: [dropshadow=color]tekst[/dropshadow]',
 	'ABBC3_FADE_HELPLINE'		=> 'Tekst kahaneb sisse / välja: [fade]tekst[/fade]',
 	'ABBC3_FLOAT_HELPLINE'		=> 'Teksti sisse: [float=left|right]tekst[/float]',
-	'ABBC3_FONT_HELPLINE'		=> 'Fondi tüüp: [font=Comic Sans MS]tekst[/font]',
+	'ABBC3_FONT_HELPLINE'		=> 'Fondipere: [font=Comic Sans MS]tekst[/font]',
 	'ABBC3_GLOW_HELPLINE'		=> 'Kumav tekst: [glow=color]tekst[/glow]',
 	'ABBC3_HIDDEN_HELPLINE'		=> 'Peida külaliste eest: [hidden]tekst[/hidden]',
 	'ABBC3_HIGHLIGHT_HELPLINE'	=> 'Esile tõstetud tekst: [highlight=yellow]tekst[/highlight]  Nõuanne: võid ka kasutada värvi, color=#FF0000',
@@ -69,13 +69,15 @@ $lang = array_merge($lang, array(
 	// Utility BBCodes
 	'ABBC3_PLAIN_BBCODE'		=> 'Eemalda kõik BBkoodi märgendid valitud tekstist',
 	'ABBC3_NOSELECT_ERROR'		=> 'Teksti ei valitud.',
-	'ABBC3_TOOLBAR_LABEL'	=> 'BBCode’i tööriistariba',
-	'ABBC3_MORE_BUTTONS'	=> 'Veel',
+	'ABBC3_TOOLBAR_LABEL'		=> 'BBCode’i tööriistariba',
+	'ABBC3_MORE_BUTTONS'		=> 'Veel',
 	'ABBC3_MORE_BUTTONS_SHOW'	=> 'Kuva täiendavad BBCode’i nupud',
 	'ABBC3_MORE_BUTTONS_HIDE'	=> 'Peida täiendavad BBCode’i nupud',
-	'ABBC3_BBCODE_WIZ_HELP'	=> 'BBCode’i dialoog',
+	'ABBC3_BBCODE_WIZ_HELP'	    => 'BBCode’i dialoog',
 
 	// BBCode Wizards
+	'ABBC3_URL_WIZARD_TITLE'	=> 'Sisesta link',
+	'ABBC3_BBVIDEO_WIZARD_TITLE'=> 'Manusta meedia',
 	'ABBC3_BBCODE_WIZ_SUBMIT'	=> 'Sisesta otse sõnumisse',
 	'ABBC3_BBCODE_WIZ_EXAMPLE'	=> 'Näide',
 	'ABBC3_BBVIDEO_SITES'		=> 'Lubatud veebilehed',
@@ -95,10 +97,6 @@ $lang = array_merge($lang, array(
 	'ABBC3_PIPE_SIMPLE_EX'		=> "| Header 1 | Header 2 |\n|----------|----------|\n| Cell 1   | Cell 2   |",
 	'ABBC3_PIPE_COMPACT_EX'		=> "Header 1|Header 2\n-|-\nCell 1|Cell 2",
 	'ABBC3_PIPE_ALIGNMENT_EX'	=> "| Left | Center | Right |\n|:-----|:------:|------:|\n|   x  |    x   |   x   |",
-
-	// ACP
-	'ABBC3_BBCODE_GROUP'		=> 'Halda gruppe, kes saavad kasutada seda BBkoodi',
-	'ABBC3_BBCODE_GROUP_INFO'	=> 'Kui ühtegi gruppi ei ole valitud, siis kõik kasutajad saavad kasutada seda BBkoodi.',
 
 	// BBCode FAQ
 	'ABBC3_FAQ_TITLE'			=> 'Advanced [BBCode] Box BBkoodi',

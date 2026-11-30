@@ -36,7 +36,7 @@ $lang = array_merge($lang, array(
 	'ABBC3_OFFTOPIC'			=> 'Fuori tema',
 
 	// Font BBCode
-	'ABBC3_FONT_BBCODE'			=> 'Caratteri',
+	'ABBC3_FONT_BBCODE'			=> 'Famiglia di caratteri',
 	'ABBC3_FONT_SAFE'			=> 'Caratteri sicuri',
 	'ABBC3_GOOGLE_FONTS'		=> 'Caratteri di Google',
 
@@ -48,7 +48,7 @@ $lang = array_merge($lang, array(
 	'ABBC3_DROPSHADOW_HELPLINE'	=> 'Colore testo con ombreggiatura: [dropshadow=color]testo[/dropshadow]',
 	'ABBC3_FADE_HELPLINE'		=> 'Testo con assolvenza/dissolvenza: [fade]testo[/fade]',
 	'ABBC3_FLOAT_HELPLINE'		=> 'Float: [float=left|right]testo[/float]',
-	'ABBC3_FONT_HELPLINE'		=> 'Tipo di carattere: [font=Comic Sans MS]testo[/font]',
+	'ABBC3_FONT_HELPLINE'		=> 'Famiglia di caratteri: [font=Comic Sans MS]testo[/font]',
 	'ABBC3_GLOW_HELPLINE'		=> 'Testo con bagliore: [glow=color]testo[/glow]',
 	'ABBC3_HIDDEN_HELPLINE'		=> 'Testo nascosto agli ospiti: [hidden]testo[/hidden]',
 	'ABBC3_HIGHLIGHT_HELPLINE'	=> 'Testo evidenziato: [highlight=yellow]testo[/highlight]  Suggerimento: puoi anche usare color=#FF0000',
@@ -69,13 +69,15 @@ $lang = array_merge($lang, array(
 	// Utility BBCodes
 	'ABBC3_PLAIN_BBCODE'		=> 'Rimuovi tutti i tag BBCode dal testo selezionato',
 	'ABBC3_NOSELECT_ERROR'		=> 'Nessuna parte di testo selezionata.',
-	'ABBC3_TOOLBAR_LABEL'	=> 'Barra degli strumenti BBCode',
-	'ABBC3_MORE_BUTTONS'	=> 'Altro',
+	'ABBC3_TOOLBAR_LABEL'		=> 'Barra degli strumenti BBCode',
+	'ABBC3_MORE_BUTTONS'		=> 'Altro',
 	'ABBC3_MORE_BUTTONS_SHOW'	=> 'Mostra altri pulsanti BBCode',
 	'ABBC3_MORE_BUTTONS_HIDE'	=> 'Nascondi i pulsanti BBCode aggiuntivi',
-	'ABBC3_BBCODE_WIZ_HELP'	=> 'Finestra di dialogo BBCode',
+	'ABBC3_BBCODE_WIZ_HELP'	    => 'Finestra di dialogo BBCode',
 
 	// BBCode Wizards
+	'ABBC3_URL_WIZARD_TITLE'	=> 'Inserisci un collegamento',
+	'ABBC3_BBVIDEO_WIZARD_TITLE'=> 'Incorpora contenuti multimediali',
 	'ABBC3_BBCODE_WIZ_SUBMIT'	=> 'Inserire nel messaggio',
 	'ABBC3_BBCODE_WIZ_EXAMPLE'	=> 'Esempio',
 	'ABBC3_BBVIDEO_SITES'		=> 'Siti abilitati per i video',
@@ -95,10 +97,6 @@ $lang = array_merge($lang, array(
 	'ABBC3_PIPE_SIMPLE_EX'		=> "| Header 1 | Header 2 |\n|----------|----------|\n| Cell 1   | Cell 2   |",
 	'ABBC3_PIPE_COMPACT_EX'		=> "Header 1|Header 2\n-|-\nCell 1|Cell 2",
 	'ABBC3_PIPE_ALIGNMENT_EX'	=> "| Left | Center | Right |\n|:-----|:------:|------:|\n|   x  |    x   |   x   |",
-
-	// ACP
-	'ABBC3_BBCODE_GROUP'		=> 'Gestisci i gruppi che possono usare questo BBCode',
-	'ABBC3_BBCODE_GROUP_INFO'	=> 'Se nessun gruppo è selezionato, allora tutti gli utenti potranno usare questo BBCode.',
 
 	// BBCode FAQ
 	'ABBC3_FAQ_TITLE'			=> 'BBCode dell’Advanced [BBCode] Box',

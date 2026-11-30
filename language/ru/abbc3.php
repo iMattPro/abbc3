@@ -35,7 +35,7 @@ $lang = array_merge($lang, array(
 	'ABBC3_OFFTOPIC'			=> 'Офтопик',
 
 	// Font BBCode
-	'ABBC3_FONT_BBCODE'			=> 'Шрифт',
+	'ABBC3_FONT_BBCODE'			=> 'Семейство шрифтов',
 	'ABBC3_FONT_SAFE'			=> 'Стандартные шрифты',
 	'ABBC3_GOOGLE_FONTS'		=> 'Шрифты Google',
 
@@ -47,7 +47,7 @@ $lang = array_merge($lang, array(
 	'ABBC3_DROPSHADOW_HELPLINE'	=> 'Чёткая тень: [dropshadow=цвет]текст[/dropshadow]',
 	'ABBC3_FADE_HELPLINE'		=> 'Мигающий текст: [fade]текст[/fade]',
 	'ABBC3_FLOAT_HELPLINE'		=> 'Расположение: [float=left|right]текст[/float]  Подсказка: left — слева с обтеканием, right — справа с обтеканием',
-	'ABBC3_FONT_HELPLINE'		=> 'Шрифт: [font=Comic Sans MS]текст[/font]',
+	'ABBC3_FONT_HELPLINE'		=> 'Семейство шрифтов: [font=Comic Sans MS]текст[/font]',
 	'ABBC3_GLOW_HELPLINE'		=> 'Светящийся текст: [glow=цвет]текст[/glow]',
 	'ABBC3_HIDDEN_HELPLINE'		=> 'Скрытый от гостей текст: [hidden]текст[/hidden]',
 	'ABBC3_HIGHLIGHT_HELPLINE'	=> 'Выделение маркером: [highlight=yellow]текст[/highlight]  Подсказка: цвет можно указать в системе RGB — #FF0000',
@@ -68,13 +68,15 @@ $lang = array_merge($lang, array(
 	// Utility BBCodes
 	'ABBC3_PLAIN_BBCODE'		=> 'Очистить выделенный текст от BBCode',
 	'ABBC3_NOSELECT_ERROR'		=> 'Пожалуйста, сначала выделите текст.',
-	'ABBC3_TOOLBAR_LABEL'	=> 'Панель инструментов ББ-кодов',
-	'ABBC3_MORE_BUTTONS'	=> 'Ещё',
+	'ABBC3_TOOLBAR_LABEL'		=> 'Панель инструментов ББ-кодов',
+	'ABBC3_MORE_BUTTONS'		=> 'Ещё',
 	'ABBC3_MORE_BUTTONS_SHOW'	=> 'Показать дополнительные кнопки ББ-кодов',
 	'ABBC3_MORE_BUTTONS_HIDE'	=> 'Скрыть дополнительные кнопки ББ-кодов',
-	'ABBC3_BBCODE_WIZ_HELP'	=> 'Диалог ББ-кодов',
+	'ABBC3_BBCODE_WIZ_HELP'	    => 'Диалог ББ-кодов',
 
 	// BBCode Wizards
+	'ABBC3_URL_WIZARD_TITLE'	=> 'Вставить ссылку',
+	'ABBC3_BBVIDEO_WIZARD_TITLE'=> 'Встроить медиа',
 	'ABBC3_BBCODE_WIZ_SUBMIT'	=> 'Вставить в сообщение',
 	'ABBC3_BBCODE_WIZ_EXAMPLE'	=> 'Пример',
 	'ABBC3_BBVIDEO_SITES'		=> 'Разрешённые сайты',
@@ -94,10 +96,6 @@ $lang = array_merge($lang, array(
 	'ABBC3_PIPE_SIMPLE_EX'		=> "| Header 1 | Header 2 |\n|----------|----------|\n| Cell 1   | Cell 2   |",
 	'ABBC3_PIPE_COMPACT_EX'		=> "Header 1|Header 2\n-|-\nCell 1|Cell 2",
 	'ABBC3_PIPE_ALIGNMENT_EX'	=> "| Left | Center | Right |\n|:-----|:------:|------:|\n|   x  |    x   |   x   |",
-
-	// ACP
-	'ABBC3_BBCODE_GROUP'		=> 'Группы, которые могут использовать BBCode',
-	'ABBC3_BBCODE_GROUP_INFO'	=> 'Если группа выбрана, то все её пользователи могут использовать BBCode.',
 
 	// BBCode FAQ
 	'ABBC3_FAQ_TITLE'			=> 'Advanced [BBCode] Box',

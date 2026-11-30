@@ -108,7 +108,6 @@ class acp_controller
 	public function handle()
 	{
 		$this->language->add_lang('posting');
-		$this->language->add_lang('abbc3', 'vse/abbc3');
 		$this->language->add_lang('acp_abbc3', 'vse/abbc3');
 
 		$form_key = 'vse/abbc3';

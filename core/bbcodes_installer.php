@@ -44,14 +44,14 @@ class bbcodes_installer extends acp_manager
 	 */
 	public function __construct(driver_interface $db, helper $group_helper, language $language, request $request, $phpbb_root_path, $php_ext)
 	{
-		parent::__construct($db, $group_helper, $language, $request);
+		parent::__construct($db, $group_helper, $request);
 
 		$this->phpbb_root_path = $phpbb_root_path;
 		$this->php_ext         = $php_ext;
 
 		$this->acp_bbcodes     = $this->get_acp_bbcodes();
 
-		$this->language->add_lang('acp/posting');
+		$language->add_lang('acp/posting');
 	}
 
 	/**

@@ -68,6 +68,10 @@ class acp_bbcodes_group_select_box_test extends acp_listener_base
 	{
 		$this->set_listener();
 
+		$this->language->expects(self::once())
+			->method('add_lang')
+			->with('acp_abbc3', 'vse/abbc3');
+
 		$this->acp_manager->expects($action === 'edit' ? self::once() : self::never())
 			->method('get_bbcode_group_data')
 			->with($bbcode_id)

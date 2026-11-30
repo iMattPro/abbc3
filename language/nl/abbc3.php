@@ -36,7 +36,7 @@ $lang = array_merge($lang, array(
 	'ABBC3_OFFTOPIC'			=> 'Off-topic',
 
 	// Font BBCode
-	'ABBC3_FONT_BBCODE'			=> 'Lettertype',
+	'ABBC3_FONT_BBCODE'			=> 'Lettertypefamilie',
 	'ABBC3_FONT_SAFE'			=> 'Safe lettertype',
 	'ABBC3_GOOGLE_FONTS'		=> 'Google lettertype',
 
@@ -48,7 +48,7 @@ $lang = array_merge($lang, array(
 	'ABBC3_DROPSHADOW_HELPLINE'	=> 'Drop shadow tekst: [dropshadow=color]text[/dropshadow]',
 	'ABBC3_FADE_HELPLINE'		=> 'Vervagende tekst: [fade]tekst[/fade]',
 	'ABBC3_FLOAT_HELPLINE'		=> 'Tekst uitlijnen: [float=left|right]tekst[/float]',
-	'ABBC3_FONT_HELPLINE'		=> 'Lettertype: [font=Comic Sans MS]tekst[/font]',
+	'ABBC3_FONT_HELPLINE'		=> 'Lettertypefamilie: [font=Comic Sans MS]tekst[/font]',
 	'ABBC3_GLOW_HELPLINE'		=> 'Gloeiende tekst: [glow=color]tekst[/glow]',
 	'ABBC3_HIDDEN_HELPLINE'		=> 'Verberg voor gasten: [hidden]tekst[/hidden]',
 	'ABBC3_HIGHLIGHT_HELPLINE'	=> 'Markeer tekst: [highlight=yellow]tekst[/highlight]  Tip: Je kan ook een kleur code gebruiken bijv: #FF0000',
@@ -64,18 +64,20 @@ $lang = array_merge($lang, array(
 	'ABBC3_SUB_HELPLINE'		=> 'Subscript (kleine letters maken boven de basis regel van de tekst): [sub]tekst[/sub]',
 	'ABBC3_SUP_HELPLINE'		=> 'Superscript (Kleine letters maken boven de tekst regel): [sup]tekst[/sup]',
 	'ABBC3_YOUTUBE_HELPLINE'	=> 'YouTube-video: [youtube]http://youtube_url[/youtube]',
-	'ABBC3_AUTOVIDEO_HELPLINE' => 'Embed MP4/OGG/WEBM videobestanden: URL moet beginnen met <samp class="error">https</samp> of <samp class="error">http</samp> en eindigen met <samp class="error">.mp4</samp>, <samp class="error">.ogg</samp> of <samp class="error">.webm</samp> (geen BBCode nodig). Houd er rekening mee dat browserondersteuning en GUI-implementatie variëren.',
+	'ABBC3_AUTOVIDEO_HELPLINE'	=> 'Embed MP4/OGG/WEBM videobestanden: URL moet beginnen met <samp class="error">https</samp> of <samp class="error">http</samp> en eindigen met <samp class="error">.mp4</samp>, <samp class="error">.ogg</samp> of <samp class="error">.webm</samp> (geen BBCode nodig). Houd er rekening mee dat browserondersteuning en GUI-implementatie variëren.',
 
 	// Utility BBCodes
 	'ABBC3_PLAIN_BBCODE'		=> 'Verwijder alle BBcode-tags van de geselecteerde tekst',
 	'ABBC3_NOSELECT_ERROR'		=> 'Er is geen tekst geselecteerd.',
-	'ABBC3_TOOLBAR_LABEL'	=> 'BBCode-werkbalk',
-	'ABBC3_MORE_BUTTONS'	=> 'Meer',
+	'ABBC3_TOOLBAR_LABEL'		=> 'BBCode-werkbalk',
+	'ABBC3_MORE_BUTTONS'		=> 'Meer',
 	'ABBC3_MORE_BUTTONS_SHOW'	=> 'Meer BBCode-knoppen weergeven',
 	'ABBC3_MORE_BUTTONS_HIDE'	=> 'Extra BBCode-knoppen verbergen',
-	'ABBC3_BBCODE_WIZ_HELP'	=> 'BBCode-dialoogvenster',
+	'ABBC3_BBCODE_WIZ_HELP'	    => 'BBCode-dialoogvenster',
 
 	// BBCode Wizards
+	'ABBC3_URL_WIZARD_TITLE'	=> 'Link invoegen',
+	'ABBC3_BBVIDEO_WIZARD_TITLE'=> 'Media insluiten',
 	'ABBC3_BBCODE_WIZ_SUBMIT'	=> 'Invoegen in bericht',
 	'ABBC3_BBCODE_WIZ_EXAMPLE'	=> 'Voorbeeld',
 	'ABBC3_BBVIDEO_SITES'		=> 'Toegestane websites',
@@ -86,19 +88,15 @@ $lang = array_merge($lang, array(
 	// Pipe tables
 	'ABBC3_PIPE_TABLES'			=> 'Maak tabellen',
 	'ABBC3_PIPE_TABLES_EXPLAIN'	=> 'Maak tabellen met behulp van een van deze ASCII-stijl formaten.',
-	'ABBC3_PIPE_DOCUMENTATION'	 => 'Gebruikershandleiding',
+	'ABBC3_PIPE_DOCUMENTATION'	=> 'Gebruikershandleiding',
 	'ABBC3_PIPE_SIMPLE'			=> 'Eenvoudige tabel',
-	'ABBC3_PIPE_COMPACT'		   => 'Compacte tabel',
-	'ABBC3_PIPE_COMPACT_EXPLAIN'   => 'De buitenste pipes en spaties rondom pipes zijn optioneel.',
-	'ABBC3_PIPE_ALIGNMENT'		 => 'Tekstuitlijning',
+	'ABBC3_PIPE_COMPACT'		=> 'Compacte tabel',
+	'ABBC3_PIPE_COMPACT_EXPLAIN'=> 'De buitenste pipes en spaties rondom pipes zijn optioneel.',
+	'ABBC3_PIPE_ALIGNMENT'		=> 'Tekstuitlijning',
 	// Pipe Table Example Code: DO NOT NEED TO TRANSLATE THESE EXAMPLES
-	'ABBC3_PIPE_SIMPLE_EX'		 => "| Header 1 | Header 2 |\n|----------|----------|\n| Cell 1   | Cell 2   |",
+	'ABBC3_PIPE_SIMPLE_EX'		=> "| Header 1 | Header 2 |\n|----------|----------|\n| Cell 1   | Cell 2   |",
 	'ABBC3_PIPE_COMPACT_EX'		=> "Header 1|Header 2\n-|-\nCell 1|Cell 2",
-	'ABBC3_PIPE_ALIGNMENT_EX'	  => "| Left | Center | Right |\n|:-----|:------:|------:|\n|   x  |    x   |   x   |",
-
-	// ACP
-	'ABBC3_BBCODE_GROUP'		   => 'Beheer groepen die deze BBcode kunnen gebruiken',
-	'ABBC3_BBCODE_GROUP_INFO'	  => 'Als je geen groep hebt geselecteerd, kunnen alle groepen deze BBcode gebruiken.',
+	'ABBC3_PIPE_ALIGNMENT_EX'	=> "| Left | Center | Right |\n|:-----|:------:|------:|\n|   x  |    x   |   x   |",
 
 	// BBCode FAQ
 	'ABBC3_FAQ_TITLE'			=> 'Geavanceerde BBCode Box BBCodes',

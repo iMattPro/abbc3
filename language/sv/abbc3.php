@@ -36,7 +36,7 @@ $lang = array_merge($lang, array(
 	'ABBC3_OFFTOPIC'			=> 'Utanför ämnet',
 
 	// Font BBCode
-	'ABBC3_FONT_BBCODE'			=> 'Typsnitt',
+	'ABBC3_FONT_BBCODE'			=> 'Typsnittsfamilj',
 	'ABBC3_FONT_SAFE'			=> 'Säkra typsnitt',
 	'ABBC3_GOOGLE_FONTS'		=> 'Google typsnitt',
 
@@ -48,7 +48,7 @@ $lang = array_merge($lang, array(
 	'ABBC3_DROPSHADOW_HELPLINE'	=> 'Skugga text: [dropshadow=color]text[/dropshadow]',
 	'ABBC3_FADE_HELPLINE'		=> 'Tona in / tona ut text: [fade]text[/fade]',
 	'ABBC3_FLOAT_HELPLINE'		=> 'Flytande text: [float=left|right]text[/float]',
-	'ABBC3_FONT_HELPLINE'		=> 'Typsnitt: [font=Comic Sans MS]text[/font]',
+	'ABBC3_FONT_HELPLINE'		=> 'Typsnittsfamilj: [font=Comic Sans MS]text[/font]',
 	'ABBC3_GLOW_HELPLINE'		=> 'Lysande text: [glow=color]text[/glow]',
 	'ABBC3_HIDDEN_HELPLINE'		=> 'Göm för gäster: [hidden]text[/hidden]',
 	'ABBC3_HIGHLIGHT_HELPLINE'	=> 'Markera text: [highlight=yellow]text[/highlight]  Tips: du kan även använda color=#FF0000',
@@ -69,13 +69,15 @@ $lang = array_merge($lang, array(
 	// Utility BBCodes
 	'ABBC3_PLAIN_BBCODE'		=> 'Radera all BBcode taggar från makerad text',
 	'ABBC3_NOSELECT_ERROR'		=> 'Ingen text var makerad.',
-	'ABBC3_TOOLBAR_LABEL'	=> 'Verktygsfält för BBCode',
-	'ABBC3_MORE_BUTTONS'	=> 'Fler',
+	'ABBC3_TOOLBAR_LABEL'		=> 'Verktygsfält för BBCode',
+	'ABBC3_MORE_BUTTONS'		=> 'Fler',
 	'ABBC3_MORE_BUTTONS_SHOW'	=> 'Visa fler BBCode-knappar',
 	'ABBC3_MORE_BUTTONS_HIDE'	=> 'Dölj extra BBCode-knappar',
-	'ABBC3_BBCODE_WIZ_HELP'	=> 'BBCode-dialogruta',
+	'ABBC3_BBCODE_WIZ_HELP'	    => 'BBCode-dialogruta',
 
 	// BBCode Wizards
+	'ABBC3_URL_WIZARD_TITLE'	=> 'Infoga en länk',
+	'ABBC3_BBVIDEO_WIZARD_TITLE'=> 'Bädda in media',
 	'ABBC3_BBCODE_WIZ_SUBMIT'	=> 'Sätt in meddelande',
 	'ABBC3_BBCODE_WIZ_EXAMPLE'	=> 'Exempel',
 	'ABBC3_BBVIDEO_SITES'		=> 'Tillåtna hemsidor',
@@ -95,10 +97,6 @@ $lang = array_merge($lang, array(
 	'ABBC3_PIPE_SIMPLE_EX'		=> "| Header 1 | Header 2 |\n|----------|----------|\n| Cell 1   | Cell 2   |",
 	'ABBC3_PIPE_COMPACT_EX'		=> "Header 1|Header 2\n-|-\nCell 1|Cell 2",
 	'ABBC3_PIPE_ALIGNMENT_EX'	=> "| Left | Center | Right |\n|:-----|:------:|------:|\n|   x  |    x   |   x   |",
-
-	// ACP
-	'ABBC3_BBCODE_GROUP'		=> 'Hantera grupper som kan använda denna BBCode',
-	'ABBC3_BBCODE_GROUP_INFO'	=> 'Om inga grupper är valda, kan alla användare använda denna BBCode.',
 
 	// BBCode FAQ
 	'ABBC3_FAQ_TITLE'			=> 'Avancerad BBCode Box BBCodes',

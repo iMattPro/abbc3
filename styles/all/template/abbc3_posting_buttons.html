@@ -6,11 +6,11 @@
 			<div class="abbc3-menu" data-abbc3-menu>
 				<button type="button" class="abbc3-select abbc3-menu__trigger" data-abbc3-menu-trigger aria-haspopup="listbox" aria-expanded="false" title="{{ lang(button.LABEL)|e('html_attr') }}"><span>{{ lang('FONT_SIZE') }}</span><span class="abbc3-menu__chevron" aria-hidden="true">⌄</span></button>
 				<div class="abbc3-menu__panel" data-abbc3-menu-panel role="listbox" aria-label="{{ lang(button.LABEL)|e('html_attr') }}" hidden>
-					<button type="button" role="option" data-abbc3-size-value="50">{{ lang('FONT_TINY') }}</button>
-					<button type="button" role="option" data-abbc3-size-value="85">{{ lang('FONT_SMALL') }}</button>
-					<button type="button" role="option" data-abbc3-size-value="100">{{ lang('FONT_NORMAL') }}</button>
-					{% if not max_font_size or max_font_size >= 150 %}<button type="button" role="option" data-abbc3-size-value="150">{{ lang('FONT_LARGE') }}</button>{% endif %}
-					{% if not max_font_size or max_font_size >= 200 %}<button type="button" role="option" data-abbc3-size-value="200">{{ lang('FONT_HUGE') }}</button>{% endif %}
+					<button type="button" role="option" data-abbc3-size-value="50" style="font-size: 50%">{{ lang('FONT_TINY') }}</button>
+					<button type="button" role="option" data-abbc3-size-value="85" style="font-size: 85%">{{ lang('FONT_SMALL') }}</button>
+					<button type="button" role="option" data-abbc3-size-value="100" style="font-size: 100%">{{ lang('FONT_NORMAL') }}</button>
+					{% if not max_font_size or max_font_size >= 150 %}<button type="button" role="option" data-abbc3-size-value="150" style="font-size: 150%">{{ lang('FONT_LARGE') }}</button>{% endif %}
+					{% if not max_font_size or max_font_size >= 200 %}<button type="button" role="option" data-abbc3-size-value="200" style="font-size: 200%">{{ lang('FONT_HUGE') }}</button>{% endif %}
 				</div>
 			</div>
 		{% elseif button.TYPE == 'font' %}

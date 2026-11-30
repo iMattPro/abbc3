@@ -172,7 +172,7 @@ class toolbar_integration_test extends acp_base
 
 	public function test_acp_custom_bbcode_events_persist_groups_and_placement()
 	{
-		$listener = new acp_listener(new acp_manager($this->db, $this->group_helper, $this->lang, $this->request, $this->repository));
+		$listener = new acp_listener(new acp_manager($this->db, $this->group_helper, $this->request, $this->repository), $this->lang);
 		$this->dispatcher->addSubscriber($listener);
 		$this->request->overwrite('bbcode_group', ['2', '2', '3']);
 		$this->dispatcher->trigger_event('core.acp_bbcodes_modify_create_after', [
@@ -206,6 +206,7 @@ class toolbar_integration_test extends acp_base
 		);
 		$this->controller($this->repository)->handle();
 
+		self::assertTrue($this->lang->is_set('BBCODE_B_HELP'));
 		$blocks = $this->context->get_data_ref();
 		self::assertSame(['bbcode:font'], array_column($blocks['toolbar_primary'], 'KEY'));
 		self::assertSame(['custom-font'], array_column($blocks['toolbar_primary'], 'ICON'));

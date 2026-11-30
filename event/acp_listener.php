@@ -10,6 +10,7 @@
 
 namespace vse\abbc3\event;
 
+use phpbb\language\language;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 use vse\abbc3\core\acp_manager;
 
@@ -21,15 +22,20 @@ class acp_listener implements EventSubscriberInterface
 	/** @var acp_manager */
 	protected $acp_manager;
 
+	/** @var language */
+	protected $language;
+
 	/**
 	 * Constructor
 	 *
 	 * @param acp_manager $acp_manager
+	 * @param language $language
 	 * @access public
 	 */
-	public function __construct(acp_manager $acp_manager)
+	public function __construct(acp_manager $acp_manager, language $language)
 	{
 		$this->acp_manager = $acp_manager;
+		$this->language = $language;
 	}
 
 	/**
@@ -57,6 +63,7 @@ class acp_listener implements EventSubscriberInterface
 	 */
 	public function acp_bbcodes_group_select_box($event)
 	{
+		$this->language->add_lang('acp_abbc3', 'vse/abbc3');
 		$bbcode_group = ($event['action'] === 'edit') ? $this->acp_manager->get_bbcode_group_data($event['bbcode_id']) : [];
 
 		$event->update_subarray('tpl_ary', 'ABBC3_BBCODE_GROUPS', $this->acp_manager->bbcode_group_select_options($bbcode_group));

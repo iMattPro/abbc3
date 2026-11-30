@@ -36,7 +36,7 @@ $lang = array_merge($lang, array(
 	'ABBC3_OFFTOPIC'			=> '“Off Topic”',
 
 	// Font BBCode
-	'ABBC3_FONT_BBCODE'			=> 'Fontovi',
+	'ABBC3_FONT_BBCODE'			=> 'Obitelj fontova',
 	'ABBC3_FONT_SAFE'			=> 'Sigurni fontovi',
 	'ABBC3_GOOGLE_FONTS'		=> 'Google fontovi',
 
@@ -48,7 +48,7 @@ $lang = array_merge($lang, array(
 	'ABBC3_DROPSHADOW_HELPLINE'	=> 'Sjenčanje teksta: [dropshadow=color]text[/dropshadow]',
 	'ABBC3_FADE_HELPLINE'		=> 'Pojavljivanje/Nestajanje teksta: [fade]text[/fade]',
 	'ABBC3_FLOAT_HELPLINE'		=> 'Plutanje teksta: [float=left|right]text[/float]',
-	'ABBC3_FONT_HELPLINE'		=> 'Vrsta fonta: [font=Comic Sans MS]text[/font]',
+	'ABBC3_FONT_HELPLINE'		=> 'Obitelj fontova: [font=Comic Sans MS]text[/font]',
 	'ABBC3_GLOW_HELPLINE'		=> 'Sjajenje teksta: [glow=color]text[/glow]',
 	'ABBC3_HIDDEN_HELPLINE'		=> 'Skrivanje od gostiju: [hidden]text[/hidden]',
 	'ABBC3_HIGHLIGHT_HELPLINE'	=> 'Osvjetljanje teksta: [highlight=yellow]text[/highlight]',
@@ -69,13 +69,15 @@ $lang = array_merge($lang, array(
 	// Utility BBCodes
 	'ABBC3_PLAIN_BBCODE'		=> 'Izbriši sve BBKod tagove iz označenog teksta.',
 	'ABBC3_NOSELECT_ERROR'		=> 'Tekst nije označen.',
-	'ABBC3_TOOLBAR_LABEL'	=> 'Alatna traka za BBCode',
-	'ABBC3_MORE_BUTTONS'	=> 'Više',
+	'ABBC3_TOOLBAR_LABEL'		=> 'Alatna traka za BBCode',
+	'ABBC3_MORE_BUTTONS'		=> 'Više',
 	'ABBC3_MORE_BUTTONS_SHOW'	=> 'Prikaži dodatne BBCode gumbe',
 	'ABBC3_MORE_BUTTONS_HIDE'	=> 'Sakrij dodatne BBCode gumbe',
-	'ABBC3_BBCODE_WIZ_HELP'	=> 'Dijaloški okvir za BBCode',
+	'ABBC3_BBCODE_WIZ_HELP'	    => 'Dijaloški okvir za BBCode',
 
 	// BBCode Wizards
+	'ABBC3_URL_WIZARD_TITLE'	=> 'Umetni poveznicu',
+	'ABBC3_BBVIDEO_WIZARD_TITLE'=> 'Ugradi multimedijski sadržaj',
 	'ABBC3_BBCODE_WIZ_SUBMIT'	=> 'Umetni u poruku',
 	'ABBC3_BBCODE_WIZ_EXAMPLE'	=> 'Primjer',
 	'ABBC3_BBVIDEO_SITES'		=> 'Dopuštene stranice',
@@ -95,10 +97,6 @@ $lang = array_merge($lang, array(
 	'ABBC3_PIPE_SIMPLE_EX'		=> "| Header 1 | Header 2 |\n|----------|----------|\n| Cell 1   | Cell 2   |",
 	'ABBC3_PIPE_COMPACT_EX'		=> "Header 1|Header 2\n-|-\nCell 1|Cell 2",
 	'ABBC3_PIPE_ALIGNMENT_EX'	=> "| Left | Center | Right |\n|:-----|:------:|------:|\n|   x  |    x   |   x   |",
-
-	// ACP
-	'ABBC3_BBCODE_GROUP'		=> 'Upravljanje grupama koje mogu koristiti ovaj BBKod',
-	'ABBC3_BBCODE_GROUP_INFO'	=> 'Ukoliko niti jedna grupa nije odabrana, svi/e korisnici/e mogu koristiti ovaj BBKod.',
 
 	// BBCode FAQ
 	'ABBC3_FAQ_TITLE'			=> 'Napredni BBCode Box BBCodes',

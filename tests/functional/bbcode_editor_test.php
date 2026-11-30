@@ -136,7 +136,12 @@ class bbcode_editor_test extends \phpbb_functional_test_case
 		self::assertGreaterThan(0, $crawler->filter('[data-abbc3-font-value="Droid Sans"][style*="font-family"]')->count());
 		self::assertGreaterThan(0, $crawler->filter('[data-abbc3-font-value="Roboto"][style*="font-family"]')->count());
 		self::assertGreaterThanOrEqual(2, $crawler->filter('.abbc3-menu__panel--font .abbc3-menu__group')->count());
-		self::assertSame(0, $crawler->filter('[data-abbc3-size-value][style*="font-size"]')->count());
+		foreach ([50, 85, 100, 150, 200] as $size)
+		{
+			$option = $crawler->filter('[data-abbc3-size-value="' . $size . '"]');
+			self::assertCount(1, $option);
+			self::assertSame('font-size: ' . $size . '%', $option->attr('style'));
+		}
 		self::assertGreaterThan(0, $crawler->filter('link[href*="fonts.googleapis.com/css2?"][href*="family=Droid%20Sans"]')->count());
 		self::assertGreaterThan(0, $crawler->filter('[data-abbc3-name="img"]')->count());
 		self::assertGreaterThan(0, $crawler->filter('[data-abbc3-name="url"]')->count());

@@ -36,7 +36,7 @@ $lang = array_merge($lang, array(
 	'ABBC3_OFFTOPIC'			=> 'Konu Dışı',
 
 	// Font BBCode
-	'ABBC3_FONT_BBCODE'			=> 'Yazı tipleri',
+	'ABBC3_FONT_BBCODE'			=> 'Yazı tipi ailesi',
 	'ABBC3_FONT_SAFE'			=> 'Güvenli yazı tipleri',
 	'ABBC3_GOOGLE_FONTS'		=> 'Google yazı tipleri',
 
@@ -48,7 +48,7 @@ $lang = array_merge($lang, array(
 	'ABBC3_DROPSHADOW_HELPLINE'	=> 'Alt gölgeli metin: [dropshadow=color]metin[/dropshadow]',
 	'ABBC3_FADE_HELPLINE'		=> 'Parlayan / solan metin: [fade]metin[/fade]',
 	'ABBC3_FLOAT_HELPLINE'		=> 'Sağa ya da sola sabitlenmiş metin: [float=left|right]metin[/float]',
-	'ABBC3_FONT_HELPLINE'		=> 'Yazı tipi: [font=Comic Sans MS]metin[/font]',
+	'ABBC3_FONT_HELPLINE'		=> 'Yazı tipi ailesi: [font=Comic Sans MS]metin[/font]',
 	'ABBC3_GLOW_HELPLINE'		=> 'Parlak metin: [glow=color]metin[/glow]',
 	'ABBC3_HIDDEN_HELPLINE'		=> 'Misafirlerden gizle: [hidden]metin[/hidden]',
 	'ABBC3_HIGHLIGHT_HELPLINE'	=> 'Vurgulu metin: [highlight=yellow]metin[/highlight]  İpucu: ayrıca color=#FF0000 renk kodu kullanabilirsiniz',
@@ -69,13 +69,15 @@ $lang = array_merge($lang, array(
 	// Utility BBCodes
 	'ABBC3_PLAIN_BBCODE'		=> 'Seçilen metinden tüm BBCode etiketlerini kaldır',
 	'ABBC3_NOSELECT_ERROR'		=> 'Hiç bir metin seçilmedi.',
-	'ABBC3_TOOLBAR_LABEL'	=> 'BBCode araç çubuğu',
-	'ABBC3_MORE_BUTTONS'	=> 'Daha fazla',
+	'ABBC3_TOOLBAR_LABEL'		=> 'BBCode araç çubuğu',
+	'ABBC3_MORE_BUTTONS'		=> 'Daha fazla',
 	'ABBC3_MORE_BUTTONS_SHOW'	=> 'Ek BBCode düğmelerini göster',
 	'ABBC3_MORE_BUTTONS_HIDE'	=> 'Ek BBCode düğmelerini gizle',
-	'ABBC3_BBCODE_WIZ_HELP'	=> 'BBCode iletişim kutusu',
+	'ABBC3_BBCODE_WIZ_HELP'	    => 'BBCode iletişim kutusu',
 
 	// BBCode Wizards
+	'ABBC3_URL_WIZARD_TITLE'	=> 'Bağlantı ekle',
+	'ABBC3_BBVIDEO_WIZARD_TITLE'=> 'Medya yerleştir',
 	'ABBC3_BBCODE_WIZ_SUBMIT'	=> 'Mesaja ekle',
 	'ABBC3_BBCODE_WIZ_EXAMPLE'	=> 'Örnek',
 	'ABBC3_BBVIDEO_SITES'		=> 'İzin verilen siteler',
@@ -95,10 +97,6 @@ $lang = array_merge($lang, array(
 	'ABBC3_PIPE_SIMPLE_EX'		=> "| Header 1 | Header 2 |\n|----------|----------|\n| Cell 1   | Cell 2   |",
 	'ABBC3_PIPE_COMPACT_EX'		=> "Header 1|Header 2\n-|-\nCell 1|Cell 2",
 	'ABBC3_PIPE_ALIGNMENT_EX'	=> "| Left | Center | Right |\n|:-----|:------:|------:|\n|   x  |    x   |   x   |",
-
-	// ACP
-	'ABBC3_BBCODE_GROUP'		=> 'Bu BBCode’u kullanabilen grupları yönetin',
-	'ABBC3_BBCODE_GROUP_INFO'	=> 'Eğer hiç bir grup seçilmezse, tüm kullanıcılar bu BBCode’u kullanabilirler.',
 
 	// BBCode FAQ
 	'ABBC3_FAQ_TITLE'			=> 'Advanced [BBCode] Box BBCode’ları',

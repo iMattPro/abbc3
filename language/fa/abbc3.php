@@ -36,7 +36,7 @@ $lang = array_merge($lang, array(
 	'ABBC3_OFFTOPIC'			=> 'پیام بسته شدن موضوع',
 
 	// Font BBCode
-	'ABBC3_FONT_BBCODE'			=> 'منو فونت',
+	'ABBC3_FONT_BBCODE'			=> 'خانوادهٔ فونت',
 	'ABBC3_FONT_SAFE'			=> 'فونت های عمومی',
 	'ABBC3_GOOGLE_FONTS'		=> 'فونت های گوگل',
 
@@ -48,7 +48,7 @@ $lang = array_merge($lang, array(
 	'ABBC3_DROPSHADOW_HELPLINE'	=> 'متن سایه: [dropshadow=color]text[/dropshadow]',
 	'ABBC3_FADE_HELPLINE'		=> 'متن محو / غیر محو: [fade]text[/fade]',
 	'ABBC3_FLOAT_HELPLINE'		=> 'متن شناور: [float=left|right]text[/float]',
-	'ABBC3_FONT_HELPLINE'		=> 'نوع فونت: [font=Comic Sans MS]text[/font]',
+	'ABBC3_FONT_HELPLINE'		=> 'خانوادهٔ فونت: [font=Comic Sans MS]text[/font]',
 	'ABBC3_GLOW_HELPLINE'		=> 'متن درخشان: [glow=color]text[/glow]',
 	'ABBC3_HIDDEN_HELPLINE'		=> 'مخفی کردن از مهمان: [hidden]text[/hidden]',
 	'ABBC3_HIGHLIGHT_HELPLINE'	=> 'متن برجسته: [highlight=yellow]text[/highlight]  نکته: می‌توانید از color=#FF0000 نیز استفاده کنید',
@@ -69,13 +69,15 @@ $lang = array_merge($lang, array(
 	// Utility BBCodes
 	'ABBC3_PLAIN_BBCODE'		=> 'همه بی بی کد ها را از متن حذف کنید',
 	'ABBC3_NOSELECT_ERROR'		=> 'متنی انتخاب نشد',
-	'ABBC3_TOOLBAR_LABEL'	=> 'نوار ابزار BBCode',
-	'ABBC3_MORE_BUTTONS'	=> 'بیشتر',
+	'ABBC3_TOOLBAR_LABEL'		=> 'نوار ابزار BBCode',
+	'ABBC3_MORE_BUTTONS'		=> 'بیشتر',
 	'ABBC3_MORE_BUTTONS_SHOW'	=> 'نمایش دکمه‌های بیشتر BBCode',
 	'ABBC3_MORE_BUTTONS_HIDE'	=> 'پنهان کردن دکمه‌های اضافی BBCode',
-	'ABBC3_BBCODE_WIZ_HELP'	=> 'پنجرهٔ BBCode',
+	'ABBC3_BBCODE_WIZ_HELP'	    => 'پنجرهٔ BBCode',
 
 	// BBCode Wizards
+	'ABBC3_URL_WIZARD_TITLE'	=> 'درج پیوند',
+	'ABBC3_BBVIDEO_WIZARD_TITLE'=> 'جاسازی رسانه',
 	'ABBC3_BBCODE_WIZ_SUBMIT'	=> 'داخل متن وارد کنید',
 	'ABBC3_BBCODE_WIZ_EXAMPLE'	=> 'مثال',
 	'ABBC3_BBVIDEO_SITES'		=> 'فرمت های ویدیویی مجاز',
@@ -95,10 +97,6 @@ $lang = array_merge($lang, array(
 	'ABBC3_PIPE_SIMPLE_EX'		=> "| Header 1 | Header 2 |\n|----------|----------|\n| Cell 1   | Cell 2   |",
 	'ABBC3_PIPE_COMPACT_EX'		=> "Header 1|Header 2\n-|-\nCell 1|Cell 2",
 	'ABBC3_PIPE_ALIGNMENT_EX'	=> "| Left | Center | Right |\n|:-----|:------:|------:|\n|   x  |    x   |   x   |",
-
-	// ACP
-	'ABBC3_BBCODE_GROUP'		=> 'مدیریت گروه های مجاز برای دسترسی به بی بی کدها',
-	'ABBC3_BBCODE_GROUP_INFO'	=> 'اگر گروهی انتخاب نشده باشد ، تمام اعضا به بی بی کدها دسترسی دارند.',
 
 	// BBCode FAQ
 	'ABBC3_FAQ_TITLE'			=> 'BBCode Box پیشرفته BBCodes',

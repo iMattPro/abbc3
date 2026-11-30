@@ -36,7 +36,7 @@ $lang = array_merge($lang, array(
 	'ABBC3_OFFTOPIC'			=> '离题',
 
 	// Font BBCode
-	'ABBC3_FONT_BBCODE'			=> '字体',
+	'ABBC3_FONT_BBCODE'			=> '字体系列',
 	'ABBC3_FONT_SAFE'			=> '安全字体',
 	'ABBC3_GOOGLE_FONTS'		=> 'Google 字体',
 
@@ -48,7 +48,7 @@ $lang = array_merge($lang, array(
 	'ABBC3_DROPSHADOW_HELPLINE'	=> '3D 阴影: [dropshadow=color]文字[/dropshadow]',
 	'ABBC3_FADE_HELPLINE'		=> '文字渐入/渐出: [fade]文字[/fade]',
 	'ABBC3_FLOAT_HELPLINE'		=> '飘移文字: [float=left|right]文字[/float]',
-	'ABBC3_FONT_HELPLINE'		=> '字体: [font=Comic Sans MS]文字[/font]',
+	'ABBC3_FONT_HELPLINE'		=> '字体系列: [font=Comic Sans MS]文字[/font]',
 	'ABBC3_GLOW_HELPLINE'		=> '发光: [glow=color]文字[/glow]',
 	'ABBC3_HIDDEN_HELPLINE'		=> '对访客隐藏: [hidden]文字[/hidden]',
 	'ABBC3_HIGHLIGHT_HELPLINE'	=> '文字高亮: [highlight=yellow]文字[/highlight]  提示：您也可以使用 color=#FF0000',
@@ -69,13 +69,15 @@ $lang = array_merge($lang, array(
 	// Utility BBCodes
 	'ABBC3_PLAIN_BBCODE'		=> '移除 BBCode 代码',
 	'ABBC3_NOSELECT_ERROR'		=> '未选择文字',
-	'ABBC3_TOOLBAR_LABEL'	=> 'BBCode 工具栏',
-	'ABBC3_MORE_BUTTONS'	=> '更多',
+	'ABBC3_TOOLBAR_LABEL'		=> 'BBCode 工具栏',
+	'ABBC3_MORE_BUTTONS'		=> '更多',
 	'ABBC3_MORE_BUTTONS_SHOW'	=> '显示更多 BBCode 按钮',
 	'ABBC3_MORE_BUTTONS_HIDE'	=> '隐藏额外的 BBCode 按钮',
-	'ABBC3_BBCODE_WIZ_HELP'	=> 'BBCode 对话框',
+	'ABBC3_BBCODE_WIZ_HELP'	    => 'BBCode 对话框',
 
 	// BBCode Wizards
+	'ABBC3_URL_WIZARD_TITLE'	=> '插入链接',
+	'ABBC3_BBVIDEO_WIZARD_TITLE'=> '嵌入媒体',
 	'ABBC3_BBCODE_WIZ_SUBMIT'	=> '输入至消息',
 	'ABBC3_BBCODE_WIZ_EXAMPLE'	=> '范例',
 	'ABBC3_BBVIDEO_SITES'		=> '允许的网站',
@@ -95,10 +97,6 @@ $lang = array_merge($lang, array(
 	'ABBC3_PIPE_SIMPLE_EX'		=> "| 表头 1 | 表头 2 |\n|----------|----------|\n| 单元 1   | 单元 2   |",
 	'ABBC3_PIPE_COMPACT_EX'		=> "表头 1|表头 2\n-|-\n单元 1|单元 2",
 	'ABBC3_PIPE_ALIGNMENT_EX'	=> "| Left | Center | Right |\n|:-----|:------:|------:|\n|   x  |    x   |   x   |",
-
-	// ACP
-	'ABBC3_BBCODE_GROUP'		=> '变更可使用此BBCode的使用者群组',
-	'ABBC3_BBCODE_GROUP_INFO'	=> '如果未选择任何群，则所有人皆可使用此 BBCode。',
 
 	// BBCode FAQ
 	'ABBC3_FAQ_TITLE'			=> '高级 BBCode 框 BBCode',

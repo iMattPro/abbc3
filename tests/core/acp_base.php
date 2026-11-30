@@ -89,6 +89,6 @@ class acp_base extends \phpbb_database_test_case
 	 */
 	protected function get_acp_manager()
 	{
-		return new acp_manager($this->db, $this->group_helper, $this->lang, $this->request, new toolbar_repository($this->db, 'phpbb_'));
+		return new acp_manager($this->db, $this->group_helper, $this->request, new toolbar_repository($this->db, 'phpbb_'));
 	}
 }
