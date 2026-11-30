@@ -58,14 +58,20 @@ class uninstall_test extends \phpbb_functional_test_case
 		$repository = new toolbar_repository($db, $prefix);
 		$show_id = $this->insert_custom_bbcode('showafterenable', false);
 		$hide_id = $this->insert_custom_bbcode('hideafterenable', true);
+		$rename_id = $this->insert_custom_bbcode('beforerename', true);
 		$repository->sync_bbcode($show_id, 'showafterenable', false);
 		$repository->sync_bbcode($hide_id, 'hideafterenable', true);
+		$repository->sync_bbcode($rename_id, 'beforerename', true);
 		$before = $repository->get_layout();
 
 		$this->disable_ext('vse/abbc3');
 		$id = $this->insert_custom_bbcode('backfill', true);
 		$db->sql_query('UPDATE ' . BBCODES_TABLE . ' SET display_on_posting = 1 WHERE bbcode_id = ' . $show_id);
 		$db->sql_query('UPDATE ' . BBCODES_TABLE . ' SET display_on_posting = 0 WHERE bbcode_id = ' . $hide_id);
+		$db->sql_query('UPDATE ' . BBCODES_TABLE . ' SET ' . $db->sql_build_array('UPDATE', [
+			'bbcode_tag' => 'afterrename',
+			'bbcode_match' => '[afterrename]{TEXT}[/afterrename]',
+		]) . ' WHERE bbcode_id = ' . $rename_id);
 
 		$this->install_ext('vse/abbc3');
 		$layout = (new toolbar_repository($db, $prefix))->get_layout();
@@ -73,7 +79,10 @@ class uninstall_test extends \phpbb_functional_test_case
 		self::assertSame('more', $layout['bbcode:backfill']['placement']);
 		self::assertSame('more', $layout['bbcode:showafterenable']['placement']);
 		self::assertSame('hidden', $layout['bbcode:hideafterenable']['placement']);
-		$changed = array_flip(['bbcode:backfill', 'bbcode:showafterenable', 'bbcode:hideafterenable']);
+		self::assertSame($before['bbcode:beforerename']['placement'], $layout['bbcode:afterrename']['placement']);
+		self::assertSame($before['bbcode:beforerename']['sort_order'], $layout['bbcode:afterrename']['sort_order']);
+		self::assertArrayNotHasKey('bbcode:beforerename', $layout);
+		$changed = array_flip(['bbcode:backfill', 'bbcode:showafterenable', 'bbcode:hideafterenable', 'bbcode:beforerename', 'bbcode:afterrename']);
 		self::assertSame(array_diff_key($before, $changed), array_diff_key($layout, $changed));
 
 		$this->login();
@@ -81,6 +90,7 @@ class uninstall_test extends \phpbb_functional_test_case
 		self::assertCount(1, $crawler->filter('.abbc3-more__tray [data-abbc3-name="backfill"]'));
 		self::assertCount(1, $crawler->filter('.abbc3-more__tray [data-abbc3-name="showafterenable"]'));
 		self::assertCount(0, $crawler->filter('[data-abbc3-name="hideafterenable"]'));
+		self::assertCount(1, $crawler->filter('.abbc3-more__tray [data-abbc3-name="afterrename"]'));
 		$this->logout();
 
 		$this->disable_ext('vse/abbc3');
@@ -88,7 +98,7 @@ class uninstall_test extends \phpbb_functional_test_case
 		$repository = new toolbar_repository($db, $prefix);
 		self::assertSame($layout, $repository->get_layout());
 
-		foreach ([$id, $show_id, $hide_id] as $custom_id)
+		foreach ([$id, $show_id, $hide_id, $rename_id] as $custom_id)
 		{
 			$repository->remove_bbcode($custom_id);
 			$db->sql_query('DELETE FROM ' . BBCODES_TABLE . ' WHERE bbcode_id = ' . $custom_id);

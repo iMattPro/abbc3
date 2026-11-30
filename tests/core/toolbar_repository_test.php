@@ -245,6 +245,7 @@ class toolbar_repository_test extends acp_base
 	public function test_reconciliation_preserves_key_owner_and_adds_missing_button()
 	{
 		$this->insert_button('bbcode:font', 14, 'more', 1, 'existing');
+		$this->db->sql_query("UPDATE " . BBCODES_TABLE . " SET bbcode_tag = 'FONT' WHERE bbcode_id = 14");
 		$this->db->sql_query('UPDATE ' . BBCODES_TABLE . ' SET display_on_posting = 1 WHERE bbcode_id IN (13, 14, 15)');
 		$this->repository->reconcile_visibility([]);
 		self::assertSame([], $this->get_toolbar_rows(13));
@@ -254,6 +255,57 @@ class toolbar_repository_test extends acp_base
 
 		$this->repository->sync_bbcode(15, 'ALIGN=', true);
 		self::assertCount(1, $this->get_toolbar_rows(15));
+	}
+
+	public function test_reconciliation_renames_keys_without_reordering_and_backfills_freed_tag()
+	{
+		$this->insert_button('bbcode:font', 13, 'primary', 2, 'font-icon');
+		$this->insert_button('bbcode:highlight', 14, 'more', 1, 'highlight-icon');
+		$this->db->sql_query("UPDATE phpbb_abbc3_toolbar SET font_icon = 'star' WHERE bbcode_id = 13");
+		$this->repository->set_group_ids(13, [2]);
+		$before = $this->get_toolbar_rows(13)[0];
+		$this->repository->get_layout();
+		$this->db->sql_query("UPDATE " . BBCODES_TABLE . " SET bbcode_tag = 'highlight=' WHERE bbcode_id = 13");
+		$this->db->sql_query("UPDATE " . BBCODES_TABLE . " SET bbcode_tag = 'renamed' WHERE bbcode_id = 14");
+		$this->db->sql_query("UPDATE " . BBCODES_TABLE . " SET bbcode_tag = 'font=' WHERE bbcode_id = 15");
+
+		$this->repository->reconcile_visibility([]);
+
+		$before['button_key'] = 'bbcode:highlight';
+		self::assertSame($before, $this->get_toolbar_rows(13)[0]);
+		self::assertSame('bbcode:renamed', $this->get_toolbar_rows(14)[0]['button_key']);
+		self::assertSame('bbcode:font', $this->get_toolbar_rows(15)[0]['button_key']);
+		self::assertSame([2], $this->repository->get_all_group_rules()['highlight=']);
+
+		$registry = new toolbar_registry($this->repository);
+		$registry->add_custom(['name' => 'highlight', 'tag' => 'highlight=']);
+		self::assertContains('highlight', array_column($registry->get_editor_buttons()['primary'], 'name'));
+
+		$after = $this->repository->get_layout();
+		$this->repository->reconcile_visibility([]);
+		self::assertSame($after, $this->repository->get_layout());
+	}
+
+	public function test_reconciliation_cleans_deleted_bbcodes_and_supports_swapped_keys()
+	{
+		$this->insert_button('bbcode:font', 13, 'primary', 2, 'font-icon');
+		$this->insert_button('bbcode:highlight', 14, 'more', 1, 'highlight-icon');
+		$this->insert_button('bbcode:align', 15, 'more', 2, 'align-icon');
+		self::assertSame([1], $this->repository->get_group_ids(15));
+		$this->db->sql_query("UPDATE " . BBCODES_TABLE . " SET bbcode_tag = 'highlight=' WHERE bbcode_id = 13");
+		$this->db->sql_query("UPDATE " . BBCODES_TABLE . " SET bbcode_tag = 'font=' WHERE bbcode_id = 14");
+		$this->db->sql_query('DELETE FROM ' . BBCODES_TABLE . ' WHERE bbcode_id IN (15, 16)');
+		$this->db->sql_query("UPDATE " . BBCODES_TABLE . " SET bbcode_tag = 'align=' WHERE bbcode_id = 17");
+
+		$this->repository->reconcile_visibility([]);
+
+		self::assertSame('bbcode:highlight', $this->get_toolbar_rows(13)[0]['button_key']);
+		self::assertSame('bbcode:font', $this->get_toolbar_rows(14)[0]['button_key']);
+		self::assertSame([], $this->get_toolbar_rows(15));
+		self::assertSame([], $this->repository->get_group_ids(15));
+		self::assertSame([], $this->repository->get_group_ids(16));
+		self::assertSame('bbcode:align', $this->get_toolbar_rows(17)[0]['button_key']);
+		self::assertSame([4, 5, 6], $this->repository->get_group_ids(17));
 	}
 
 	public function test_group_replacement_and_removal_refresh_cached_rules()

@@ -12,7 +12,7 @@ use phpbb\db\driver\driver_interface;
 
 class toolbar_repository
 {
-	const SEPARATOR = 'separator';
+	public const SEPARATOR = 'separator';
 
 	/** @var driver_interface */
 	protected $db;
@@ -183,13 +183,88 @@ class toolbar_repository
 	}
 
 	/**
-	 * Bring the saved toolbar layout into line with phpBB’s posting flags after re-enable.
+	 * Reconcile saved toolbar entries with phpBB’s current BBCodes after re-enable.
 	 *
 	 * @param array $feature_states Enabled flags keyed by BBCode tag, used to preserve placement for disabled features
 	 * @return void
 	 * @throws \Throwable If reconciling a toolbar entry fails
 	 */
 	public function reconcile_visibility(array $feature_states)
+	{
+		$this->layout = $this->group_ids = $this->group_rules = null;
+		$this->db->sql_transaction('begin');
+		try
+		{
+			$this->db->sql_query('DELETE FROM ' . $this->toolbar_table . "
+				WHERE button_type = 'bbcode'
+					AND NOT EXISTS (SELECT 1 FROM " . BBCODES_TABLE . ' b WHERE b.bbcode_id = ' . $this->toolbar_table . '.bbcode_id)');
+			$this->db->sql_query('DELETE FROM ' . $this->groups_table . '
+				WHERE NOT EXISTS (SELECT 1 FROM ' . BBCODES_TABLE . ' b WHERE b.bbcode_id = ' . $this->groups_table . '.bbcode_id)');
+			$this->reconcile_button_keys();
+			$this->reconcile_posting_flags($feature_states);
+			$this->db->sql_transaction('commit');
+		}
+		catch (\Throwable $e)
+		{
+			$this->layout = $this->group_ids = $this->group_rules = null;
+			$this->db->sql_transaction('rollback');
+			throw $e;
+		}
+	}
+
+	/**
+	 * Follow renamed BBCodes by ID while preserving their saved layout.
+	 */
+	protected function reconcile_button_keys()
+	{
+		$layout = $this->get_layout();
+		$renames = [];
+		$claimed = [];
+		foreach ($layout as $key => $row)
+		{
+			if ($row['button_type'] !== 'bbcode')
+			{
+				continue;
+			}
+
+			$target = 'bbcode:' . strtolower(rtrim($row['bbcode_tag'], '='));
+			if ($target !== $key && !isset($claimed[$target]))
+			{
+				$renames[$key] = $target;
+				$claimed[$target] = true;
+			}
+		}
+
+		// A destination is available if it is vacant or its current owner is moving away.
+		do
+		{
+			$count = count($renames);
+			foreach ($renames as $key => $target)
+			{
+				if (isset($layout[$target]) && !isset($renames[$target]))
+				{
+					unset($renames[$key]);
+				}
+			}
+		}
+		while (count($renames) < $count);
+
+		foreach ($renames as $key => $target)
+		{
+			$this->rename_button($key, 'reconcile:' . $layout[$key]['bbcode_id']);
+		}
+		foreach ($renames as $key => $target)
+		{
+			$this->rename_button('reconcile:' . $layout[$key]['bbcode_id'], $target);
+		}
+		$this->layout = null;
+	}
+
+	/**
+	 * Update custom button placement from phpBB’s posting flags.
+	 * @throws \Throwable
+	 */
+	protected function reconcile_posting_flags(array $feature_states)
 	{
 		$sql = "SELECT DISTINCT b.bbcode_id, b.bbcode_tag, b.display_on_posting
 			FROM " . BBCODES_TABLE . ' b
@@ -349,6 +424,16 @@ class toolbar_repository
 	protected function delete_button($key)
 	{
 		$this->db->sql_query('DELETE FROM ' . $this->toolbar_table . "
+			WHERE button_key = '" . $this->db->sql_escape($key) . "'");
+	}
+
+	/**
+	 * Change a toolbar key without altering the rest of the row.
+	 */
+	protected function rename_button($key, $target)
+	{
+		$this->db->sql_query('UPDATE ' . $this->toolbar_table . "
+			SET button_key = '" . $this->db->sql_escape($target) . "'
 			WHERE button_key = '" . $this->db->sql_escape($key) . "'");
 	}
 
