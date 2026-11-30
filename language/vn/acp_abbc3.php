@@ -68,6 +68,7 @@ $lang = array_merge($lang, array(
 	'ABBC3_AUTOSAVE_SAVING'		=> 'Đang lưu…',
 	'ABBC3_AUTOSAVE_SAVED'		=> 'Đã lưu',
 	'ABBC3_AUTOSAVE_ERROR'		=> 'Không thể lưu thay đổi.',
+	'ABBC3_TOOLBAR_RELOAD'		=> 'Danh sách nút trên thanh công cụ không còn khớp với danh sách hiển thị trên trang này. Hãy tải lại trang trước khi chỉnh sửa thanh công cụ.',
 	'ABBC3_AUTOSAVE_RETRY'		=> 'Thử lại',
 	'ABBC3_JAVASCRIPT_REQUIRED' => 'Cần có JavaScript để thay đổi cài đặt Advanced [BBCode] Box.',
 	'ABBC3_DRAG_BUTTON'			=> 'Kéo %s',

@@ -67,6 +67,7 @@ $lang = array_merge($lang, array(
 	'ABBC3_AUTOSAVE_SAVING'		=> 'Opslaan…',
 	'ABBC3_AUTOSAVE_SAVED'		=> 'Opgeslagen',
 	'ABBC3_AUTOSAVE_ERROR'		=> 'De wijzigingen konden niet worden opgeslagen.',
+	'ABBC3_TOOLBAR_RELOAD'		=> 'De lijst met werkbalkknoppen komt niet meer overeen met de lijst op deze pagina. Laad de pagina opnieuw voordat je de werkbalk verder bewerkt.',
 	'ABBC3_AUTOSAVE_RETRY'		=> 'Opnieuw proberen',
 	'ABBC3_JAVASCRIPT_REQUIRED' => 'JavaScript is vereist om de instellingen van Advanced [BBCode] Box te wijzigen.',
 	'ABBC3_DRAG_BUTTON'			=> '%s slepen',

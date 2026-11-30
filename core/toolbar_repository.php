@@ -74,44 +74,53 @@ class toolbar_repository
 	 * @param array $icons Image icon names keyed by button key
 	 * @param array $font_icons Font icon names keyed by button key
 	 * @param array $feature_states Enabled flags keyed by BBCode tag
-	 * @return void
+	 * @param bool $require_complete Require every current button exactly once
+	 * @return bool Whether the layout was saved
 	 * @throws \Throwable If writing the layout or posting flags fails
 	 */
-	public function save_layout(array $placements, array $icons, array $font_icons, array $feature_states = [])
+	public function save_layout(array $placements, array $icons, array $font_icons, array $feature_states = [], bool $require_complete = false): bool
 	{
-		$layout = $this->get_layout();
 		$this->layout = null;
-		$normalized = ['primary' => [], 'more' => [], 'hidden' => []];
-		$layout = array_filter($layout, static function ($row) {
-			return $row['button_type'] !== self::SEPARATOR;
-		});
-		$seen = [];
-		foreach (array_keys($normalized) as $placement)
-		{
-			foreach (($placements[$placement] ?? []) as $key)
-			{
-				if ($key === self::SEPARATOR && $placement !== 'hidden')
-				{
-					$normalized[$placement][] = self::SEPARATOR;
-				}
-				else if (isset($layout[$key]) && !isset($seen[$key]))
-				{
-					$normalized[$placement][] = $key;
-					$seen[$key] = true;
-				}
-			}
-		}
-		foreach (array_keys($layout) as $key)
-		{
-			if (!isset($seen[$key]))
-			{
-				$normalized['hidden'][] = $key;
-			}
-		}
-
 		$this->db->sql_transaction('begin');
 		try
 		{
+			$layout = array_filter($this->get_layout(), static function ($row) {
+				return $row['button_type'] !== self::SEPARATOR;
+			});
+			$this->layout = null;
+			$normalized = ['primary' => [], 'more' => [], 'hidden' => []];
+			$seen = [];
+			foreach (array_keys($normalized) as $placement)
+			{
+				foreach (($placements[$placement] ?? []) as $key)
+				{
+					if ($key === self::SEPARATOR)
+					{
+						if ($placement !== 'hidden')
+						{
+							$normalized[$placement][] = self::SEPARATOR;
+						}
+					}
+					else if (isset($layout[$key]) && !isset($seen[$key]))
+					{
+						$normalized[$placement][] = $key;
+						$seen[$key] = true;
+					}
+					else if ($require_complete)
+					{
+						$this->db->sql_transaction('commit');
+						return false;
+					}
+				}
+			}
+			$missing = array_diff_key($layout, $seen);
+			if ($require_complete && $missing)
+			{
+				$this->db->sql_transaction('commit');
+				return false;
+			}
+			$normalized['hidden'] = array_merge($normalized['hidden'], array_keys($missing));
+
 			$this->db->sql_query('DELETE FROM ' . $this->toolbar_table . "
 				WHERE button_type = '" . self::SEPARATOR . "'");
 			foreach (['primary', 'more', 'hidden'] as $placement)
@@ -152,6 +161,7 @@ class toolbar_repository
 			}
 			$this->apply_visibility($layout, $feature_states);
 			$this->db->sql_transaction('commit');
+			return true;
 		}
 		catch (\Throwable $e)
 		{

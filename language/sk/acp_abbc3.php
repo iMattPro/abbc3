@@ -66,6 +66,7 @@ $lang = array_merge($lang, array(
 	'ABBC3_AUTOSAVE_SAVING'		=> 'Ukladá sa…',
 	'ABBC3_AUTOSAVE_SAVED'		=> 'Uložené',
 	'ABBC3_AUTOSAVE_ERROR'		=> 'Zmeny sa nepodarilo uložiť.',
+	'ABBC3_TOOLBAR_RELOAD'		=> 'Zoznam tlačidiel panela nástrojov už nezodpovedá zoznamu na tejto stránke. Pred ďalšou úpravou panela nástrojov znova načítajte stránku.',
 	'ABBC3_AUTOSAVE_RETRY'		=> 'Skúsiť znova',
 	'ABBC3_JAVASCRIPT_REQUIRED' => 'Na zmenu nastavení Advanced [BBCode] Box je potrebný JavaScript.',
 	'ABBC3_DRAG_BUTTON'			=> 'Presunúť %s',

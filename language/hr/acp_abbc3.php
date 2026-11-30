@@ -67,6 +67,7 @@ $lang = array_merge($lang, array(
 	'ABBC3_AUTOSAVE_SAVING'		=> 'Spremanje…',
 	'ABBC3_AUTOSAVE_SAVED'		=> 'Spremljeno',
 	'ABBC3_AUTOSAVE_ERROR'		=> 'Promjene nije bilo moguće spremiti.',
+	'ABBC3_TOOLBAR_RELOAD'		=> 'Popis gumba na alatnoj traci više ne odgovara popisu prikazanom na ovoj stranici. Ponovno učitajte stranicu prije daljnjeg uređivanja alatne trake.',
 	'ABBC3_AUTOSAVE_RETRY'		=> 'Pokušaj ponovno',
 	'ABBC3_JAVASCRIPT_REQUIRED' => 'Za promjenu postavki proširenja Advanced [BBCode] Box potreban je JavaScript.',
 	'ABBC3_DRAG_BUTTON'			=> 'Povuci %s',

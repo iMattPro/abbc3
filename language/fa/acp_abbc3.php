@@ -67,6 +67,7 @@ $lang = array_merge($lang, array(
 	'ABBC3_AUTOSAVE_SAVING'		=> 'در حال ذخیره…',
 	'ABBC3_AUTOSAVE_SAVED'		=> 'ذخیره شد',
 	'ABBC3_AUTOSAVE_ERROR'		=> 'تغییرات ذخیره نشد.',
+	'ABBC3_TOOLBAR_RELOAD'		=> 'فهرست دکمه‌های نوار ابزار دیگر با این صفحه مطابقت ندارد. پیش از ویرایش دوبارهٔ نوار ابزار، صفحه را دوباره بارگیری کنید.',
 	'ABBC3_AUTOSAVE_RETRY'		=> 'تلاش دوباره',
 	'ABBC3_JAVASCRIPT_REQUIRED' => 'برای تغییر تنظیمات Advanced [BBCode] Box به جاوااسکریپت نیاز است.',
 	'ABBC3_DRAG_BUTTON'			=> 'کشیدن %s',

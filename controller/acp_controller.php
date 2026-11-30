@@ -291,7 +291,10 @@ class acp_controller
 		}
 		$icons = $this->request->variable('toolbar_icon', ['' => '']);
 		$font_icons = $this->request->variable('toolbar_font_icon', ['' => '']);
-		$this->toolbar_repository->save_layout($placements, $icons, $font_icons, ['pipes' => !empty($this->config['abbc3_pipes'])]);
+		if (!$this->toolbar_repository->save_layout($placements, $icons, $font_icons, ['pipes' => !empty($this->config['abbc3_pipes'])], true))
+		{
+			throw new \RuntimeException($this->language->lang('ABBC3_TOOLBAR_RELOAD'), E_USER_WARNING);
+		}
 	}
 
 	/**

@@ -66,6 +66,7 @@ $lang = array_merge($lang, array(
 	'ABBC3_AUTOSAVE_SAVING'		=> '正在儲存…',
 	'ABBC3_AUTOSAVE_SAVED'		=> '已儲存',
 	'ABBC3_AUTOSAVE_ERROR'		=> '無法儲存變更。',
+	'ABBC3_TOOLBAR_RELOAD'		=> '工具列按鈕清單已與此頁面顯示的清單不一致。請重新載入頁面後再編輯工具列。',
 	'ABBC3_AUTOSAVE_RETRY'		=> '重試',
 	'ABBC3_JAVASCRIPT_REQUIRED' => '變更 Advanced [BBCode] Box 設定需要 JavaScript。',
 	'ABBC3_DRAG_BUTTON'			=> '拖曳 %s',

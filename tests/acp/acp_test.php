@@ -369,7 +369,7 @@ class acp_test extends \phpbb_database_test_case
 		];
 		$icons = ['core:bold' => 'bold'];
 		$font_icons = ['core:bold' => 'star'];
-		$repository->expects(self::once())->method('save_layout')->with($placements, $icons, $font_icons, ['pipes' => true]);
+		$repository->expects(self::once())->method('save_layout')->with($placements, $icons, $font_icons, ['pipes' => true], true)->willReturn(true);
 		$this->request->method('is_set_post')->willReturn(true);
 		$this->request->method('variable')->willReturnMap([
 			['abbc3_save_scope', '', false, \phpbb\request\request_interface::REQUEST, 'toolbar'],

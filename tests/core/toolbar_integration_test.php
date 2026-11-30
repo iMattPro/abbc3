@@ -293,12 +293,13 @@ class toolbar_integration_test extends acp_base
 			'invalid icon choice' => ['setting', ['setting_name' => 'abbc3_icons_type', 'setting_value' => 'jpg'], true, true, E_USER_WARNING, 'png', 'more'],
 			'invalid form token' => ['setting', ['setting_name' => 'abbc3_icons_type', 'setting_value' => 'svg'], false, true, E_USER_WARNING, 'png', 'more'],
 			'toolbar placement' => ['toolbar', ['toolbar_primary' => ['bbcode:font']], true, true, E_USER_NOTICE, 'png', 'primary'],
+			'stale toolbar requires reload' => ['toolbar', ['toolbar_hidden' => ['bbcode:old_font']], true, true, E_USER_WARNING, 'png', 'more', 'ABBC3_TOOLBAR_RELOAD'],
 			'toolbar storage unavailable' => ['toolbar', ['toolbar_primary' => ['bbcode:font']], true, false, E_USER_NOTICE, 'png', 'more'],
 		];
 	}
 
 	/** @dataProvider acp_submissions */
-	public function test_acp_submission_changes_only_allowed_settings($scope, array $input, $valid_token, $has_repository, $status, $icon_type, $placement)
+	public function test_acp_submission_changes_only_allowed_settings($scope, array $input, $valid_token, $has_repository, $status, $icon_type, $placement, $message = null)
 	{
 		$this->repository->sync_bbcode(13, 'font=');
 		$controller = $this->controller($has_repository ? $this->repository : null);
@@ -328,6 +329,10 @@ class toolbar_integration_test extends acp_base
 		catch (\RuntimeException $exception)
 		{
 			self::assertSame($status, $exception->getCode());
+			if ($message !== null)
+			{
+				self::assertSame($this->lang->lang($message), $exception->getMessage());
+			}
 		}
 
 		self::assertSame($icon_type, (new \phpbb\config\db($this->db, new dummy(), CONFIG_TABLE))['abbc3_icons_type']);

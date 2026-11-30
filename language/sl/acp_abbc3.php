@@ -66,6 +66,7 @@ $lang = array_merge($lang, array(
 	'ABBC3_AUTOSAVE_SAVING'		=> 'Shranjevanje…',
 	'ABBC3_AUTOSAVE_SAVED'		=> 'Shranjeno',
 	'ABBC3_AUTOSAVE_ERROR'		=> 'Sprememb ni bilo mogoče shraniti.',
+	'ABBC3_TOOLBAR_RELOAD'		=> 'Seznam gumbov orodne vrstice se ne ujema več s seznamom na tej strani. Pred nadaljnjim urejanjem orodne vrstice znova naložite stran.',
 	'ABBC3_AUTOSAVE_RETRY'		=> 'Poskusi znova',
 	'ABBC3_JAVASCRIPT_REQUIRED' => 'Za spreminjanje nastavitev Advanced [BBCode] Box je potreben JavaScript.',
 	'ABBC3_DRAG_BUTTON'			=> 'Povleci %s',

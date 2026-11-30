@@ -67,6 +67,7 @@ $lang = array_merge($lang, array(
 	'ABBC3_AUTOSAVE_SAVING'		=> 'Kaydediliyor…',
 	'ABBC3_AUTOSAVE_SAVED'		=> 'Kaydedildi',
 	'ABBC3_AUTOSAVE_ERROR'		=> 'Değişiklikler kaydedilemedi.',
+	'ABBC3_TOOLBAR_RELOAD'		=> 'Araç çubuğu düğmelerinin listesi artık bu sayfadaki listeyle eşleşmiyor. Araç çubuğunu yeniden düzenlemeden önce sayfayı yeniden yükleyin.',
 	'ABBC3_AUTOSAVE_RETRY'		=> 'Yeniden dene',
 	'ABBC3_JAVASCRIPT_REQUIRED' => 'Advanced [BBCode] Box ayarlarını değiştirmek için JavaScript gereklidir.',
 	'ABBC3_DRAG_BUTTON'			=> '%s düğmesini sürükle',

@@ -67,6 +67,7 @@ $lang = array_merge($lang, array(
 	'ABBC3_AUTOSAVE_SAVING'		=> 'Wird gespeichert…',
 	'ABBC3_AUTOSAVE_SAVED'		=> 'Gespeichert',
 	'ABBC3_AUTOSAVE_ERROR'		=> 'Die Änderungen konnten nicht gespeichert werden.',
+	'ABBC3_TOOLBAR_RELOAD'		=> 'Die Schaltflächen der BBCode-Leiste stimmen nicht mehr mit dieser Seite überein. Lade die Seite neu, bevor du die BBCode-Leiste erneut bearbeitest.',
 	'ABBC3_AUTOSAVE_RETRY'		=> 'Erneut versuchen',
 	'ABBC3_JAVASCRIPT_REQUIRED' => 'Zum Ändern der Einstellungen von Advanced [BBCode] Box ist JavaScript erforderlich.',
 	'ABBC3_DRAG_BUTTON'			=> '%s ziehen',

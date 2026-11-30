@@ -138,6 +138,49 @@ class toolbar_repository_test extends acp_base
 		self::assertSame([], $registry->get_admin_buttons()['more']);
 	}
 
+	public function stale_toolbar_submissions()
+	{
+		return [
+			'button added' => [['bbcode:font']],
+			'button deleted' => [['bbcode:font', 'bbcode:highlight', 'bbcode:deleted']],
+			'button renamed' => [['bbcode:font', 'bbcode:old_highlight']],
+			'button repeated' => [['bbcode:font', 'bbcode:highlight', 'bbcode:highlight']],
+		];
+	}
+
+	/** @dataProvider stale_toolbar_submissions */
+	public function test_complete_save_rejects_a_changed_button_list(array $submitted)
+	{
+		$this->insert_button('bbcode:font', 13, 'primary', 1, 'font');
+		$other_request = new toolbar_repository($this->db, 'phpbb_');
+		$this->repository->get_layout();
+		$other_request->sync_bbcode(14, 'highlight=', true);
+		$other_request->save_layout([
+			'primary' => ['bbcode:font', 'separator'],
+			'more' => ['bbcode:highlight'],
+		], [], []);
+		$before = $other_request->get_layout();
+
+		self::assertFalse($this->repository->save_layout(['hidden' => $submitted], ['bbcode:font' => 'bold'], [], [], true));
+		self::assertSame($before, $this->repository->get_layout());
+		self::assertSame(1, (int) $this->get_display_state(13));
+		self::assertSame(1, (int) $this->get_display_state(14));
+	}
+
+	public function test_complete_save_supports_dividers_and_explicit_hiding()
+	{
+		$this->insert_button('bbcode:font', 13, 'primary', 1, 'font');
+		$this->insert_button('bbcode:highlight', 14, 'more', 1, 'highlight');
+
+		self::assertTrue($this->repository->save_layout([
+			'primary' => ['bbcode:font', 'separator'],
+			'hidden' => ['bbcode:highlight'],
+		], [], [], [], true));
+		self::assertArrayHasKey('separator:primary:2', $this->repository->get_layout());
+		self::assertSame('hidden', $this->get_toolbar_rows(14)[0]['placement']);
+		self::assertSame(0, (int) $this->get_display_state(14));
+	}
+
 	/**
 	 * Verify that editor rendering reuses layout and group reads without writing toolbar entries.
 	 */

@@ -67,6 +67,7 @@ $lang = array_merge($lang, array(
 	'ABBC3_AUTOSAVE_SAVING'		=> 'Salvestamine…',
 	'ABBC3_AUTOSAVE_SAVED'		=> 'Salvestatud',
 	'ABBC3_AUTOSAVE_ERROR'		=> 'Muudatusi ei saanud salvestada.',
+	'ABBC3_TOOLBAR_RELOAD'		=> 'Tööriistariba nuppude loend ei vasta enam sellel lehel kuvatule. Laadi leht uuesti, enne kui tööriistariba uuesti muudad.',
 	'ABBC3_AUTOSAVE_RETRY'		=> 'Proovi uuesti',
 	'ABBC3_JAVASCRIPT_REQUIRED' => 'Advanced [BBCode] Boxi seadete muutmiseks on vaja JavaScripti.',
 	'ABBC3_DRAG_BUTTON'			=> 'Lohista %s',

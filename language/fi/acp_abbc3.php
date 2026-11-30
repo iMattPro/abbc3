@@ -66,6 +66,7 @@ $lang = array_merge($lang, array(
 	'ABBC3_AUTOSAVE_SAVING'		=> 'Tallennetaan…',
 	'ABBC3_AUTOSAVE_SAVED'		=> 'Tallennettu',
 	'ABBC3_AUTOSAVE_ERROR'		=> 'Muutoksia ei voitu tallentaa.',
+	'ABBC3_TOOLBAR_RELOAD'		=> 'Työkalupalkin painikeluettelo ei enää vastaa tällä sivulla näkyvää luetteloa. Lataa sivu uudelleen ennen työkalupalkin muokkaamista.',
 	'ABBC3_AUTOSAVE_RETRY'		=> 'Yritä uudelleen',
 	'ABBC3_JAVASCRIPT_REQUIRED' => 'Advanced [BBCode] Boxin asetusten muuttaminen vaatii JavaScriptin.',
 	'ABBC3_DRAG_BUTTON'			=> 'Vedä kohdetta %s',

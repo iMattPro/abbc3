@@ -67,6 +67,7 @@ $lang = array_merge($lang, array(
 	'ABBC3_AUTOSAVE_SAVING'		=> 'جارٍ الحفظ…',
 	'ABBC3_AUTOSAVE_SAVED'		=> 'تم الحفظ',
 	'ABBC3_AUTOSAVE_ERROR'		=> 'تعذّر حفظ التغييرات.',
+	'ABBC3_TOOLBAR_RELOAD'		=> 'لم تعد قائمة أزرار شريط الأدوات مطابقة لهذه الصفحة. أعد تحميل الصفحة قبل تعديل شريط الأدوات مجددًا.',
 	'ABBC3_AUTOSAVE_RETRY'		=> 'إعادة المحاولة',
 	'ABBC3_JAVASCRIPT_REQUIRED' => 'يلزم JavaScript لتغيير إعدادات Advanced [BBCode] Box.',
 	'ABBC3_DRAG_BUTTON'			=> 'اسحب %s',

@@ -66,6 +66,7 @@ $lang = array_merge($lang, array(
 	'ABBC3_AUTOSAVE_SAVING'		=> 'Запазване…',
 	'ABBC3_AUTOSAVE_SAVED'		=> 'Запазено',
 	'ABBC3_AUTOSAVE_ERROR'		=> 'Промените не можаха да бъдат запазени.',
+	'ABBC3_TOOLBAR_RELOAD'		=> 'Списъкът с бутони на лентата с инструменти вече не съвпада с показания на тази страница. Презаредете страницата, преди да редактирате лентата отново.',
 	'ABBC3_AUTOSAVE_RETRY'		=> 'Повторен опит',
 	'ABBC3_JAVASCRIPT_REQUIRED' => 'За промяна на настройките на Advanced [BBCode] Box е необходим JavaScript.',
 	'ABBC3_DRAG_BUTTON'			=> 'Плъзнете %s',
