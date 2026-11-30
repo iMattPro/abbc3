@@ -93,9 +93,16 @@ class ext extends \phpbb\extension\base
 			return;
 		}
 
+		$config = $this->container->get('config');
+		// Keep the original context if enable restarts after legacy migrations ran.
+		if (in_array($config['abbc3_fresh_install'] ?? null, [0, 1, '0', '1'], true))
+		{
+			return;
+		}
+
 		$db = $this->container->get('dbal.conn');
 		$migrations = [
-			'old' => '\\vse\\abbc3\\migrations\\v3310_m20_update_bbcodes',
+			'old' => '\\vse\\abbc3\\migrations\\v310_m3_install_schema',
 			'new' => '\\vse\\abbc3\\migrations\\v340_m21_toolbar',
 		];
 		$sql = 'SELECT migration_name FROM ' . MIGRATIONS_TABLE . '
@@ -108,10 +115,24 @@ class ext extends \phpbb\extension\base
 		}
 		$db->sql_freeresult($result);
 
-		if (!isset($installed[$migrations['new']]))
+		if (isset($installed[$migrations['new']]))
 		{
-			$this->container->get('config')->set('abbc3_fresh_install', (int) !isset($installed[$migrations['old']]));
+			return;
 		}
+
+		$fresh = !isset($installed[$migrations['old']]);
+		if ($fresh)
+		{
+			// Capture this before the legacy installer can add or update SoundCloud.
+			$sql = 'SELECT bbcode_id FROM ' . BBCODES_TABLE . "
+				WHERE LOWER(bbcode_tag) = 'soundcloud'";
+			$result = $db->sql_query_limit($sql, 1);
+			$has_soundcloud = (bool) $db->sql_fetchrow($result);
+			$db->sql_freeresult($result);
+			$config->set('abbc3_remove_bundled_soundcloud', (int) !$has_soundcloud);
+		}
+
+		$config->set('abbc3_fresh_install', (int) $fresh);
 	}
 
 	/**
@@ -139,12 +160,23 @@ class ext extends \phpbb\extension\base
 	public function purge_step($old_state)
 	{
 		$state = parent::purge_step($old_state);
-		if (($state === false) && $uninstall_manager = $this->get_uninstall_manager())
+		if ($state !== false)
+		{
+			return $state;
+		}
+
+		if ($this->container->has('config'))
+		{
+			$config = $this->container->get('config');
+			$config->delete('abbc3_remove_bundled_soundcloud');
+			$config->delete('abbc3_fresh_install');
+		}
+		if ($uninstall_manager = $this->get_uninstall_manager())
 		{
 			$uninstall_manager->finish_purge();
 		}
 
-		return $state;
+		return false;
 	}
 
 	/**

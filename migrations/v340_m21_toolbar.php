@@ -82,8 +82,17 @@ class v340_m21_toolbar extends container_aware_migration
 		return [
 			['custom', [[$this, 'migrate_toolbar']]],
 			['custom', [[$this, 'migrate_groups']]],
-			['config.remove', ['abbc3_fresh_install']],
+			['custom', [[$this, 'clear_install_context']]],
 		];
+	}
+
+	/**
+	 * Delete temporary flags without restoring them on migration reversal.
+	 */
+	public function clear_install_context()
+	{
+		$this->config->delete('abbc3_remove_bundled_soundcloud');
+		$this->config->delete('abbc3_fresh_install');
 	}
 
 	/**
@@ -147,12 +156,14 @@ class v340_m21_toolbar extends container_aware_migration
 			WHERE bbcode_helpline ' . $this->db->sql_like_expression('ABBC3_' . $this->db->get_any_char());
 		$this->db->sql_query($sql);
 
-		// BBvideo handles SoundCloud URLs. Remove only ABBC3's pristine fresh-install
-		// definition; an admin-created definition with the same tag is never touched.
-		$sql = 'DELETE FROM ' . BBCODES_TABLE . "
-			WHERE LOWER(bbcode_tag) = 'soundcloud'
-				AND bbcode_helpline = 'ABBC3_SOUNDCLOUD_HELPLINE'";
-		$this->db->sql_query($sql);
+		if (!empty($this->config['abbc3_remove_bundled_soundcloud']))
+		{
+			// BBvideo handles SoundCloud URLs on new installations.
+			$sql = 'DELETE FROM ' . BBCODES_TABLE . "
+				WHERE LOWER(bbcode_tag) = 'soundcloud'
+					AND bbcode_helpline = 'ABBC3_SOUNDCLOUD_HELPLINE'";
+			$this->db->sql_query($sql);
+		}
 	}
 
 	/**

@@ -24,6 +24,7 @@ use vse\abbc3\core\uninstall_manager;
 class ext_test extends \phpbb_database_test_case
 {
 	private const EXTENSION = 'vse/abbc3';
+	private const LEGACY_SCHEMA = '\vse\abbc3\migrations\v310_m3_install_schema';
 	private const LEGACY = '\vse\abbc3\migrations\v3310_m20_update_bbcodes';
 	private const TOOLBAR = '\vse\abbc3\migrations\v340_m21_toolbar';
 	private const INTEGRITY = '\vse\abbc3\migrations\v340_m23_toolbar_integrity';
@@ -126,9 +127,108 @@ class ext_test extends \phpbb_database_test_case
 	{
 		return [
 			'fresh installation' => [[], 1],
-			'legacy upgrade' => [[self::LEGACY], 0],
-			'already migrated' => [[self::LEGACY, self::TOOLBAR], null],
+			'upgrade before 3.3.10' => [[self::LEGACY_SCHEMA], 0],
+			'upgrade from 3.3.10 or later' => [[self::LEGACY_SCHEMA, self::LEGACY], 0],
+			'already migrated' => [[self::LEGACY_SCHEMA, self::LEGACY, self::TOOLBAR], null],
 		];
+	}
+
+	public function soundcloud_install_contexts()
+	{
+		return [
+			'fresh install removes bundled definition' => [false, false, false, 'more'],
+			'reinstall ignores empty flags from previous purge' => [false, false, false, 'more', true],
+			'fresh install retains preexisting definition' => [false, true, true, 'more'],
+			'legacy upgrade preserves visibility and definition' => [true, true, true, 'hidden'],
+		];
+	}
+
+	/** @dataProvider soundcloud_install_contexts */
+	public function test_toolbar_migration_only_removes_soundcloud_added_on_fresh_install($upgrade, $preexisting, $retained, $highlight_placement, $stale_flags = false)
+	{
+		global $phpbb_root_path;
+		$state = $this->root . 'ext/vse/abbc3/migrations/';
+		$this->filesystem->mkdir($state);
+		foreach (glob($phpbb_root_path . 'ext/vse/abbc3/migrations/v340_*.php') as $migration)
+		{
+			$this->filesystem->copy($migration, $state . basename($migration));
+		}
+		$this->container->setParameter('core.root_path', $this->root);
+		$this->container->set('vse.abbc3.uninstall_manager', $this->uninstall_manager());
+		if ($upgrade)
+		{
+			$this->record_migrations([self::LEGACY_SCHEMA]);
+		}
+		if ($stale_flags)
+		{
+			$this->config->set('abbc3_fresh_install', '');
+			$this->config->set('abbc3_remove_bundled_soundcloud', '');
+		}
+
+		$soundcloud = $this->catalog->get('soundcloud');
+		$template = $upgrade ? '<a href="{URL}">Listen</a>' : $soundcloud['enhanced'];
+		$definition = [
+			'bbcode_id' => 15,
+			'bbcode_tag' => 'SoundCloud',
+			'bbcode_helpline' => 'ABBC3_SOUNDCLOUD_HELPLINE',
+			'bbcode_match' => $soundcloud['match'],
+			'bbcode_tpl' => $template,
+			'display_on_posting' => 1,
+		];
+		$insert = 'INSERT INTO ' . BBCODES_TABLE . ' ' . $this->db->sql_build_array('INSERT', $definition);
+		if ($preexisting)
+		{
+			$this->db->sql_query($insert);
+		}
+		$this->db->sql_query('UPDATE ' . BBCODES_TABLE . ' SET display_on_posting = 0 WHERE bbcode_id = 14');
+
+		try
+		{
+			self::assertTrue($this->manager->enable_step(self::EXTENSION));
+
+			// Simulate the legacy schema and data migrations after capturing install context.
+			$this->tools->sql_column_add(BBCODES_TABLE, 'bbcode_order', ['USINT', 0]);
+			$this->tools->sql_column_add(BBCODES_TABLE, 'bbcode_group', ['VCHAR:255', '']);
+			$this->record_migrations($upgrade ? [self::LEGACY] : [self::LEGACY_SCHEMA, self::LEGACY]);
+			if (!$preexisting)
+			{
+				$this->db->sql_query($insert);
+			}
+			$this->manager->enable(self::EXTENSION);
+
+			self::assertTrue($this->manager->is_enabled(self::EXTENSION));
+			$layout = (new toolbar_repository($this->db, 'phpbb_'))->get_layout();
+			self::assertSame($highlight_placement, $layout['bbcode:highlight']['placement']);
+			if ($retained)
+			{
+				self::assertSame($template, $this->definition(15)['bbcode_tpl']);
+				self::assertSame($upgrade ? 'primary' : 'more', $layout['bbcode:soundcloud']['placement']);
+			}
+			else
+			{
+				self::assertFalse($this->definition(15));
+				self::assertArrayNotHasKey('bbcode:soundcloud', $layout);
+			}
+			$this->assert_install_context_removed();
+		}
+		finally
+		{
+			$this->remove_toolbar_test_schema();
+		}
+	}
+
+	public function test_purge_removes_flags_from_interrupted_install()
+	{
+		$this->container->setParameter('core.root_path', $this->root);
+		self::assertTrue($this->manager->enable_step(self::EXTENSION));
+		self::assertSame(1, $this->config['abbc3_fresh_install']);
+		self::assertSame(1, $this->config['abbc3_remove_bundled_soundcloud']);
+		self::assertFalse($this->migrator->migration_state(self::TOOLBAR));
+
+		$this->manager->purge(self::EXTENSION);
+
+		self::assertFalse($this->manager->is_configured(self::EXTENSION));
+		$this->assert_install_context_removed();
 	}
 
 	/** @dataProvider install_contexts */
@@ -195,12 +295,11 @@ class ext_test extends \phpbb_database_test_case
 		global $phpbb_root_path, $phpEx;
 		$state = $this->root . 'ext/vse/abbc3/migrations/';
 		$this->filesystem->mkdir($state);
-		// The oldest supported board state already has the legacy migrations installed.
 		foreach (glob($phpbb_root_path . 'ext/vse/abbc3/migrations/v340_*.php') as $migration)
 		{
 			$this->filesystem->copy($migration, $state . basename($migration));
 		}
-		$this->record_migrations([self::LEGACY]);
+		$this->record_migrations([self::LEGACY_SCHEMA, self::LEGACY]);
 		$this->tools->sql_column_add(BBCODES_TABLE, 'bbcode_order', ['USINT', 0]);
 		$this->tools->sql_column_add(BBCODES_TABLE, 'bbcode_group', ['VCHAR:255', '']);
 		$this->container->setParameter('core.root_path', $this->root);
@@ -241,8 +340,15 @@ class ext_test extends \phpbb_database_test_case
 
 			$this->manager->disable(self::EXTENSION);
 			$this->db->sql_query('UPDATE ' . BBCODES_TABLE . ' SET display_on_posting = 1 WHERE bbcode_id = 14');
+			while ($this->migrator->migration_state(self::TOOLBAR) !== false)
+			{
+				self::assertTrue($this->manager->purge_step(self::EXTENSION));
+			}
+			$this->assert_install_context_removed();
+
 			$this->manager->purge(self::EXTENSION);
 			self::assertFalse($this->manager->is_configured(self::EXTENSION));
+			$this->assert_install_context_removed();
 			self::assertFalse($this->migrator->migration_state(self::INTEGRITY));
 			self::assertFalse($this->tools->sql_table_exists('phpbb_abbc3_toolbar'));
 			self::assertSame($font['fallback'], $this->definition(13)['bbcode_tpl']);
@@ -252,20 +358,34 @@ class ext_test extends \phpbb_database_test_case
 		}
 		finally
 		{
-			// Restore the base schema even if an assertion or a migration fails.
-			foreach (['phpbb_abbc3_toolbar', 'phpbb_abbc3_bbcode_groups'] as $table)
+			$this->remove_toolbar_test_schema();
+		}
+	}
+
+	private function assert_install_context_removed()
+	{
+		$sql = 'SELECT config_name FROM ' . CONFIG_TABLE . '
+			WHERE ' . $this->db->sql_in_set('config_name', ['abbc3_fresh_install', 'abbc3_remove_bundled_soundcloud']);
+		$result = $this->db->sql_query($sql);
+		$row = $this->db->sql_fetchrow($result);
+		$this->db->sql_freeresult($result);
+		self::assertFalse($row);
+	}
+
+	private function remove_toolbar_test_schema()
+	{
+		foreach (['phpbb_abbc3_toolbar', 'phpbb_abbc3_bbcode_groups'] as $table)
+		{
+			if ($this->tools->sql_table_exists($table))
 			{
-				if ($this->tools->sql_table_exists($table))
-				{
-					$this->tools->sql_table_drop($table);
-				}
+				$this->tools->sql_table_drop($table);
 			}
-			foreach (['bbcode_order', 'bbcode_group'] as $column)
+		}
+		foreach (['bbcode_order', 'bbcode_group'] as $column)
+		{
+			if ($this->tools->sql_column_exists(BBCODES_TABLE, $column))
 			{
-				if ($this->tools->sql_column_exists(BBCODES_TABLE, $column))
-				{
-					$this->tools->sql_column_remove(BBCODES_TABLE, $column);
-				}
+				$this->tools->sql_column_remove(BBCODES_TABLE, $column);
 			}
 		}
 	}
