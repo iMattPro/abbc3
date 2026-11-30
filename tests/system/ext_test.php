@@ -173,6 +173,10 @@ class ext_test extends \phpbb_database_test_case
 			'bbcode_helpline' => 'ABBC3_SOUNDCLOUD_HELPLINE',
 			'bbcode_match' => $soundcloud['match'],
 			'bbcode_tpl' => $template,
+			'first_pass_match' => '',
+			'first_pass_replace' => '',
+			'second_pass_match' => '',
+			'second_pass_replace' => '',
 			'display_on_posting' => 1,
 		];
 		$insert = 'INSERT INTO ' . BBCODES_TABLE . ' ' . $this->db->sql_build_array('INSERT', $definition);
