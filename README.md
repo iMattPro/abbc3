@@ -38,6 +38,10 @@ Install Advanced [BBCode] Box today and unlock a world of enhanced formatting po
 
 * Get [the latest release](https://www.phpbb.com/customise/db/extension/advanced_bbcode_box/) at phpBB.com.
 
+**Before installing, back up any custom BBCode definitions that use the tags below.** On first install, ABBC3 overwrites existing custom definitions with matching tag names. Save their BBCode usage, HTML replacement, and help text so you can restore them in the ACP. Keep the backup even if you plan to uninstall ABBC3 later.
+
+`[font]`, `[highlight]`, `[align]`, `[float]`, `[pre]`, `[s]`, `[sup]`, `[sub]`, `[glow]`, `[shadow]`, `[dropshadow]`, `[blur]`, `[fade]`, `[dir]`, `[marq]`, `[spoil]`, `[hidden]`, `[offtopic]`, `[mod]`, `[nfo]`, `[soundcloud]`, `[youtube]`, `[bbvideo]`, `[pipes]`.
+
 ## Customize
 
 Add custom PNG or SVG icons to `images/abbc3/icons/`. The Image icon picker lists custom files by filename, so `url.png` and `url.svg` each select that exact file. Use letters (A–Z), digits, underscores, or hyphens before the lowercase extension. A filename can be up to 255 characters, including the extension.
