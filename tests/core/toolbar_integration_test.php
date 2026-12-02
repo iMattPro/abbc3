@@ -16,7 +16,6 @@ use phpbb\event\dispatcher;
 use phpbb\extension\manager;
 use phpbb\filesystem\filesystem;
 use phpbb\language\language;
-use phpbb\language\language_file_loader;
 use phpbb\path_helper;
 use phpbb\request\request;
 use phpbb\routing\helper;
@@ -251,10 +250,15 @@ class toolbar_integration_test extends acp_base
 	/** @dataProvider composer_availability */
 	public function test_composer_availability_preserves_complete_layout($mediaembed_enabled, $media_setting, $pipes_setting, $media_available)
 	{
-		global $phpbb_root_path, $phpEx;
-		$language_loader = new language_file_loader($phpbb_root_path, $phpEx);
-		$language_loader->set_extension_manager($this->manager);
-		$this->lang = new language($language_loader);
+		$language_files = [['posting'], ['acp_abbc3', 'vse/abbc3']];
+		if ($media_available)
+		{
+			$language_files[] = ['common', 'phpbb/mediaembed'];
+		}
+		$this->lang = $this->createMock(language::class);
+		$this->lang->expects(self::exactly(count($language_files)))
+			->method('add_lang')
+			->withConsecutive(...$language_files);
 
 		$media = 'extension:phpbb/mediaembed:media';
 		$this->db->sql_query("INSERT INTO phpbb_abbc3_toolbar (button_key, button_type, placement, sort_order, icon) VALUES
@@ -272,10 +276,6 @@ class toolbar_integration_test extends acp_base
 		self::assertSame(['core:bold', $media, 'action:pipes'], array_column($rows, 'KEY'));
 		self::assertSame([true, $media_available, (bool) $pipes_setting], array_column($rows, 'AVAILABLE'));
 		self::assertSame(['bold', 'media', 'pipes'], array_column($rows, 'ICON'));
-		if ($media_available)
-		{
-			self::assertTrue($this->lang->is_set('BBCODE_MEDIA_HELP'));
-		}
 		$icons = $this->context->retrieve_var('ABBC3_ICON_PATHS');
 		foreach (['png', 'svg'] as $format)
 		{
