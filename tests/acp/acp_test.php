@@ -328,13 +328,13 @@ class acp_test extends \phpbb_database_test_case
 	}
 
 	/**
-	 * Verify that toggling Pipe Tables updates its posting visibility.
+	 * Verify that toggling Pipe Tables invalidates the formatter caches.
 	 */
-	public function test_pipes_setting_synchronizes_toolbar_visibility()
+	public function test_pipes_setting_invalidates_formatter_caches()
 	{
 		self::$valid_form = true;
 		$repository = $this->createMock('\vse\abbc3\core\toolbar_repository');
-		$repository->expects(self::once())->method('sync_visibility')->with(['pipes' => false]);
+		$repository->expects(self::never())->method('sync_visibility');
 		$this->cache->expects(self::exactly(2))->method('destroy');
 		$this->request->method('is_set_post')->willReturn(true);
 		$this->request->method('variable')->willReturnMap([
@@ -352,24 +352,25 @@ class acp_test extends \phpbb_database_test_case
 		catch (\RuntimeException $exception)
 		{
 			self::assertSame(E_USER_NOTICE, $exception->getCode());
+			self::assertSame(0, $this->config['abbc3_pipes']);
 		}
 	}
 
 	/**
-	 * Verify that toolbar saves respect feature visibility.
+	 * Verify that toolbar saves include internal buttons.
 	 */
-	public function test_toolbar_scope_saves_layout_with_current_feature_state()
+	public function test_toolbar_scope_saves_layout_with_internal_buttons()
 	{
 		self::$valid_form = true;
 		$repository = $this->createMock('\vse\abbc3\core\toolbar_repository');
 		$placements = [
 			'primary' => ['core:bold'],
 			'more' => ['action:plain'],
-			'hidden' => [],
+			'hidden' => ['action:pipes'],
 		];
 		$icons = ['core:bold' => 'bold'];
 		$font_icons = ['core:bold' => 'star'];
-		$repository->expects(self::once())->method('save_layout')->with($placements, $icons, $font_icons, ['pipes' => true], true)->willReturn(true);
+		$repository->expects(self::once())->method('save_layout')->with($placements, $icons, $font_icons, [], true)->willReturn(true);
 		$this->request->method('is_set_post')->willReturn(true);
 		$this->request->method('variable')->willReturnMap([
 			['abbc3_save_scope', '', false, \phpbb\request\request_interface::REQUEST, 'toolbar'],

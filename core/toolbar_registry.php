@@ -154,6 +154,7 @@ class toolbar_registry
 			'core:color' => ['type' => 'color', 'name' => 'fontcolor', 'label' => 'BBCODE_S_HELP', 'condition' => ''],
 			'core:size' => ['type' => 'size', 'name' => 'size', 'label' => 'BBCODE_F_HELP', 'condition' => ''],
 			'action:plain' => ['type' => 'plain', 'name' => 'plain', 'label' => 'ABBC3_PLAIN_BBCODE', 'condition' => ''],
+			'action:pipes' => $this->button('pipes', 'ABBC3_PIPE_TABLES', '', '', '', 'pipes', 'wizard'),
 		];
 	}
 

@@ -204,6 +204,7 @@ class listener implements EventSubscriberInterface
 
 			'S_ABBC3_BBCODES_BAR'		=> $this->config['abbc3_bbcode_bar'],
 			'S_ABBC3_BCSTYLE_BAR'		=> phpbb_version_compare(PHPBB_VERSION, ext::PHPBB_LEGACY_MAX, '<='),
+			'S_ABBC3_PIPES'				=> !empty($this->config['abbc3_pipes']),
 
 			'UA_ABBC3_BBVIDEO_WIZARD'	=> $this->helper->route('vse_abbc3_bbcode_wizard', ['mode' => 'bbvideo']),
 			'UA_ABBC3_PIPES_WIZARD'		=> $this->helper->route('vse_abbc3_bbcode_wizard', ['mode' => 'pipes']),
@@ -256,7 +257,7 @@ class listener implements EventSubscriberInterface
 		{
 			$name = strtolower(rtrim($event['row']['bbcode_tag'], '='));
 			$type = $name === 'font' ? 'font' : 'button';
-			$action = in_array($name, ['bbvideo', 'pipes'], true) ? 'wizard' : '';
+			$action = $name === 'bbvideo' ? 'wizard' : '';
 			$this->toolbar_registry->add_custom([
 				'type' => $type,
 				'name' => $name,

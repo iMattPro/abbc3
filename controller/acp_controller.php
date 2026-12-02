@@ -260,10 +260,6 @@ class acp_controller
 			throw new \RuntimeException($this->language->lang('FORM_INVALID'), E_USER_WARNING);
 		}
 		$this->config->set($name, $value);
-		if ($name === 'abbc3_pipes' && $this->toolbar_repository)
-		{
-			$this->toolbar_repository->sync_visibility(['pipes' => (bool) $value]);
-		}
 		if (in_array($name, ['abbc3_pipes', 'abbc3_auto_video'], true))
 		{
 			$this->cache->destroy($this->parser_key);
@@ -272,7 +268,7 @@ class acp_controller
 	}
 
 	/**
-	 * Save the submitted toolbar layout, icons, and feature visibility.
+	 * Save the submitted toolbar layout and icons.
 	 *
 	 * @return void
 	 * @throws \Throwable If saving the toolbar layout fails
@@ -291,7 +287,7 @@ class acp_controller
 		}
 		$icons = $this->request->variable('toolbar_icon', ['' => '']);
 		$font_icons = $this->request->variable('toolbar_font_icon', ['' => '']);
-		if (!$this->toolbar_repository->save_layout($placements, $icons, $font_icons, ['pipes' => !empty($this->config['abbc3_pipes'])], true))
+		if (!$this->toolbar_repository->save_layout($placements, $icons, $font_icons, [], true))
 		{
 			throw new \RuntimeException($this->language->lang('ABBC3_TOOLBAR_RELOAD'), E_USER_WARNING);
 		}

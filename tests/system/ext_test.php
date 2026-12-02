@@ -28,6 +28,7 @@ class ext_test extends \phpbb_database_test_case
 	private const LEGACY = '\vse\abbc3\migrations\v3310_m20_update_bbcodes';
 	private const TOOLBAR = '\vse\abbc3\migrations\v340_m21_toolbar';
 	private const INTEGRITY = '\vse\abbc3\migrations\v340_m23_toolbar_integrity';
+	private const PIPES_ACTION = '\vse\abbc3\migrations\v340_m24_pipes_action';
 
 	private $db;
 	private $filesystem;
@@ -180,6 +181,14 @@ class ext_test extends \phpbb_database_test_case
 			'display_on_posting' => 1,
 		];
 		$insert = 'INSERT INTO ' . BBCODES_TABLE . ' ' . $this->db->sql_build_array('INSERT', $definition);
+		// Existing boards and fresh installs both reach the toolbar migration with the historical Pipes definition.
+		$this->db->sql_query('INSERT INTO ' . BBCODES_TABLE . ' ' . $this->db->sql_build_array('INSERT', array_replace($definition, [
+			'bbcode_id' => 16,
+			'bbcode_tag' => 'pipes',
+			'bbcode_helpline' => 'ABBC3_PIPE_TABLES',
+			'bbcode_match' => '[pipes]{TEXT}[/pipes]',
+			'bbcode_tpl' => '{TEXT}',
+		])));
 		if ($preexisting)
 		{
 			$this->db->sql_query($insert);
@@ -203,6 +212,9 @@ class ext_test extends \phpbb_database_test_case
 			self::assertTrue($this->manager->is_enabled(self::EXTENSION));
 			$layout = (new toolbar_repository($this->db, 'phpbb_'))->get_layout();
 			self::assertSame($highlight_placement, $layout['bbcode:highlight']['placement']);
+			self::assertSame($upgrade ? 'primary' : 'more', $layout['action:pipes']['placement']);
+			self::assertArrayNotHasKey('bbcode:pipes', $layout);
+			self::assertFalse($this->definition(16));
 			if ($retained)
 			{
 				self::assertSame($template, $this->definition(15)['bbcode_tpl']);
@@ -214,6 +226,70 @@ class ext_test extends \phpbb_database_test_case
 				self::assertArrayNotHasKey('bbcode:soundcloud', $layout);
 			}
 			$this->assert_install_context_removed();
+		}
+		finally
+		{
+			$this->remove_toolbar_test_schema();
+		}
+	}
+
+	public function pipes_layouts()
+	{
+		return [
+			'primary' => ['primary', '{TEXT}', false],
+			'more with fallback template' => ['more', '<pre>{TEXT}</pre>', false],
+			'hidden' => ['hidden', '{TEXT}', false],
+			'independently defined Pipes' => ['primary', '{TEXT}', true],
+		];
+	}
+
+	/** @dataProvider pipes_layouts */
+	public function test_pipes_migration_preserves_existing_toolbar_layout($placement, $template, $custom)
+	{
+		$this->tools->perform_schema_changes($this->migrator->get_migration(self::TOOLBAR)->update_schema());
+		try
+		{
+			$id = 13;
+			$helpline = $custom ? 'Custom Pipes' : 'ABBC3_PIPE_TABLES';
+			$this->db->sql_query('UPDATE ' . BBCODES_TABLE . " SET bbcode_tag = 'pipes', bbcode_helpline = '$helpline' WHERE bbcode_id = " . $id);
+			$this->update_definition($id, '[pipes]{TEXT}[/pipes]', $template);
+			$repository = new toolbar_repository($this->db, 'phpbb_');
+			$repository->sync_bbcode($id, 'pipes');
+			$repository->set_group_ids($id, [2]);
+			$repository->save_layout([$placement => ['bbcode:pipes']], ['bbcode:pipes' => 'custom.svg'], ['bbcode:pipes' => 'star']);
+
+			$this->record_migrations([self::TOOLBAR, self::INTEGRITY]);
+			$this->migrator->set_migrations([self::PIPES_ACTION]);
+			while (!$this->migrator->finished())
+			{
+				$this->migrator->update();
+			}
+
+			// Retry the custom step after the migration has committed.
+			$this->migrator->get_migration(self::PIPES_ACTION)->convert_pipes();
+			$repository = new toolbar_repository($this->db, 'phpbb_');
+			$layout = $repository->get_layout();
+			$action = $layout['action:pipes'];
+			self::assertSame('action', $action['button_type']);
+			self::assertSame(0, (int) $action['bbcode_id']);
+			if ($custom)
+			{
+				self::assertSame($template, $this->definition($id)['bbcode_tpl']);
+				self::assertSame([2], $repository->get_group_ids($id));
+				self::assertSame($placement, $layout['bbcode:pipes']['placement']);
+				self::assertSame('more', $action['placement']);
+				self::assertSame('pipes', $action['icon']);
+			}
+			else
+			{
+				self::assertFalse($this->definition($id));
+				self::assertSame([], $repository->get_group_ids($id));
+				self::assertArrayNotHasKey('bbcode:pipes', $layout);
+				self::assertSame($placement, $action['placement']);
+				self::assertSame(1, (int) $action['sort_order']);
+				self::assertSame('custom.svg', $action['icon']);
+				self::assertSame('star', $action['font_icon']);
+			}
 		}
 		finally
 		{

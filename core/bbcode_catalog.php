@@ -40,7 +40,6 @@ class bbcode_catalog
 			'nfo' => $this->entry('[nfo]{TEXT}[/nfo]', '<pre class="nfo" style="color:#000000;font-weight:normal;line-height:normal;font-size:10pt;font-family:Terminal, monospace;background-color:#ffffff;white-space:pre;margin:1em 0;padding:5px;">{TEXT}</pre>', '<pre>{TEXT}</pre>'),
 			'soundcloud' => $this->entry('[soundcloud]{URL}[/soundcloud]', '<iframe width="100%" height="166" scrolling="no" frameborder="no" src="https://w.soundcloud.com/player/?url={URL}&amp;color=ff5500&amp;auto_play=false&amp;hide_related=false&amp;show_comments=true&amp;show_user=true&amp;show_reposts=false"></iframe>', '<a href="{URL}">{URL}</a>'),
 			'bbvideo' => $this->entry('[bbvideo={NUMBER1},{NUMBER2}]{URL}[/bbvideo]', '<a href="{URL}" class="bbvideo" data-bbvideo="{NUMBER1},{NUMBER2}" target="_blank">{URL}</a>', '<a href="{URL}">{URL}</a>'),
-			'pipes' => $this->entry('[pipes]{TEXT}[/pipes]', '{TEXT}', '<pre>{TEXT}</pre>'),
 		];
 	}
 

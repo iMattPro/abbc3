@@ -30,8 +30,7 @@ class plugins_test extends listener_base
 		self::assertFalse(isset($configurator->plugins['MediaEmbed']));
 		self::assertFalse(isset($configurator->plugins['AutoVideo']));
 
-		// Add bbcodes here to simulate existing BBCodes
-		$configurator->BBCodes->add('pipes', []);
+		// BBVideo still requires its installed BBCode.
 		$configurator->BBCodes->add('bbvideo', []);
 
 		// Dispatch event
@@ -42,16 +41,13 @@ class plugins_test extends listener_base
 		self::assertTrue(isset($configurator->plugins['PipeTables']));
 		self::assertTrue(isset($configurator->plugins['MediaEmbed']));
 		self::assertTrue(isset($configurator->plugins['Autovideo']));
+		self::assertFalse(isset($configurator->BBCodes['pipes']));
+		$formatter = $configurator->finalize();
+		$table = "| A | B |\n|---|---|\n| 1 | 2 |";
+		self::assertStringContainsString('<table class="pipe-table">', $formatter['renderer']->render($formatter['parser']->parse($table)));
 
-		// Unset bbcodes and plugins and check everything remains unset
-		unset(
-			$configurator->BBCodes['pipes'],
-			$configurator->plugins['PipeTables'],
-			$configurator->BBCodes['bbvideo'],
-			$configurator->plugins['MediaEmbed'],
-			$configurator->plugins['Autovideo']
-		);
-
+		$configurator = new \s9e\TextFormatter\Configurator();
+		$this->config['abbc3_pipes'] = 0;
 		$this->config['abbc3_auto_video'] = 0;
 
 		// Dispatch event again
@@ -61,16 +57,6 @@ class plugins_test extends listener_base
 		self::assertFalse(isset($configurator->plugins['PipeTables']));
 		self::assertFalse(isset($configurator->plugins['MediaEmbed']));
 		self::assertFalse(isset($configurator->plugins['Autovideo']));
-
-		// Retry Pipes with the config setting disabled
-		$configurator->BBCodes->add('pipes', []);
-		$this->config['abbc3_pipes'] = 0;
-
-		// Dispatch event again
-		$dispatcher->trigger_event('core.text_formatter_s9e_configure_after', compact($event_data));
-
-		// Assert plugins are NOT loaded when their bbcodes do not exist
-		self::assertFalse(isset($configurator->plugins['PipeTables']));
 	}
 
 	/**

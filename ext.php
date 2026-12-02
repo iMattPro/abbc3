@@ -75,8 +75,7 @@ class ext extends \phpbb\extension\base
 			$this->container->get('dbal.conn'),
 			$this->container->getParameter('core.table_prefix')
 		);
-		$config = $this->container->get('config');
-		$repository->reconcile_visibility(['pipes' => !empty($config['abbc3_pipes'])]);
+		$repository->reconcile_visibility([]);
 
 		return false;
 	}

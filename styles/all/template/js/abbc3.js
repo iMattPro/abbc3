@@ -99,8 +99,13 @@
 	const openWizard = (toolbar, button, mode, textarea) => {
 		const wizard = toolbar.parentElement.querySelector('.abbc3-wizard') || document.querySelector('.abbc3-wizard');
 		const url = allowedWizardUrl(toolbar, mode);
+		const insertFallback = () => {
+			if (mode !== 'pipes') {
+				insert(textarea, button.dataset.abbc3Open, button.dataset.abbc3Close);
+			}
+		};
 		if (!wizard || !url) {
-			insert(textarea, button.dataset.abbc3Open, button.dataset.abbc3Close);
+			insertFallback();
 			return;
 		}
 		const requestId = ++wizardRequestId;
@@ -132,7 +137,7 @@
 			})
 			.catch(() => {
 				if (wizard.abbc3RequestId === requestId) {
-					insert(textarea, button.dataset.abbc3Open, button.dataset.abbc3Close);
+					insertFallback();
 				}
 			});
 	};
@@ -356,7 +361,7 @@
 			if (action === 'wizard') {
 				const mode = button.dataset.abbc3Name.toLowerCase();
 				const selected = textarea.value.slice(textarea.selectionStart, textarea.selectionEnd);
-				if (!selected) {
+				if (mode === 'pipes' || !selected) {
 					openWizard(toolbar, button, mode, textarea);
 					return;
 				}

@@ -69,7 +69,8 @@
 	'quote': S_BBCODE_QUOTE,
 	'image': S_BBCODE_IMG,
 	'url': S_LINKS_ALLOWED,
-	'media': S_BBCODE_MEDIA
+	'media': S_BBCODE_MEDIA,
+	'pipes': S_ABBC3_PIPES
 } %}
 {% set excluded = abbc3_excluded_bbcodes|default([]) %}
 {% set more_controls = _self.groups(abbc3_more, ABBC3_BBCODE_ICONS, ABBC3_BBCODE_FONTS, abbc3_capabilities, MAX_FONT_SIZE, ROOT_PATH, excluded) %}

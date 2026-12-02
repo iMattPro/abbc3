@@ -87,6 +87,7 @@ class toolbar_integration_test extends acp_base
 		$this->context = new context();
 		$environment = new environment($this->config, $this->filesystem, $path_helper, '', null, new loader($this->filesystem, ''), $this->dispatcher, ['cache' => false]);
 		$environment->getLoader()->setPaths($phpbb_root_path . 'ext/vse/abbc3/styles/prosilver/template', 'vse_abbc3');
+		$environment->getLoader()->addPath($phpbb_root_path . 'ext/vse/abbc3/styles/all/template', 'vse_abbc3');
 		$this->template = new twig($path_helper, $this->config, $this->context, $environment, '', $this->user, [new extension($this->context, $environment, $this->user)]);
 		$this->repository = new toolbar_repository($this->db, 'phpbb_');
 		$this->registry = new toolbar_registry($this->repository);
@@ -132,16 +133,15 @@ class toolbar_integration_test extends acp_base
 		$this->repository->sync_bbcode(14, 'highlight=');
 		$this->repository->sync_bbcode(15, 'align=');
 		$this->repository->sync_bbcode(17, 'sup');
-		$this->repository->sync_bbcode(18, 'pipes');
+		$this->db->sql_query("INSERT INTO phpbb_abbc3_toolbar (button_key, button_type) VALUES ('action:pipes', 'action')");
 		$this->repository->set_group_ids(17, []);
-		$this->repository->save_layout(['primary' => ['bbcode:font'], 'more' => ['bbcode:highlight', 'bbcode:align', 'bbcode:sup', 'bbcode:pipes']], [], ['bbcode:sup' => 'star']);
+		$this->repository->save_layout(['primary' => ['bbcode:font'], 'more' => ['bbcode:highlight', 'bbcode:align', 'bbcode:sup', 'action:pipes']], [], ['bbcode:sup' => 'star']);
 
 		foreach ([
 			[13, 'font=', '[font={INTTEXT}]{TEXT}[/font]', 'Font &amp; family', true],
 			[14, 'highlight=', '[highlight={COLOR}]{TEXT}[/highlight]', 'Highlight', true],
 			[15, 'align=', '[align={IDENTIFIER}]{TEXT}[/align]', 'Align', false],
 			[17, 'sup', '[sup]{TEXT}[/sup]', 'Superscript', true],
-			[18, 'pipes', '[pipes]{TEXT}[/pipes]', 'Pipe Tables', true],
 		] as [$id, $tag, $match, $label, $allowed])
 		{
 			$result = $this->dispatcher->trigger_event('core.display_custom_bbcodes_modify_row', [
@@ -156,12 +156,27 @@ class toolbar_integration_test extends acp_base
 		self::assertSame(['font'], array_column($blocks['abbc3_primary'], 'TYPE'));
 		self::assertSame(['Font & family'], array_column($blocks['abbc3_primary'], 'LABEL'));
 		self::assertSame(['highlight', 'sup', 'pipes'], array_column($blocks['abbc3_more'], 'NAME'));
-		self::assertSame(['[highlight=yellow]', '[sup]', '[pipes]'], array_column($blocks['abbc3_more'], 'OPEN'));
-		self::assertSame(['[/highlight]', '[/sup]', '[/pipes]'], array_column($blocks['abbc3_more'], 'CLOSE'));
+		self::assertSame(['[highlight=yellow]', '[sup]', ''], array_column($blocks['abbc3_more'], 'OPEN'));
+		self::assertSame(['[/highlight]', '[/sup]', ''], array_column($blocks['abbc3_more'], 'CLOSE'));
 		self::assertSame(['', '', 'wizard'], array_column($blocks['abbc3_more'], 'ACTION'));
 		self::assertSame(['', 'star', ''], array_column($blocks['abbc3_more'], 'FONT_ICON'));
 		self::assertSame(['Open Sans', 'Roboto'], $this->context->retrieve_var('ABBC3_BBCODE_FONTS')['ABBC3_GOOGLE_FONTS']);
 		self::assertStringContainsString('/wizard/bbcode/url', $this->context->retrieve_var('UA_ABBC3_URL_WIZARD'));
+
+		$this->lang->add_lang('abbc3', 'vse/abbc3');
+		$this->template->set_filenames(['body' => '@vse_abbc3/abbc3_posting_buttons.html']);
+		$pipes_button = 'data-abbc3-name="pipes"';
+		self::assertStringContainsString($pipes_button, $this->template->assign_display('body'));
+		$this->template->assign_var('S_ABBC3_PIPES', false);
+		self::assertStringNotContainsString($pipes_button, $this->template->assign_display('body'));
+		self::assertContains('action:pipes', array_column($this->registry->get_admin_buttons()['more'], 'key'));
+		$this->template->assign_var('S_ABBC3_PIPES', true);
+		self::assertStringContainsString($pipes_button, $this->template->assign_display('body'));
+		$this->repository->save_layout(['primary' => ['action:pipes']], [], []);
+		self::assertSame(['action:pipes'], array_column($this->registry->get_editor_buttons()['primary'], 'key'));
+		$this->repository->save_layout(['hidden' => ['action:pipes']], [], []);
+		self::assertContains('action:pipes', array_column($this->registry->get_admin_buttons()['hidden'], 'key'));
+		self::assertSame([], $this->registry->get_editor_buttons()['primary']);
 
 		$this->user->data['user_id'] = ANONYMOUS;
 		$result = $this->dispatcher->trigger_event('core.search_modify_post_row', [

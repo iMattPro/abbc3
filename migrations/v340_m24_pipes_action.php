@@ -1,0 +1,91 @@
+<?php
+/**
+ * Advanced BBCode Box
+ *
+ * @copyright (c) 2026 Matt Friedman
+ * @license GNU General Public License, version 2 (GPL-2.0)
+ */
+
+namespace vse\abbc3\migrations;
+
+class v340_m24_pipes_action extends \phpbb\db\migration\migration
+{
+	public static function depends_on()
+	{
+		return ['\vse\abbc3\migrations\v340_m23_toolbar_integrity'];
+	}
+
+	public function update_data()
+	{
+		return [
+			['custom', [[$this, 'convert_pipes']]],
+		];
+	}
+
+	/**
+	 * Preserve the bundled Pipes button's layout and remove its BBCode definition.
+	 */
+	public function convert_pipes()
+	{
+		$toolbar = $this->table_prefix . 'abbc3_toolbar';
+		$groups = $this->table_prefix . 'abbc3_bbcode_groups';
+		$bbcodes = $this->table_prefix . 'bbcodes';
+
+		$this->db->sql_transaction('begin');
+		try
+		{
+			$result = $this->db->sql_query('SELECT button_key FROM ' . $toolbar . " WHERE button_key = 'action:pipes'");
+			$has_action = (bool) $this->db->sql_fetchfield('button_key');
+			$this->db->sql_freeresult($result);
+
+			$sql = 'SELECT bbcode_id, bbcode_match, bbcode_tpl
+				FROM ' . $bbcodes . "
+				WHERE LOWER(bbcode_tag) = 'pipes' AND bbcode_helpline = 'ABBC3_PIPE_TABLES'
+				ORDER BY bbcode_id";
+			$result = $this->db->sql_query($sql);
+			$definitions = $this->db->sql_fetchrowset($result);
+			$this->db->sql_freeresult($result);
+
+			$action = ['button_key' => 'action:pipes', 'button_type' => 'action', 'bbcode_id' => 0];
+			foreach ($definitions as $definition)
+			{
+				if ($definition['bbcode_match'] !== '[pipes]{TEXT}[/pipes]'
+					|| !in_array($definition['bbcode_tpl'], ['{TEXT}', '<pre>{TEXT}</pre>'], true))
+				{
+					continue;
+				}
+
+				$bbcode_id = (int) $definition['bbcode_id'];
+				if (!$has_action)
+				{
+					$sql = 'UPDATE ' . $toolbar . '
+						SET ' . $this->db->sql_build_array('UPDATE', $action) . "
+						WHERE button_key = 'bbcode:pipes' AND bbcode_id = " . $bbcode_id;
+					$this->db->sql_query($sql);
+					$has_action = $this->db->sql_affectedrows() > 0;
+				}
+
+				$this->db->sql_query('DELETE FROM ' . $groups . ' WHERE bbcode_id = ' . $bbcode_id);
+				$this->db->sql_query('DELETE FROM ' . $toolbar . ' WHERE bbcode_id = ' . $bbcode_id);
+				$this->db->sql_query('DELETE FROM ' . $bbcodes . ' WHERE bbcode_id = ' . $bbcode_id);
+			}
+
+			if (!$has_action)
+			{
+				$result = $this->db->sql_query('SELECT MAX(sort_order) AS last_order FROM ' . $toolbar . " WHERE placement = 'more'");
+				$order = (int) $this->db->sql_fetchfield('last_order');
+				$this->db->sql_freeresult($result);
+
+				$action += ['placement' => 'more', 'sort_order' => $order + 1, 'icon' => 'pipes'];
+				$this->db->sql_query('INSERT INTO ' . $toolbar . ' ' . $this->db->sql_build_array('INSERT', $action));
+			}
+
+			$this->db->sql_transaction('commit');
+		}
+		catch (\Throwable $e)
+		{
+			$this->db->sql_transaction('rollback');
+			throw $e;
+		}
+	}
+}
