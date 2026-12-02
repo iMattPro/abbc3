@@ -15,6 +15,8 @@ use phpbb\config\db_text;
 use phpbb\event\dispatcher;
 use phpbb\extension\manager;
 use phpbb\filesystem\filesystem;
+use phpbb\language\language;
+use phpbb\language\language_file_loader;
 use phpbb\path_helper;
 use phpbb\request\request;
 use phpbb\routing\helper;
@@ -134,8 +136,10 @@ class toolbar_integration_test extends acp_base
 		$this->repository->sync_bbcode(15, 'align=');
 		$this->repository->sync_bbcode(17, 'sup');
 		$this->db->sql_query("INSERT INTO phpbb_abbc3_toolbar (button_key, button_type) VALUES ('action:pipes', 'action')");
+		$media = 'extension:phpbb/mediaembed:media';
+		$this->db->sql_query("INSERT INTO phpbb_abbc3_toolbar (button_key, button_type) VALUES ('$media', 'extension')");
 		$this->repository->set_group_ids(17, []);
-		$this->repository->save_layout(['primary' => ['bbcode:font'], 'more' => ['bbcode:highlight', 'bbcode:align', 'bbcode:sup', 'action:pipes']], [], ['bbcode:sup' => 'star']);
+		$this->repository->save_layout(['primary' => ['bbcode:font', $media], 'more' => ['bbcode:highlight', 'bbcode:align', 'bbcode:sup', 'action:pipes']], [], ['bbcode:sup' => 'star']);
 
 		foreach ([
 			[13, 'font=', '[font={INTTEXT}]{TEXT}[/font]', 'Font &amp; family', true],
@@ -153,8 +157,8 @@ class toolbar_integration_test extends acp_base
 		$this->dispatcher->trigger_event('core.display_custom_bbcodes', []);
 
 		$blocks = $this->context->get_data_ref();
-		self::assertSame(['font'], array_column($blocks['abbc3_primary'], 'TYPE'));
-		self::assertSame(['Font & family'], array_column($blocks['abbc3_primary'], 'LABEL'));
+		self::assertSame(['font', 'button'], array_column($blocks['abbc3_primary'], 'TYPE'));
+		self::assertSame(['Font & family', 'BBCODE_MEDIA_HELP'], array_column($blocks['abbc3_primary'], 'LABEL'));
 		self::assertSame(['highlight', 'sup', 'pipes'], array_column($blocks['abbc3_more'], 'NAME'));
 		self::assertSame(['[highlight=yellow]', '[sup]', ''], array_column($blocks['abbc3_more'], 'OPEN'));
 		self::assertSame(['[/highlight]', '[/sup]', ''], array_column($blocks['abbc3_more'], 'CLOSE'));
@@ -167,6 +171,12 @@ class toolbar_integration_test extends acp_base
 		$this->template->set_filenames(['body' => '@vse_abbc3/abbc3_posting_buttons.html']);
 		$pipes_button = 'data-abbc3-name="pipes"';
 		self::assertStringContainsString($pipes_button, $this->template->assign_display('body'));
+		$media_button = 'data-abbc3-name="media"';
+		self::assertStringNotContainsString($media_button, $this->template->assign_display('body'));
+		$this->template->assign_var('S_BBCODE_MEDIA', true);
+		self::assertStringContainsString($media_button, $this->template->assign_display('body'));
+		self::assertSame('[media]', $blocks['abbc3_primary'][1]['OPEN']);
+		self::assertSame('wizard', $blocks['abbc3_primary'][1]['ACTION']);
 		$this->template->assign_var('S_ABBC3_PIPES', false);
 		self::assertStringNotContainsString($pipes_button, $this->template->assign_display('body'));
 		self::assertContains('action:pipes', array_column($this->registry->get_admin_buttons()['more'], 'key'));
@@ -183,6 +193,56 @@ class toolbar_integration_test extends acp_base
 			'row' => ['post_text' => '<r>public<HIDDEN>private</HIDDEN></r>', 'bbcode_uid' => 'abc', 'post_id' => 10],
 		]);
 		self::assertSame(['post_text' => '<r>public<HIDDEN> </HIDDEN></r>', 'bbcode_uid' => 'abc', 'post_id' => 10], $result['row']);
+	}
+
+	public function composer_availability()
+	{
+		return [
+			'Media Embed unavailable, Pipes disabled' => [false, 1, 0, false],
+			'Media Embed active with its BBCode disabled, Pipes enabled' => [true, 0, 1, false],
+			'Media BBCode enabled, Pipes disabled' => [true, 1, 0, true],
+		];
+	}
+
+	/** @dataProvider composer_availability */
+	public function test_composer_availability_preserves_complete_layout($mediaembed_enabled, $media_setting, $pipes_setting, $media_available)
+	{
+		global $phpbb_root_path, $phpEx;
+		$language_loader = new language_file_loader($phpbb_root_path, $phpEx);
+		$language_loader->set_extension_manager($this->manager);
+		$this->lang = new language($language_loader);
+
+		$media = 'extension:phpbb/mediaembed:media';
+		$this->db->sql_query("INSERT INTO phpbb_abbc3_toolbar (button_key, button_type, placement, sort_order, icon) VALUES
+			('core:bold', 'core', 'primary', 1, 'bold'),
+			('$media', 'extension', 'primary', 2, 'media'),
+			('action:pipes', 'action', 'primary', 3, 'pipes')");
+		$this->config->set('media_embed_bbcode', $media_setting);
+		$this->config->set('abbc3_pipes', $pipes_setting);
+		$manager = $this->createMock(manager::class);
+		$manager->method('is_enabled')->with('phpbb/mediaembed')->willReturn($mediaembed_enabled);
+		$manager->method('get_finder')->willReturn($this->manager->get_finder());
+		$this->controller($this->repository, $manager)->handle();
+
+		$rows = $this->context->get_data_ref()['toolbar_primary'];
+		self::assertSame(['core:bold', $media, 'action:pipes'], array_column($rows, 'KEY'));
+		self::assertSame([true, $media_available, (bool) $pipes_setting], array_column($rows, 'AVAILABLE'));
+		self::assertSame(['bold', 'media', 'pipes'], array_column($rows, 'ICON'));
+		if ($media_available)
+		{
+			self::assertTrue($this->lang->is_set('BBCODE_MEDIA_HELP'));
+		}
+		$icons = $this->context->retrieve_var('ABBC3_ICON_PATHS');
+		foreach (['png', 'svg'] as $format)
+		{
+			self::assertStringEndsWith('/media.' . $format, $icons[$format]['media']);
+			self::assertStringEndsWith('/pipes.' . $format, $icons[$format]['pipes']);
+		}
+		self::assertTrue($this->repository->save_layout(['primary' => [$media, 'action:pipes'], 'more' => ['core:bold']], [], [], [], true));
+		$layout = $this->repository->get_layout();
+		self::assertSame('primary', $layout[$media]['placement']);
+		self::assertSame(1, (int) $layout[$media]['sort_order']);
+		self::assertSame('pipes', $layout['action:pipes']['icon']);
 	}
 
 	public function test_acp_custom_bbcode_events_persist_groups_and_placement()
@@ -354,7 +414,7 @@ class toolbar_integration_test extends acp_base
 		self::assertSame($placement, (new toolbar_repository($this->db, 'phpbb_'))->get_layout()['bbcode:font']['placement']);
 	}
 
-	private function controller(toolbar_repository $repository = null)
+	private function controller(toolbar_repository $repository = null, manager $manager = null)
 	{
 		global $phpbb_extension_manager, $config, $request, $template, $phpbb_dispatcher;
 		$phpbb_extension_manager = $this->manager;
@@ -372,7 +432,7 @@ class toolbar_integration_test extends acp_base
 		{
 			acp_test::$valid_form = null;
 		}
-		return new acp_controller(new dummy(), $config, $this->config_text, $this->db, $this->manager, $this->lang, $this->request, $this->template, 'parser', 'renderer', $repository, $this->registry);
+		return new acp_controller(new dummy(), $config, $this->config_text, $this->db, $manager ?? $this->manager, $this->lang, $this->request, $this->template, 'parser', 'renderer', $repository, $this->registry);
 	}
 
 }

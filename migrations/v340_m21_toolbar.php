@@ -116,16 +116,16 @@ class v340_m21_toolbar extends container_aware_migration
 			$this->apply_fresh_install_defaults();
 		}
 		$order = 0;
-		$core = [
-			'bold' => 'bold', 'italic' => 'italic', 'underline' => 'underline',
-			'quote' => 'quote', 'code' => 'code', 'list' => 'listb',
-			'list_ordered' => 'listo', 'list_item' => 'listitem', 'image' => 'img',
-			'url' => 'url', 'media' => 'media', 'color' => 'fontcolor', 'size' => 'size',
+		$defaults = [
+			'core:bold' => 'bold', 'core:italic' => 'italic', 'core:underline' => 'underline',
+			'core:quote' => 'quote', 'core:code' => 'code', 'core:list' => 'listb',
+			'core:list_ordered' => 'listo', 'core:list_item' => 'listitem', 'core:image' => 'img',
+			'core:url' => 'url', 'extension:phpbb/mediaembed:media' => 'media', 'core:color' => 'fontcolor', 'core:size' => 'size',
 		];
 
-		foreach ($core as $key => $icon)
+		foreach ($defaults as $key => $icon)
 		{
-			$this->insert_button($existing, 'core:' . $key, 'core', 0, 'primary', ++$order, $icon);
+			$this->insert_button($existing, $key, strstr($key, ':', true), 0, 'primary', ++$order, $icon);
 		}
 
 		$this->insert_button($existing, 'action:plain', 'action', 0, 'more', 1, 'plain');

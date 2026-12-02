@@ -67,7 +67,8 @@ class acp_module_test extends \phpbb_functional_test_case
 		self::assertSame(3, $crawler->filter('[data-composer-column]')->count());
 		self::assertSame(0, $crawler->filter('[data-composer-column] select')->count());
 		self::assertGreaterThan(0, $crawler->filter('[data-key="core:bold"]')->count());
-		self::assertSame(1, $crawler->filter('[data-key="action:pipes"]')->count());
+		self::assertSame(1, $crawler->filter('[data-key="action:pipes"]:not([hidden])')->count());
+		self::assertSame(1, $crawler->filter('[data-key="extension:phpbb/mediaembed:media"][hidden] input[data-toolbar-key]')->count());
 		self::assertFalse($this->get_bbcode_display_state('pipes'));
 		self::assertSame(1, $crawler->filter('[data-key="bbcode:fade"] .abbc3-item-select--text')->count());
 		self::assertSame(1, $crawler->filter('[data-key="bbcode:fade"] [data-item-icon][hidden]')->count());
@@ -101,7 +102,7 @@ class acp_module_test extends \phpbb_functional_test_case
 		self::assertSame(0, $crawler->filter('input[name="abbc3_bbcode_bar"][checked]')->count());
 		self::assertSame(1, $crawler->filter('input[name="abbc3_qr_bbcodes"][checked]')->count());
 		self::assertSame(0, $crawler->filter('input[name="abbc3_pipes"][checked]')->count());
-		self::assertSame(1, $crawler->filter('[data-key="action:pipes"]')->count());
+		self::assertSame(1, $crawler->filter('[data-key="action:pipes"][hidden] input[data-toolbar-key]')->count());
 		self::assertSame(1, $crawler->filter('input[name="abbc3_auto_video"][checked]')->count());
 		self::assertSame('svg', $crawler->filter('input[name="abbc3_icons_type"][checked]')->attr('value'));
 		self::assertEquals("Droid Sans\nRoboto", $crawler->filter('textarea#abbc3_google_fonts')->text());

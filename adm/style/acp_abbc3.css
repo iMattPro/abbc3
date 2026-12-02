@@ -654,6 +654,10 @@ form#abbc3_settings .abbc3-composer .abbc3-composer-list {
 	border-radius: 4px;
 }
 
+.abbc3-composer-item[hidden] {
+	display: none;
+}
+
 .abbc3-composer-item--selected {
 	border-color: #0a8ed0;
 	box-shadow: 0 0 0 1px #0a8ed0;

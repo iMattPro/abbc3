@@ -44,7 +44,7 @@ class toolbar_registry
 	 */
 	public function get_buttons()
 	{
-		$definitions = $this->core_definitions() + $this->custom;
+		$definitions = $this->core_definitions() + $this->extension_definitions() + $this->custom;
 		$layout = $this->repository->get_layout();
 		$buttons = ['primary' => [], 'more' => [], 'hidden' => []];
 
@@ -94,7 +94,7 @@ class toolbar_registry
 	public function get_admin_buttons()
 	{
 		$layout = $this->repository->get_layout();
-		$definitions = $this->core_definitions();
+		$definitions = $this->core_definitions() + $this->extension_definitions();
 		$buttons = ['primary' => [], 'more' => [], 'hidden' => []];
 		foreach ($layout as $key => $row)
 		{
@@ -150,11 +150,22 @@ class toolbar_registry
 			'core:list_item' => $this->button('listitem', 'BBCODE_LISTITEM_HELP', '[*]', '', 'y'),
 			'core:image' => $this->button('img', 'BBCODE_P_HELP', '[img]', '[/img]', 'p', 'image'),
 			'core:url' => $this->button('url', 'BBCODE_W_HELP', '[url]', '[/url]', 'w', 'url', 'wizard'),
-			'core:media' => $this->button('media', 'BBCODE_MEDIA_HELP', '[media]', '[/media]', 'm', 'media', 'wizard'),
 			'core:color' => ['type' => 'color', 'name' => 'fontcolor', 'label' => 'BBCODE_S_HELP', 'condition' => ''],
 			'core:size' => ['type' => 'size', 'name' => 'size', 'label' => 'BBCODE_F_HELP', 'condition' => ''],
 			'action:plain' => ['type' => 'plain', 'name' => 'plain', 'label' => 'ABBC3_PLAIN_BBCODE', 'condition' => ''],
 			'action:pipes' => $this->button('pipes', 'ABBC3_PIPE_TABLES', '', '', '', 'pipes', 'wizard'),
+		];
+	}
+
+	/**
+	 * Get buttons for extensions supported directly by ABBC3.
+	 *
+	 * @return array Button definitions keyed by toolbar key
+	 */
+	protected function extension_definitions()
+	{
+		return [
+			'extension:phpbb/mediaembed:media' => $this->button('media', 'BBCODE_MEDIA_HELP', '[media]', '[/media]', 'm', 'media', 'wizard') + ['tag' => 'media'],
 		];
 	}
 

@@ -135,6 +135,15 @@ class acp_controller
 	{
 		$icon_data = toolbar_icons::discover($this->ext_manager);
 		$toolbar = $this->toolbar_registry ? $this->toolbar_registry->get_admin_buttons() : [];
+		$media_embed_enabled = $this->ext_manager->is_enabled('phpbb/mediaembed');
+		$toolbar_capabilities = [
+			'media' => $media_embed_enabled && !empty($this->config['media_embed_bbcode']),
+			'pipes' => !empty($this->config['abbc3_pipes']),
+		];
+		if ($toolbar_capabilities['media'])
+		{
+			$this->language->add_lang('common', 'phpbb/mediaembed');
+		}
 		$icon_names = array_fill_keys(array_merge($icon_data['bundled'], $icon_data['custom']), true);
 		$saved_icons = [];
 		foreach ($toolbar as $buttons)
@@ -160,7 +169,7 @@ class acp_controller
 			'S_ABBC3_AUTO_VIDEO'	=> $this->config['abbc3_auto_video'],
 			'ABBC3_ICONS_TYPE'		=> $this->config['abbc3_icons_type'],
 			'S_ABBC3_GOOGLE_FONTS'	=> $this->get_google_fonts(),
-			'S_ABBC3_MEDIA_EMBED'	=> (int) $this->ext_manager->is_enabled('phpbb/mediaembed'),
+			'S_ABBC3_MEDIA_EMBED'	=> (int) $media_embed_enabled,
 			'ABBC3_ICON_GROUPS'		=> [
 				'ABBC3_BUNDLED_ICONS' => $icon_data['bundled'],
 				'ABBC3_CUSTOM_ICON_FILES' => $icon_data['custom'],
@@ -181,6 +190,8 @@ class acp_controller
 					'LABEL' => $button['label'],
 					'ICON' => $button['icon'],
 					'FONT_ICON' => $button['font_icon'],
+					'CONDITION' => $button['condition'],
+					'AVAILABLE' => $toolbar_capabilities[$button['condition']] ?? true,
 				]);
 			}
 		}

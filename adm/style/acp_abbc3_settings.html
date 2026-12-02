@@ -127,7 +127,7 @@
 							{% else %}
 								{% set icon_path = attribute(preferred_icons, button.ICON)|default(attribute(alternate_icons, button.ICON)|default('')) %}
 								{% set has_item_icon = button.TYPE == 'size' or button.NAME == 'font' or button.FONT_ICON or icon_path %}
-								<li class="abbc3-composer-item" data-key="{{ button.KEY }}" data-type="{{ button.TYPE }}" data-name="{{ button.NAME }}" data-label="{{ lang(button.LABEL)|e('html_attr') }}">
+								<li class="abbc3-composer-item" data-key="{{ button.KEY }}" data-type="{{ button.TYPE }}" data-name="{{ button.NAME }}" data-condition="{{ button.CONDITION }}" data-label="{{ lang(button.LABEL)|e('html_attr') }}"{% if not button.AVAILABLE %} hidden{% endif %}>
 									<button type="button" class="abbc3-drag" data-drag-handle aria-label="{{ lang('ABBC3_DRAG_BUTTON', lang(button.LABEL))|e('html_attr') }}">⠿</button>
 									<button type="button" class="abbc3-item-select{{ not has_item_icon ? ' abbc3-item-select--text' }}" data-item-select aria-pressed="false" title="{{ lang(button.LABEL)|e('html_attr') }}"><span class="abbc3-item-icon" data-item-icon{% if has_item_icon %} aria-hidden="true"{% else %} hidden{% endif %}>{% if button.TYPE == 'size' or button.NAME == 'font' %}<span style="font-size:14px">Aa</span>{% elseif button.FONT_ICON %}<i class="fa fa-{{ button.FONT_ICON }} fa-fw" aria-hidden="true"></i>{% elseif icon_path %}<img src="{{ ROOT_PATH ~ icon_path }}" alt="">{% endif %}</span><span class="abbc3-item-meta"><strong>[{{ button.NAME }}]</strong></span></button>
 									<input type="hidden" name="toolbar_{{ placement }}[]" value="{{ button.KEY }}" data-toolbar-key>

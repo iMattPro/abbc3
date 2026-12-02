@@ -59,8 +59,9 @@ class bbcode_editor_test extends \phpbb_functional_test_case
 
 		try
 		{
+			$media = 'extension:phpbb/mediaembed:media';
 			$repository->save_layout([
-				'primary' => ['separator', 'core:bold', 'separator', 'core:media', 'separator', 'core:italic', 'separator'],
+				'primary' => ['separator', 'core:bold', 'separator', $media, 'separator', 'core:italic', 'separator'],
 				'more' => ['separator', 'core:underline', 'separator', 'core:image', 'separator'],
 			], [], []);
 
@@ -74,8 +75,8 @@ class bbcode_editor_test extends \phpbb_functional_test_case
 			self::assertCount(1, $crawler->filter('.abbc3-more__tray .abbc3-toolbar__group--divided [data-abbc3-name="img"]'));
 
 			$repository->save_layout([
-				'primary' => ['core:bold', 'separator', 'core:media'],
-				'more' => ['separator', 'core:media', 'separator'],
+				'primary' => ['core:bold', 'separator', $media],
+				'more' => ['separator', $media, 'separator'],
 			], [], []);
 			$crawler = self::request('GET', $url);
 			self::assertCount(1, $crawler->filter('.abbc3-toolbar__surface > [data-abbc3-name="bold"]'));

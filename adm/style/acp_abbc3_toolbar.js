@@ -24,9 +24,17 @@
 	}
 
 	const columns = [ ...composer.querySelectorAll('[data-composer-column]') ];
+	const visibleItemSelector = '.abbc3-composer-item:not([hidden])';
 	const allItems = () => [ ...composer.querySelectorAll('.abbc3-composer-item') ];
 	const isDivider = item => item.dataset.type === 'separator';
 	const buttonItems = () => allItems().filter(item => !isDivider(item));
+	const adjacentItem = (item, direction) => {
+		let sibling = item[direction];
+		while (sibling && sibling.hidden) {
+			sibling = sibling[direction];
+		}
+		return sibling;
+	};
 	const dividerTemplate = composer.querySelector('[data-divider-template]');
 	const removeDivider = inspector.querySelector('[data-remove-divider]');
 	const inspectorIcon = inspector.querySelector('[data-inspector-icon]');
@@ -121,6 +129,9 @@
 					throw new Error(responseMessage(response));
 				}
 				failed.delete(scope);
+				if (scope === 'setting:abbc3_pipes') {
+					setPipesAvailability(payload.get('setting_value') === '1');
+				}
 			})
 			.catch(error => {
 				failed.set(scope, { payload, message: error.message || form.dataset.statusError });
@@ -412,7 +423,7 @@
 			}
 			const groups = [];
 			let group = [];
-			column.querySelectorAll('.abbc3-composer-item').forEach(item => {
+			column.querySelectorAll(visibleItemSelector).forEach(item => {
 				if (isDivider(item)) {
 					if (group.length) {
 						groups.push(group);
@@ -451,7 +462,7 @@
 			previewMore.hidden = true;
 		}
 		columns.forEach(column => {
-			column.querySelector('[data-column-count]').textContent = column.querySelectorAll('.abbc3-composer-item:not(.abbc3-composer-item--divider)').length;
+			column.querySelector('[data-column-count]').textContent = [ ...column.querySelectorAll(visibleItemSelector) ].filter(item => !isDivider(item)).length;
 		});
 	};
 
@@ -522,7 +533,7 @@
 		if (!selected || !isDivider(selected)) {
 			return;
 		}
-		const next = selected.nextElementSibling || selected.previousElementSibling;
+		const next = adjacentItem(selected, 'nextElementSibling') || adjacentItem(selected, 'previousElementSibling');
 		const add = selected.closest('[data-composer-column]').querySelector('[data-add-divider]');
 		selected.remove();
 		selectItem(next);
@@ -597,12 +608,14 @@
 			return;
 		}
 		let moved = false;
-		if (move.dataset.inspectorMove === 'up' && selected.previousElementSibling) {
-			selected.parentNode.insertBefore(selected, selected.previousElementSibling);
+		const previous = adjacentItem(selected, 'previousElementSibling');
+		const next = adjacentItem(selected, 'nextElementSibling');
+		if (move.dataset.inspectorMove === 'up' && previous) {
+			selected.parentNode.insertBefore(selected, previous);
 			moved = true;
 		}
-		if (move.dataset.inspectorMove === 'down' && selected.nextElementSibling) {
-			selected.parentNode.insertBefore(selected.nextElementSibling, selected);
+		if (move.dataset.inspectorMove === 'down' && next) {
+			selected.parentNode.insertBefore(next, selected);
 			moved = true;
 		}
 		syncNames();
@@ -636,6 +649,21 @@
 		}
 	};
 
+	const setPipesAvailability = enabled => {
+		if (!enabled && drag && drag.item.dataset.condition === 'pipes') {
+			finishDrag(true);
+		}
+		const item = composer.querySelector('[data-condition="pipes"]');
+		if (!item) {
+			return;
+		}
+		item.hidden = !enabled;
+		if (!enabled && selected === item) {
+			selectItem(null);
+		}
+		renderPreview();
+	};
+
 	const tracksDrag = event => {
 		if (!drag) {
 			return false;
@@ -659,7 +687,7 @@
 		const column = target ? target.closest('[data-composer-column]') : null;
 		if (column && !(isDivider(drag.item) && column.dataset.placement === 'hidden')) {
 			const list = column.querySelector('[data-composer-list]');
-			const before = [ ...list.querySelectorAll('.abbc3-composer-item') ].find(item => event.clientY < item.getBoundingClientRect().top + item.getBoundingClientRect().height / 2);
+			const before = [ ...list.querySelectorAll(visibleItemSelector) ].find(item => event.clientY < item.getBoundingClientRect().top + item.getBoundingClientRect().height / 2);
 			if (before) {
 				list.insertBefore(drag.placeholder, before);
 			} else {

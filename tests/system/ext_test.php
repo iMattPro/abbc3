@@ -212,6 +212,13 @@ class ext_test extends \phpbb_database_test_case
 			self::assertTrue($this->manager->is_enabled(self::EXTENSION));
 			$layout = (new toolbar_repository($this->db, 'phpbb_'))->get_layout();
 			self::assertSame($highlight_placement, $layout['bbcode:highlight']['placement']);
+			$media = $layout['extension:phpbb/mediaembed:media'];
+			self::assertSame('extension', $media['button_type']);
+			self::assertSame(0, (int) $media['bbcode_id']);
+			self::assertSame('primary', $media['placement']);
+			self::assertSame(11, (int) $media['sort_order']);
+			self::assertSame('media', $media['icon']);
+			self::assertArrayNotHasKey('core:media', $layout);
 			self::assertSame($upgrade ? 'primary' : 'more', $layout['action:pipes']['placement']);
 			self::assertArrayNotHasKey('bbcode:pipes', $layout);
 			self::assertFalse($this->definition(16));
