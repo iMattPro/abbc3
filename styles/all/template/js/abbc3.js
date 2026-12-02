@@ -93,7 +93,9 @@
 		if (darken) {
 			darken.classList.remove('abbc3-darken');
 		}
-		wizard.abbc3Textarea.focus();
+		if (wizard.abbc3Textarea) {
+			wizard.abbc3Textarea.focus();
+		}
 	};
 
 	const openWizard = (toolbar, button, mode, textarea) => {
@@ -277,6 +279,19 @@
 			}
 		});
 		const form = toolbar.closest('form');
+		const usePhpbbEditor = () => {
+			const formName = form.id || form.name;
+			if (formName) {
+				window.form_name = formName;
+				window.text_name = textarea.name;
+			}
+		};
+		// Set phpBB's target before the extension's inline click handler runs.
+		toolbar.addEventListener('click', event => {
+			if (event.target.closest('[data-abbc3-hook-controls]')) {
+				usePhpbbEditor();
+			}
+		}, true);
 		const moreToggle = toolbar.querySelector('[data-abbc3-more-toggle]');
 		const moreTray = toolbar.querySelector('[data-abbc3-more-tray]');
 		if (moreToggle && moreTray) {
@@ -340,11 +355,7 @@
 			event.preventDefault();
 			const action = button.dataset.abbc3Action;
 			if (action === 'color') {
-				const editorForm = toolbar.closest('form');
-				if (editorForm && editorForm.id) {
-					window.form_name = editorForm.id;
-					window.text_name = textarea.name;
-				}
+				usePhpbbEditor();
 				if (typeof window.change_palette === 'function') {
 					window.change_palette();
 				}

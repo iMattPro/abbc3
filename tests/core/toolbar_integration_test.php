@@ -31,6 +31,8 @@ use phpbb\template\twig\twig;
 use Symfony\Component\Config\FileLocator;
 use Symfony\Component\DependencyInjection\Container;
 use Symfony\Component\Routing\Loader\YamlFileLoader;
+use Twig\Loader\ArrayLoader;
+use Twig\Loader\ChainLoader;
 use vse\abbc3\controller\acp_controller;
 use vse\abbc3\controller\acp_test;
 use vse\abbc3\controller\wizard;
@@ -193,6 +195,48 @@ class toolbar_integration_test extends acp_base
 			'row' => ['post_text' => '<r>public<HIDDEN>private</HIDDEN></r>', 'bbcode_uid' => 'abc', 'post_id' => 10],
 		]);
 		self::assertSame(['post_text' => '<r>public<HIDDEN> </HIDDEN></r>', 'bbcode_uid' => 'abc', 'post_id' => 10], $result['row']);
+	}
+
+	public function test_template_hooks_wrap_toolbar_controls_and_wizard()
+	{
+		global $phpbb_root_path;
+		$manager = $this->createMock(manager::class);
+		$manager->method('all_enabled')->willReturn(['test/hooks' => '/unused/']);
+		$button_prefix = 'vse_abbc3_posting_editor_buttons_';
+		$wizard_prefix = 'vse_abbc3_posting_editor_wizard_';
+		$templates = [];
+		foreach ([
+			$button_prefix . 'before' => '<span id="outer-before"></span>',
+			$button_prefix . 'after' => '<span id="outer-after"></span>',
+			$button_prefix . 'custom_tags_before' => '<input type="button" class="abbc3_button" name="adddiagram" onclick="bbfontstyle(\'[diagram]\', \'[/diagram]\');">',
+			$button_prefix . 'custom_tags_prepend' => '{% if HOOK_CONTROLS %}<button type="button" id="custom-prepend">Prepend</button>{% endif %}',
+			$button_prefix . 'custom_tags_append' => '{% if HOOK_CONTROLS %}<button type="button" id="custom-append">Append</button>{% endif %}',
+			$wizard_prefix . 'before' => '<span id="wizard-before"></span>',
+			$wizard_prefix . 'after' => '<span id="wizard-after"></span>',
+		] as $name => $markup)
+		{
+			$templates['@test_hooks/event/' . $name . '.html'] = $markup;
+		}
+		$files = new loader($this->filesystem);
+		$files->addPath($phpbb_root_path . 'ext/vse/abbc3/styles/all/template', 'vse_abbc3');
+		$path_helper = new path_helper(new symfony_request($this->request), $this->filesystem, $this->request, $phpbb_root_path, 'php');
+		$environment = new environment($this->config, $this->filesystem, $path_helper, '', $manager, new ChainLoader([new ArrayLoader($templates), $files]), $this->dispatcher, ['cache' => false, 'debug' => true]);
+		$environment->addExtension(new extension($this->context, $environment, $this->user));
+
+		$template = '@vse_abbc3/abbc3_posting_buttons.html';
+		$html = $environment->render($template, ['HOOK_CONTROLS' => true]);
+		$document = new \DOMDocument();
+		$document->loadHTML($html);
+		$xpath = new \DOMXPath($document);
+		self::assertSame(1, $xpath->query('//*[@id="outer-before"]/following-sibling::*[1][@data-abbc3-toolbar]')->length);
+		self::assertSame(1, $xpath->query('//*[@data-abbc3-toolbar]/following-sibling::*[1][@id="outer-after"]')->length);
+		self::assertSame(1, $xpath->query('//*[@role="toolbar"]//*[@data-abbc3-hook-controls]/input[@name="adddiagram"]')->length);
+		self::assertSame(1, $xpath->query('//*[@data-abbc3-more-toggle]')->length);
+		self::assertSame(1, $xpath->query('//*[@data-abbc3-more-tray]//*[@id="custom-prepend"]')->length);
+		self::assertSame(1, $xpath->query('//*[@data-abbc3-more-tray]//*[@id="custom-append"]')->length);
+		self::assertSame(1, $xpath->query('//*[@id="wizard-before"]/following-sibling::*[1][@id="bbcode_wizard"]')->length);
+		self::assertSame(1, $xpath->query('//*[@id="bbcode_wizard"]/following-sibling::*[1][@id="wizard-after"]')->length);
+		self::assertStringNotContainsString('data-abbc3-more-toggle', $environment->render($template));
 	}
 
 	public function composer_availability()
