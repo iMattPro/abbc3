@@ -236,9 +236,10 @@ class toolbar_repository_test extends acp_base
 		$tools->sql_column_add(BBCODES_TABLE, 'bbcode_group', ['VCHAR:255', '']);
 		try
 		{
-			$this->db->sql_query("UPDATE phpbb_bbcodes SET bbcode_group = '1,1,2,0,-1' WHERE bbcode_id = 15");
+			$this->db->sql_query("UPDATE phpbb_bbcodes SET bbcode_group = '1,1,2,0,-1', display_on_posting = 0 WHERE bbcode_id = 15");
 			$migration->migrate_toolbar();
 			$migration->migrate_groups();
+			$initial_layout = (new toolbar_repository($this->db, 'phpbb_'))->get_layout();
 			$migration->migrate_toolbar();
 			$migration->migrate_groups();
 		}
@@ -248,9 +249,14 @@ class toolbar_repository_test extends acp_base
 			$tools->sql_column_remove(BBCODES_TABLE, 'bbcode_order');
 		}
 
-		self::assertCount(19, $this->repository->get_layout());
-		self::assertSame('admin-icon', $this->repository->get_layout()['bbcode:font']['icon']);
-		self::assertSame('hidden', $this->repository->get_layout()['bbcode:font']['placement']);
+		$layout = $this->repository->get_layout();
+		self::assertCount(19, $layout);
+		self::assertSame($initial_layout, $layout);
+		self::assertSame('admin-icon', $layout['bbcode:font']['icon']);
+		self::assertSame('hidden', $layout['bbcode:font']['placement']);
+		self::assertSame(3, (int) $layout['bbcode:font']['sort_order']);
+		self::assertSame('hidden', $layout['bbcode:align']['placement']);
+		self::assertSame(4, (int) $layout['bbcode:align']['sort_order']);
 		self::assertSame([1, 2], $this->repository->get_group_ids(15));
 	}
 

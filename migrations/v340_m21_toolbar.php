@@ -102,11 +102,14 @@ class v340_m21_toolbar extends container_aware_migration
 	 */
 	public function migrate_toolbar()
 	{
-		$result = $this->db->sql_query('SELECT button_key FROM ' . $this->table_prefix . 'abbc3_toolbar');
+		$result = $this->db->sql_query('SELECT button_key, placement, sort_order FROM ' . $this->table_prefix . 'abbc3_toolbar');
 		$existing = [];
+		$last_order = ['primary' => 0, 'more' => 0, 'hidden' => 0];
 		while ($row = $this->db->sql_fetchrow($result))
 		{
 			$existing[$row['button_key']] = true;
+			$placement = $row['placement'];
+			$last_order[$placement] = max($last_order[$placement], (int) $row['sort_order']);
 		}
 		$this->db->sql_freeresult($result);
 
@@ -115,7 +118,6 @@ class v340_m21_toolbar extends container_aware_migration
 		{
 			$this->apply_fresh_install_defaults();
 		}
-		$order = 0;
 		$defaults = [
 			'core:bold' => 'bold', 'core:italic' => 'italic', 'core:underline' => 'underline',
 			'core:quote' => 'quote', 'core:code' => 'code', 'core:list' => 'listb',
@@ -125,21 +127,20 @@ class v340_m21_toolbar extends container_aware_migration
 
 		foreach ($defaults as $key => $icon)
 		{
-			$this->insert_button($existing, $key, strstr($key, ':', true), 0, 'primary', ++$order, $icon);
+			$this->insert_button($existing, $key, strstr($key, ':', true), 0, 'primary', $last_order['primary'], $icon);
 		}
 
-		$this->insert_button($existing, 'action:plain', 'action', 0, 'more', 1, 'plain');
+		$this->insert_button($existing, 'action:plain', 'action', 0, 'more', $last_order['more'], 'plain');
 
 		$sql = 'SELECT bbcode_id, bbcode_tag, display_on_posting, bbcode_order
 			FROM ' . BBCODES_TABLE . '
 			ORDER BY bbcode_order, bbcode_id';
 		$result = $this->db->sql_query($sql);
-		$custom_order = $fresh ? 10 : $order;
 		while ($row = $this->db->sql_fetchrow($result))
 		{
 			$tag = strtolower(rtrim($row['bbcode_tag'], '='));
-			$placement = empty($row['display_on_posting']) ? 'hidden' : ($fresh ? 'more' : 'primary');
-			$this->insert_button($existing, 'bbcode:' . $tag, 'bbcode', (int) $row['bbcode_id'], $placement, ++$custom_order, $tag);
+			$placement = empty($row['display_on_posting']) ? 'hidden' : 'more';
+			$this->insert_button($existing, 'bbcode:' . $tag, 'bbcode', (int) $row['bbcode_id'], $placement, $last_order[$placement], $tag);
 		}
 		$this->db->sql_freeresult($result);
 	}
@@ -209,11 +210,11 @@ class v340_m21_toolbar extends container_aware_migration
 	 * @param string $type Button type
 	 * @param int $bbcode_id Custom BBCode ID, or zero for a built-in control
 	 * @param string $placement Toolbar placement
-	 * @param int $order Sort position
+	 * @param int $last_order Highest sort position in the destination, updated after insertion
 	 * @param string $icon Image icon name
 	 * @return void
 	 */
-	protected function insert_button(array &$existing, $key, $type, $bbcode_id, $placement, $order, $icon)
+	protected function insert_button(array &$existing, $key, $type, $bbcode_id, $placement, &$last_order, $icon)
 	{
 		if (isset($existing[$key]))
 		{
@@ -225,11 +226,12 @@ class v340_m21_toolbar extends container_aware_migration
 			'button_type' => $type,
 			'bbcode_id' => (int) $bbcode_id,
 			'placement' => $placement,
-			'sort_order' => (int) $order,
+			'sort_order' => $last_order + 1,
 			'icon' => $icon,
 			'font_icon' => '',
 		];
 		$this->db->sql_query('INSERT INTO ' . $this->table_prefix . 'abbc3_toolbar ' . $this->db->sql_build_array('INSERT', $sql_ary));
 		$existing[$key] = true;
+		++$last_order;
 	}
 }

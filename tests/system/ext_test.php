@@ -141,11 +141,12 @@ class ext_test extends \phpbb_database_test_case
 			'reinstall ignores empty flags from previous purge' => [false, false, false, 'more', true],
 			'fresh install retains preexisting definition' => [false, true, true, 'more'],
 			'legacy upgrade preserves visibility and definition' => [true, true, true, 'hidden'],
+			'legacy upgrade preserves hidden Pipes' => [true, true, true, 'hidden', false, false],
 		];
 	}
 
 	/** @dataProvider soundcloud_install_contexts */
-	public function test_toolbar_migration_only_removes_soundcloud_added_on_fresh_install($upgrade, $preexisting, $retained, $highlight_placement, $stale_flags = false)
+	public function test_toolbar_migration_only_removes_soundcloud_added_on_fresh_install($upgrade, $preexisting, $retained, $highlight_placement, $stale_flags = false, $pipes_visible = true)
 	{
 		global $phpbb_root_path;
 		$state = $this->root . 'ext/vse/abbc3/migrations/';
@@ -188,6 +189,7 @@ class ext_test extends \phpbb_database_test_case
 			'bbcode_helpline' => 'ABBC3_PIPE_TABLES',
 			'bbcode_match' => '[pipes]{TEXT}[/pipes]',
 			'bbcode_tpl' => '{TEXT}',
+			'display_on_posting' => (int) $pipes_visible,
 		])));
 		if ($preexisting)
 		{
@@ -207,6 +209,8 @@ class ext_test extends \phpbb_database_test_case
 			{
 				$this->db->sql_query($insert);
 			}
+			$this->db->sql_query('UPDATE ' . BBCODES_TABLE . ' SET bbcode_order = 10 WHERE bbcode_id IN (15, 16)');
+			$this->db->sql_query('UPDATE ' . BBCODES_TABLE . ' SET bbcode_order = 20 WHERE bbcode_id = 13');
 			$this->manager->enable(self::EXTENSION);
 
 			self::assertTrue($this->manager->is_enabled(self::EXTENSION));
@@ -219,18 +223,40 @@ class ext_test extends \phpbb_database_test_case
 			self::assertSame(11, (int) $media['sort_order']);
 			self::assertSame('media', $media['icon']);
 			self::assertArrayNotHasKey('core:media', $layout);
-			self::assertSame($upgrade ? 'primary' : 'more', $layout['action:pipes']['placement']);
+			self::assertSame($pipes_visible ? 'more' : 'hidden', $layout['action:pipes']['placement']);
 			self::assertArrayNotHasKey('bbcode:pipes', $layout);
 			self::assertFalse($this->definition(16));
 			if ($retained)
 			{
 				self::assertSame($template, $this->definition(15)['bbcode_tpl']);
-				self::assertSame($upgrade ? 'primary' : 'more', $layout['bbcode:soundcloud']['placement']);
+				self::assertSame('more', $layout['bbcode:soundcloud']['placement']);
 			}
 			else
 			{
 				self::assertFalse($this->definition(15));
 				self::assertArrayNotHasKey('bbcode:soundcloud', $layout);
+			}
+			$expected_more = ['action:plain'];
+			if ($highlight_placement === 'more')
+			{
+				$expected_more[] = 'bbcode:highlight';
+			}
+			if ($retained)
+			{
+				$expected_more[] = 'bbcode:soundcloud';
+			}
+			if ($pipes_visible)
+			{
+				$expected_more[] = 'action:pipes';
+			}
+			$expected_more[] = 'bbcode:font';
+			self::assertSame($expected_more, array_keys(array_filter($layout, static function ($button) {
+				return $button['placement'] === 'more';
+			})));
+			$positions = ['primary' => 0, 'more' => 0, 'hidden' => 0];
+			foreach ($layout as $button)
+			{
+				self::assertSame(++$positions[$button['placement']], (int) $button['sort_order']);
 			}
 			$this->assert_install_context_removed();
 		}
