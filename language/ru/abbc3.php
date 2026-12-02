@@ -41,7 +41,7 @@ $lang = array_merge($lang, array(
 
 	// BBCode help lines
 	'ABBC3_ALIGN_HELPLINE'		=> 'Выравнивание: [align=center|left|right|justify]текст[/align]  Подсказка: center — по центру, left — по левому краю, right — по правому краю, justify — по ширине',
-	'ABBC3_BBVIDEO_HELPLINE'	=> 'Видео с сайта: [bbvideo]http://video_url[/bbvideo]',
+	'ABBC3_BBVIDEO_HELPLINE'	=> 'Видео с сайта: [bbvideo]https://video_url[/bbvideo]',
 	'ABBC3_BLUR_HELPLINE'		=> 'Размытый текст: [blur=цвет]текст[/blur]',
 	'ABBC3_DIR_HELPLINE'		=> 'Направление текста: [dir=ltr|rtl]текст[/dir]  Подсказка: ltr — слева направо, rtl — справа налево',
 	'ABBC3_DROPSHADOW_HELPLINE'	=> 'Чёткая тень: [dropshadow=цвет]текст[/dropshadow]',
@@ -62,7 +62,7 @@ $lang = array_merge($lang, array(
 	'ABBC3_STRIKE_HELPLINE'		=> 'Зачёркнутый текст: [s]текст[/s]',
 	'ABBC3_SUB_HELPLINE'		=> 'Подстрочный текст: [sub]текст[/sub]',
 	'ABBC3_SUP_HELPLINE'		=> 'Надстрочный текст: [sup]текст[/sup]',
-	'ABBC3_YOUTUBE_HELPLINE'	=> 'Видео с YouTube: [youtube]http://youtube_url[/youtube]',
+	'ABBC3_YOUTUBE_HELPLINE'	=> 'Видео с YouTube: [youtube]https://youtube_url[/youtube]',
 	'ABBC3_AUTOVIDEO_HELPLINE'	=> 'Встраивайте видеофайлы MP4/OGG/WEBM: URL-адрес должен начинаться с <samp class="error">https</samp> или <samp class="error">http</samp> и заканчиваться <samp class="error">.mp4</samp>, <samp class="error">.ogg</samp> или <samp class="error">.webm</samp> (BB-код не требуется). Обратите внимание, что поддержка браузеров и реализация графического интерфейса различаются.',
 
 	// Utility BBCodes

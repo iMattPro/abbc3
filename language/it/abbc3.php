@@ -42,7 +42,7 @@ $lang = array_merge($lang, array(
 
 	// BBCode help lines
 	'ABBC3_ALIGN_HELPLINE'		=> 'Allineamento testo: [align=center|left|right|justify]testo[/align]',
-	'ABBC3_BBVIDEO_HELPLINE'	=> 'Inserimento video: [bbvideo]http://video_url[/bbvideo]',
+	'ABBC3_BBVIDEO_HELPLINE'	=> 'Inserimento video: [bbvideo]https://video_url[/bbvideo]',
 	'ABBC3_BLUR_HELPLINE'		=> 'Testo con sfocatura: [blur=color]testo[/blur]',
 	'ABBC3_DIR_HELPLINE'		=> 'Direzione testo: [dir=ltr|rtl]testo[/dir]',
 	'ABBC3_DROPSHADOW_HELPLINE'	=> 'Colore testo con ombreggiatura: [dropshadow=color]testo[/dropshadow]',
@@ -63,7 +63,7 @@ $lang = array_merge($lang, array(
 	'ABBC3_STRIKE_HELPLINE'		=> 'Testo barrato: [s]testo[/s]',
 	'ABBC3_SUB_HELPLINE'		=> 'Pedice: [sub]testo[/sub]',
 	'ABBC3_SUP_HELPLINE'		=> 'Apice: [sup]testo[/sup]',
-	'ABBC3_YOUTUBE_HELPLINE'	=> 'Video di YouTube: [youtube]http://youtube_url[/youtube]',
+	'ABBC3_YOUTUBE_HELPLINE'	=> 'Video di YouTube: [youtube]https://youtube_url[/youtube]',
 	'ABBC3_AUTOVIDEO_HELPLINE'	=> 'Incorpora file video MP4/OGG/WEBM: l’URL deve iniziare con <samp class="error">https</samp> o <samp class="error">http</samp> e terminare con <samp class="error">.mp4</samp>, <samp class="error">.ogg</samp> o <samp class="error">.webm</samp> (non è necessario il BBCode). Tieni presente che il supporto del browser e l’implementazione della GUI variano.',
 
 	// Utility BBCodes

@@ -41,7 +41,7 @@ $lang = array_merge($lang, array(
 
 	// BBCode help lines
 	'ABBC3_ALIGN_HELPLINE'		=> 'Poravnaj besedilo: [align=center|left|right|justify]besedilo[/align]',
-	'ABBC3_BBVIDEO_HELPLINE'	=> 'Vdelajte URL katerega koli video spletnega mesta: [bbvideo]http://video_url[/bbvideo]',
+	'ABBC3_BBVIDEO_HELPLINE'	=> 'Vdelajte URL katerega koli video spletnega mesta: [bbvideo]https://video_url[/bbvideo]',
 	'ABBC3_BLUR_HELPLINE'		=> 'Zameglitev besedila: [blur=color]besedilo[/blur]',
 	'ABBC3_DIR_HELPLINE'		=> 'Smer besedila: [dir=ltr|rtl]besedilo[/dir]',
 	'ABBC3_DROPSHADOW_HELPLINE'	=> 'Besedilo v senci: [dropshadow=color]besedilo[/dropshadow]',
@@ -62,7 +62,7 @@ $lang = array_merge($lang, array(
 	'ABBC3_STRIKE_HELPLINE'		=> 'Prečrtano besedilo: [s]besedilo[/s]',
 	'ABBC3_SUB_HELPLINE'		=> 'Podpisno besedilo: [sub]besedilo[/sub]',
 	'ABBC3_SUP_HELPLINE'		=> 'Nadpodpisno besedilo: [sup]besedilo[/sup]',
-	'ABBC3_YOUTUBE_HELPLINE'	=> 'Video YouTube: [youtube]http://youtube_url[/youtube]',
+	'ABBC3_YOUTUBE_HELPLINE'	=> 'Video YouTube: [youtube]https://youtube_url[/youtube]',
 	'ABBC3_AUTOVIDEO_HELPLINE'	=> 'Vdelajte video datoteke MP4/OGG/WEBM: URL se mora začeti z <samp class="error">https</samp> ali <samp class="error">http</samp> in končati z <samp class="error">.mp4</samp>, <samp class="error">.ogg</samp> ali <samp class="error">.webm</samp> (koda BBC ni potrebna). Upoštevajte, da se podpora brskalnika in implementacija GUI razlikujeta.',
 
 	// Utility BBCodes

@@ -24,6 +24,7 @@ class v340_m24_pipes_action extends \phpbb\db\migration\migration
 
 	/**
 	 * Preserve the bundled Pipes button's layout and remove its BBCode definition.
+	 * @throws \Throwable
 	 */
 	public function convert_pipes()
 	{

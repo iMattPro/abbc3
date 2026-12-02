@@ -41,7 +41,7 @@ $lang = array_merge($lang, array(
 
 	// BBCode help lines
 	'ABBC3_ALIGN_HELPLINE'		=> 'Ukotviť text: [align=center|left|right|justify]text[/align]',
-	'ABBC3_BBVIDEO_HELPLINE'	=> 'Vložiť ľubovolnú weboú adresu videa: [bbvideo]http://video_url[/bbvideo]',
+	'ABBC3_BBVIDEO_HELPLINE'	=> 'Vložiť ľubovolnú weboú adresu videa: [bbvideo]https://video_url[/bbvideo]',
 	'ABBC3_BLUR_HELPLINE'		=> 'Rozmazať text: [blur=color]text[/blur]',
 	'ABBC3_DIR_HELPLINE'		=> 'Smer textu: [dir=ltr|rtl]text[/dir]',
 	'ABBC3_DROPSHADOW_HELPLINE'	=> 'Text vrhajúci tiene: [dropshadow=color]text[/dropshadow]',
@@ -62,7 +62,7 @@ $lang = array_merge($lang, array(
 	'ABBC3_STRIKE_HELPLINE'		=> 'Škrtnutý text: [s]text[/s]',
 	'ABBC3_SUB_HELPLINE'		=> 'Dolný index: [sub]text[/sub]',
 	'ABBC3_SUP_HELPLINE'		=> 'Horný index: [sup]text[/sup]',
-	'ABBC3_YOUTUBE_HELPLINE'	=> 'Video YouTube: [youtube]http://youtube_url[/youtube]',
+	'ABBC3_YOUTUBE_HELPLINE'	=> 'Video YouTube: [youtube]https://youtube_url[/youtube]',
 	'ABBC3_AUTOVIDEO_HELPLINE'	=> 'Vložte video súbory MP4/OGG/WEBM: URL musí začínať reťazcom <samp class="error">https</samp> alebo <samp class="error">http</samp> a končiť reťazcom <samp class="error">.mp4</samp>, <samp class="error">.ogg</samp> alebo <samp class="error">.webm</samp> (nie je potrebné žiadne BBCode). Všimnite si, že podpora prehliadača a implementácia GUI sa líšia.',
 
 	// Utility BBCodes

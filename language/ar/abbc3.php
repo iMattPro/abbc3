@@ -83,7 +83,7 @@ $lang = array_merge($lang, array(
 	'ABBC3_BBVIDEO_SITES'		=> 'مواقع الفيديوهات المُتاحة',
 	'ABBC3_URL_LINK'			=> 'إدخال رابط الموقع',
 	'ABBC3_URL_DESCRIPTION'		=> 'وصف إختياري',
-	'ABBC3_URL_EXAMPLE'			=> 'http://www.alhitary.net',
+	'ABBC3_URL_EXAMPLE'			=> 'https://www.alhitary.net',
 
 	// Pipe tables
 	'ABBC3_PIPE_TABLES'			=> 'إنشاء الجداول',

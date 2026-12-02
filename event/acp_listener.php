@@ -101,6 +101,7 @@ class acp_listener implements EventSubscriberInterface
 	 *
 	 * @param \phpbb\event\data $event The event object
 	 * @return void
+	 * @throws \Throwable If removing the toolbar entry or group assignments fails
 	 */
 	public function acp_bbcodes_delete_after($event)
 	{

@@ -41,7 +41,7 @@ $lang = array_merge($lang, array(
 
 	// BBCode help lines
 	'ABBC3_ALIGN_HELPLINE'		=> 'Tasaa teksti: [align=center|left|right|justify]teksti[/align]',
-	'ABBC3_BBVIDEO_HELPLINE'	=> 'Upotetun videon URL: [bbvideo]http://video_url[/bbvideo]',
+	'ABBC3_BBVIDEO_HELPLINE'	=> 'Upotetun videon URL: [bbvideo]https://video_url[/bbvideo]',
 	'ABBC3_BLUR_HELPLINE'		=> 'Sumenna teksti: [blur=color]teksti[/blur]',
 	'ABBC3_DIR_HELPLINE'		=> 'Tekstin suunta: [dir=ltr|rtl]teksti[/dir]',
 	'ABBC3_DROPSHADOW_HELPLINE'	=> 'Varjotettu teksti: [dropshadow=color]teksti[/dropshadow]',
@@ -62,7 +62,7 @@ $lang = array_merge($lang, array(
 	'ABBC3_STRIKE_HELPLINE'		=> 'Tekstin yliviivaus: [s]teksti[/s]',
 	'ABBC3_SUB_HELPLINE'		=> 'Alaindeksi: [sub]teksti[/sub]',
 	'ABBC3_SUP_HELPLINE'		=> 'Yläindeksi: [sup]teksti[/sup]',
-	'ABBC3_YOUTUBE_HELPLINE'	=> 'YouTube-video: [youtube]http://youtube_url[/youtube]',
+	'ABBC3_YOUTUBE_HELPLINE'	=> 'YouTube-video: [youtube]https://youtube_url[/youtube]',
 	'ABBC3_AUTOVIDEO_HELPLINE'	=> 'Upota MP4/OGG/WEBM-videotiedostoja: URL-osoitteen on alettava <samp class="error">https</samp>- tai <samp class="error">http</samp>-alkuisena ja päätyttävä tunnisteeseen <samp class="error">.mp4</samp>, <samp class="error">.ogg</samp> tai <samp class="error">.webm</samp> (BBCodea ei tarvita). Selainten tuki ja käyttöliittymät vaihtelevat.',
 
 	// Utility BBCodes

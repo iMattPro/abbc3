@@ -42,7 +42,7 @@ $lang = array_merge($lang, array(
 
 	// BBCode help lines
 	'ABBC3_ALIGN_HELPLINE'		=> '文字对齐: [align=center|left|right|justify]文字[/align]',
-	'ABBC3_BBVIDEO_HELPLINE'	=> '插入视频: [bbvideo]http://video_url[/bbvideo]',
+	'ABBC3_BBVIDEO_HELPLINE'	=> '插入视频: [bbvideo]https://video_url[/bbvideo]',
 	'ABBC3_BLUR_HELPLINE'		=> '文字模糊: [blur=color]文字[/blur]',
 	'ABBC3_DIR_HELPLINE'		=> '文字方向: [dir=ltr|rtl]文字[/dir]',
 	'ABBC3_DROPSHADOW_HELPLINE'	=> '3D 阴影: [dropshadow=color]文字[/dropshadow]',
@@ -63,7 +63,7 @@ $lang = array_merge($lang, array(
 	'ABBC3_STRIKE_HELPLINE'		=> '删除: [s]文字[/s]',
 	'ABBC3_SUB_HELPLINE'		=> '上标: [sub]文字[/sub]',
 	'ABBC3_SUP_HELPLINE'		=> '下标: [sup]文字[/sup]',
-	'ABBC3_YOUTUBE_HELPLINE'	=> 'YouTube 视频: [youtube]http://youtube_url[/youtube]',
+	'ABBC3_YOUTUBE_HELPLINE'	=> 'YouTube 视频: [youtube]https://youtube_url[/youtube]',
 	'ABBC3_AUTOVIDEO_HELPLINE'	=> '嵌入 MP4/OGG/WEBM 视频文件： URL 网址必须以 <samp class="error">https</samp> 开头，或者 <samp class="error">http</samp> 并且以 <samp class="error">.mp4</samp>，<samp class="error">.ogg</samp> 或者 <samp class="error">.webm</samp> (不需要 BBCode )结尾。需要注意的是，浏览器支持和图形用户界面的实现方式各不相同',
 
 	// Utility BBCodes

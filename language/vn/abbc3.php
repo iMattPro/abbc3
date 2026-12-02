@@ -43,7 +43,7 @@ $lang = array_merge($lang, array(
 
 	// BBCode help lines
 	'ABBC3_ALIGN_HELPLINE'		=> 'Căn lề đoạn văn: [align=center|left|right|justify]đoạn văn[/align]',
-	'ABBC3_BBVIDEO_HELPLINE'	=> 'Chèn bất cứ liên kết video nào vào bài viết: [bbvideo]http://video_url[/bbvideo]',
+	'ABBC3_BBVIDEO_HELPLINE'	=> 'Chèn bất cứ liên kết video nào vào bài viết: [bbvideo]https://video_url[/bbvideo]',
 	'ABBC3_BLUR_HELPLINE'		=> 'Văn bản nhấp nháy: [blur=color]đoạn văn[/blur]',
 	'ABBC3_DIR_HELPLINE'		=> 'Căn hướng đoạn văn: [dir=ltr|rtl]đoạn văn[/dir]',
 	'ABBC3_DROPSHADOW_HELPLINE'	=> 'Tạo hiệu ứng bóng đổ cho đoạn văn: [dropshadow=color]đoạn văn[/dropshadow]',
@@ -64,7 +64,7 @@ $lang = array_merge($lang, array(
 	'ABBC3_STRIKE_HELPLINE'		=> 'Chữ gạch ngang thân: [s]đoạn văn[/s]',
 	'ABBC3_SUB_HELPLINE'		=> 'Subscript: [sub]đoạn văn[/sub]',
 	'ABBC3_SUP_HELPLINE'		=> 'Superscript: [sup]đoạn văn[/sup]',
-	'ABBC3_YOUTUBE_HELPLINE'	=> 'Video trên YouTube: [youtube]http://youtube_url[/youtube]',
+	'ABBC3_YOUTUBE_HELPLINE'	=> 'Video trên YouTube: [youtube]https://youtube_url[/youtube]',
 	'ABBC3_AUTOVIDEO_HELPLINE'	=> 'Nhúng tệp video MP4/OGG/WEBM: URL phải bắt đầu bằng <samp class="error">https</samp> hoặc <samp class="error">http</samp> và kết thúc bằng <samp class="error">.mp4</samp>, <samp class="error">.ogg</samp> hoặc <samp class="error">.webm</samp> (không cần BBCode). Lưu ý rằng việc triển khai GUI và hỗ trợ trình duyệt sẽ khác nhau.',
 
 	// Utility BBCodes

@@ -3,7 +3,7 @@
 ## 3.3.12 - 2026-08-22
 
 - Improved Google Font validation when saving ACP settings:
-  - All submitted names are normalised and checked locally before remote validation.
+  - All submitted names are normalized and checked locally before remote validation.
   - Fonts are verified against the Google Fonts CSS2 endpoint with bounded timeout and redirect handling.
   - Existing font settings are preserved if any submitted font is invalid or Google Fonts cannot be reached.
   - Unchanged font settings no longer trigger unnecessary remote requests.
@@ -29,9 +29,9 @@
 
 ## 3.3.9 - 2026-03-19
 
-- The [highlight] BBCode will now use a text color that contrasts well with the highlight color.
-- Redesigned the [hidden], [offtopic], [spoiler] and [mod] BBCodes.
-- BBCode popup wizards for [url], [bbvideo] and [pipes] will now work on mobile/touch devices.
+- The `[highlight]` BBCode will now use a text color that contrasts well with the highlight color.
+- Redesigned the `[hidden]`, `[offtopic]`, `[spoiler]` and `[mod]` BBCodes.
+- BBCode popup wizards for `[url]`, `[bbvideo]` and `[pipes]` will now work on mobile/touch devices.
 - If YouTube is disabled (via Media Embed Extension), then the BBVideo popup wizard will show another site as an example.
 
 ## 3.3.8 - 2024-11-08
@@ -48,7 +48,7 @@
 - Google Fonts Validation: Added a validation check in the ACP to ensure that the entered font names are valid Google Fonts.
 - ACP settings now detect the presence of phpBB Media Embed extension and recommend its installation if it's not already installed.
 - Updated the appearance of the toast-style notification that appears when rearranging BBCode order through drag-n-drop.
-- Improved compatibility with RTL languages when using the [dir] BBCode.
+- Improved compatibility with RTL languages when using the `[dir]` BBCode.
 - Resized the BBCode toolbar to properly fit with the message editor.
 - Optimized the behavior of the popup wizards for BBVideo, IMG, and URL in mobile devices to ensure better responsiveness.
 - Prevented unnecessary reparsing of text for first-time installations.
@@ -129,9 +129,9 @@
 
 - Documentation for Advanced BBCodes added to the BBCode FAQ page
 - Added Tables support in posts (using s9e/TextFormatter's Pipe Tables plugin)
-- Compatible with phpBB Media Embed extension, added a BBCode button for [MEDIA] tag.
-- [BBVideo] deprecated:
-    - BBVideo is now an alias for the [MEDIA] tag, part of the Media Embed feature bundled with phpBB (you do NOT need to install phpBB Media Embed extension to work).
+- Compatible with phpBB Media Embed extension, added a BBCode button for `[MEDIA]` tag.
+- `[BBVideo]` deprecated:
+    - BBVideo is now an alias for the `[MEDIA]` tag, part of the Media Embed feature bundled with phpBB (you do NOT need to install phpBB Media Embed extension to work).
     - Many more sites and media services are supported through the Media Embed feature bundled with phpBB.
     - Many old BBVideo exclusive sites are no longer supported (most of which are dead and gone anyway). `5min.com, allocine.fr, clipfish.de, clipmoon.com, cnet.com, colbertnation.com, crackle.com, dotsub.com, ebaumsworld.com, g4tv.com, gameprotv.com, howcast.com, maker.tv, moddb.com, mpora.com, myspace.com, myvideo.de, on.aol.com, photobucket.com, sapo.pt, screenr.com, snotr.com, spike.com, streetfire.net, thedailyshow.cc.com, tu.tv, tudou.com, viddler.com, videogamer.com`
     - Custom video sizing is no longer available. phpBB's bundled Media embedding has predetermined hard-coded video sizes.

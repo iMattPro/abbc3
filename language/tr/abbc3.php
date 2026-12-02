@@ -42,7 +42,7 @@ $lang = array_merge($lang, array(
 
 	// BBCode help lines
 	'ABBC3_ALIGN_HELPLINE'		=> 'Metni hizala: [align=center|left|right|justify]metin[/align]',
-	'ABBC3_BBVIDEO_HELPLINE'	=> 'Herhangi bir video sitesinden video url’si yerleştirin: [bbvideo]http://video_url[/bbvideo]',
+	'ABBC3_BBVIDEO_HELPLINE'	=> 'Herhangi bir video sitesinden video url’si yerleştirin: [bbvideo]https://video_url[/bbvideo]',
 	'ABBC3_BLUR_HELPLINE'		=> 'Bulanık metin: [blur=color]metin[/blur]',
 	'ABBC3_DIR_HELPLINE'		=> 'Metin yönü: [dir=ltr|rtl]metin[/dir]',
 	'ABBC3_DROPSHADOW_HELPLINE'	=> 'Alt gölgeli metin: [dropshadow=color]metin[/dropshadow]',
@@ -63,7 +63,7 @@ $lang = array_merge($lang, array(
 	'ABBC3_STRIKE_HELPLINE'		=> 'Üstü çizili metin: [s]metin[/s]',
 	'ABBC3_SUB_HELPLINE'		=> 'Alt simge metni: [sub]metin[/sub]',
 	'ABBC3_SUP_HELPLINE'		=> 'Üst simge metni: [sup]text[/sup]',
-	'ABBC3_YOUTUBE_HELPLINE'	=> 'YouTube Videosu: [youtube]http://youtube_url[/youtube]',
+	'ABBC3_YOUTUBE_HELPLINE'	=> 'YouTube Videosu: [youtube]https://youtube_url[/youtube]',
 	'ABBC3_AUTOVIDEO_HELPLINE'	=> 'Gömülü MP4/OGG/WEBM video dosyaları: URL, <samp class="error">https</samp> veya <samp class="error">http</samp> ile başlamalı ve <samp class="error">.mp4</samp>, <samp class="error">.ogg</samp> veya <samp class="error">.webm</samp> ile bitmelidir (BBCode gerekmez). Tarayıcı desteğinin ve GUI uygulamasının değişiklik gösterdiğini unutmayın.',
 
 	// Utility BBCodes

@@ -104,6 +104,7 @@ class acp_manager
 	 *
 	 * @param int $bbcode_id Custom BBCode ID
 	 * @return void
+	 * @throws \Throwable If removing the toolbar entry or group assignments fails
 	 */
 	public function remove_toolbar_bbcode($bbcode_id)
 	{

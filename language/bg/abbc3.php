@@ -41,7 +41,7 @@ $lang = array_merge($lang, array(
 
 	// BBCode help lines
 	'ABBC3_ALIGN_HELPLINE'		=> 'Аранжиране на текст: [align=center|left|right|justify]text[/align]',
-	'ABBC3_BBVIDEO_HELPLINE'	=> 'Вмъкни URL на видео: [bbvideo=width,height]http://video_url[/bbvideo]',
+	'ABBC3_BBVIDEO_HELPLINE'	=> 'Вмъкни URL на видео: [bbvideo=width,height]https://video_url[/bbvideo]',
 	'ABBC3_BLUR_HELPLINE'		=> 'Замъглен текст: [blur=color]text[/blur]',
 	'ABBC3_DIR_HELPLINE'		=> 'Направление на текста: [dir=ltr|rtl]text[/dir]',
 	'ABBC3_DROPSHADOW_HELPLINE'	=> 'Текст със сянка: [dropshadow=color]text[/dropshadow]',
@@ -62,7 +62,7 @@ $lang = array_merge($lang, array(
 	'ABBC3_STRIKE_HELPLINE'		=> 'Задраскан текст: [s]text[/s]',
 	'ABBC3_SUB_HELPLINE'		=> 'Понижен текст: [sub]text[/sub]',
 	'ABBC3_SUP_HELPLINE'		=> 'Покачен текст: [sup]text[/sup]',
-	'ABBC3_YOUTUBE_HELPLINE'	=> 'Видео в YouTube: [youtube]http://youtube_url[/youtube]',
+	'ABBC3_YOUTUBE_HELPLINE'	=> 'Видео в YouTube: [youtube]https://youtube_url[/youtube]',
 	'ABBC3_AUTOVIDEO_HELPLINE'	=> 'Вграждане на MP4/OGG/WEBM видео файлове: URL адресът трябва да започва с <samp class="error">https</samp> или <samp class="error">http</samp> и да завършва с <samp class="error">.mp4</samp>, <samp class="error">.ogg</samp> или <samp class="error">.webm</samp> (не е необходим BBCode). Имайте предвид, че поддръжката на браузъра и внедряването на GUI варира.',
 
 	// Utility BBCodes
