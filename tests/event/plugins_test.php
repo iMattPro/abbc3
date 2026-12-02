@@ -42,6 +42,7 @@ class plugins_test extends listener_base
 		self::assertTrue(isset($configurator->plugins['MediaEmbed']));
 		self::assertTrue(isset($configurator->plugins['Autovideo']));
 		self::assertFalse(isset($configurator->BBCodes['pipes']));
+		$configurator->rendering->engine = 'PHP';
 		$formatter = $configurator->finalize();
 		$table = "| A | B |\n|---|---|\n| 1 | 2 |";
 		self::assertStringContainsString('<table class="pipe-table">', $formatter['renderer']->render($formatter['parser']->parse($table)));
