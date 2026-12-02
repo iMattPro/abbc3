@@ -319,7 +319,7 @@ class toolbar_integration_test extends acp_base
 		$this->repository->sync_bbcode(14, 'highlight=');
 		$this->repository->sync_bbcode(15, 'align=');
 		$this->repository->save_layout(
-			['primary' => ['bbcode:font'], 'more' => ['bbcode:highlight']],
+			['primary' => ['bbcode:font'], 'more' => [toolbar_repository::SEPARATOR, 'bbcode:highlight']],
 			['bbcode:font' => 'custom-font'],
 			['bbcode:highlight' => 'fa-star']
 		);
@@ -329,8 +329,10 @@ class toolbar_integration_test extends acp_base
 		$blocks = $this->context->get_data_ref();
 		self::assertSame(['bbcode:font'], array_column($blocks['toolbar_primary'], 'KEY'));
 		self::assertSame(['custom-font'], array_column($blocks['toolbar_primary'], 'ICON'));
-		self::assertSame(['bbcode:highlight'], array_column($blocks['toolbar_more'], 'KEY'));
-		self::assertSame(['star'], array_column($blocks['toolbar_more'], 'FONT_ICON'));
+		self::assertSame(['separator:more:1', 'bbcode:highlight'], array_column($blocks['toolbar_more'], 'KEY'));
+		self::assertSame(['', 'star'], array_column($blocks['toolbar_more'], 'FONT_ICON'));
+		self::assertSame('', $blocks['toolbar_more'][0]['CONDITION']);
+		self::assertTrue($blocks['toolbar_more'][0]['AVAILABLE']);
 		self::assertSame(['bbcode:align'], array_column($blocks['toolbar_hidden'], 'KEY'));
 	}
 	public function media_sites()

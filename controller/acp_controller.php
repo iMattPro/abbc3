@@ -183,6 +183,7 @@ class acp_controller
 		{
 			foreach ($buttons as $button)
 			{
+				$condition = $button['condition'] ?? '';
 				$this->template->assign_block_vars('toolbar_' . $placement, [
 					'KEY' => $button['key'],
 					'TYPE' => $button['type'],
@@ -190,8 +191,8 @@ class acp_controller
 					'LABEL' => $button['label'],
 					'ICON' => $button['icon'],
 					'FONT_ICON' => $button['font_icon'],
-					'CONDITION' => $button['condition'],
-					'AVAILABLE' => $toolbar_capabilities[$button['condition']] ?? true,
+					'CONDITION' => $condition,
+					'AVAILABLE' => $toolbar_capabilities[$condition] ?? true,
 				]);
 			}
 		}
