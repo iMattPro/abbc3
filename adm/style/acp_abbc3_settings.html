@@ -3,6 +3,11 @@
 {% INCLUDECSS '@vse_abbc3/abbc3_toolbar.css' %}
 
 {% set links = {
+	'font_awesome': {
+		'url': constant('PHPBB_VERSION') starts with '4.' ? 'https://fontawesome.com/v6/search?o=r&m=free&s=solid' : 'https://fontawesome.com/v4/icons/',
+		'text': lang('ABBC3_FONT_AWESOME_LINK')
+	},
+	'google_fonts': {'url': 'https://fonts.google.com', 'text': lang('ABBC3_GOOGLE_FONTS_LINK')},
 	'media_embed': {'url': 'https://www.phpbb.com/customise/db/extension/mediaembed/', 'text': lang('DOWNLOAD')}
 } %}
 
@@ -11,8 +16,8 @@
 	<i class="{{ fa6 ? 'o-icon o-icon-font fas' : 'icon' }} fa-{{ fa6 ? v6_name : v4_name }} fa-fw{{ extra_classes ? ' ' ~ extra_classes }}" aria-hidden="true"></i>
 {%- endmacro %}
 
-{% macro external_link(url, text) -%}
-	<a href="{{ url }}" target="_blank" rel="noopener noreferrer">{{ text }} {{ _self.settings_icon('external-link', 'up-right-from-square') }}</a>
+{% macro external_link(url, text, show_icon = true) -%}
+	<a href="{{ url }}" target="_blank" rel="noopener noreferrer">{{ text }}{% if show_icon %} {{ _self.settings_icon('external-link', 'up-right-from-square') }}{% endif %}</a>
 {%- endmacro %}
 
 {% macro image_icon_option(icon, paths, root, unavailable = false) %}
@@ -82,7 +87,7 @@
 		</div>
 
 		<h2 class="abbc3-composer-title" id="abbc3-composer-title">{{ lang('ABBC3_TOOLBAR_COMPOSER') }}</h2>
-		<p>{{ lang('ABBC3_TOOLBAR_COMPOSER_EXPLAIN') }}</p>
+		<p>{{ lang('ABBC3_TOOLBAR_COMPOSER_EXPLAIN', _self.external_link(links.font_awesome.url, links.font_awesome.text)) }}</p>
 
 		<div class="abbc3-inspector" data-abbc3-inspector hidden>
 			<div class="abbc3-inspector__identity"><span class="abbc3-inspector__icon" data-inspector-icon hidden></span><span><strong data-inspector-label></strong><small data-inspector-tag></small></span></div>
@@ -155,7 +160,7 @@
 		<section class="abbc3-setting-row abbc3-setting-row--stacked" aria-labelledby="abbc3-google-fonts-title">
 			<div>
 				<h3 id="abbc3-google-fonts-title"><label for="abbc3_google_fonts">{{ lang('ABBC3_GOOGLE_FONTS') }}</label></h3>
-				<p>{{ lang('ABBC3_GOOGLE_FONTS_INFO') }}</p>
+				<p>{{ lang('ABBC3_GOOGLE_FONTS_INFO', _self.external_link(links.google_fonts.url, links.google_fonts.text)) }}</p>
 				{% if not S_ALLOW_CDN %}
 					<p class="abbc3-integration-status">
 						{{ _self.settings_icon('info-circle', 'circle-info') }} {{ lang('ABBC3_GOOGLE_FONTS_NOTE') }}
