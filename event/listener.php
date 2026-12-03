@@ -419,7 +419,7 @@ class listener implements EventSubscriberInterface
 			return;
 		}
 
-		$text = $this->bbcodes_display->redact_hidden_search_text($post_data['post_text'], $post_data['bbcode_uid']);
+		$text = $this->bbcodes_display->redact_hidden_quote_text($post_data['post_text'], $post_data['bbcode_uid']);
 		$event->update_subarray('post_data', 'post_text', $text);
 	}
 
@@ -437,7 +437,7 @@ class listener implements EventSubscriberInterface
 		}
 
 		$row = $event['row'];
-		$text = $this->bbcodes_display->redact_hidden_search_text($row['post_text'], $row['bbcode_uid']);
+		$text = $this->bbcodes_display->redact_hidden_quote_text($row['post_text'], $row['bbcode_uid']);
 		if ($text === $row['post_text'])
 		{
 			return;

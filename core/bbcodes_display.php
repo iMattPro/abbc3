@@ -177,7 +177,7 @@ class bbcodes_display
 	}
 
 	/**
-	 * Remove hidden content before phpBB generates search excerpts or quote text.
+	 * Remove hidden content from search results for guests and bots.
 	 *
 	 * @param string $text Stored post text in TextFormatter or legacy BBCode format
 	 * @param string $uid Post BBCode UID used to match legacy tags
@@ -185,11 +185,26 @@ class bbcodes_display
 	 */
 	public function redact_hidden_search_text($text, $uid)
 	{
-		if ($this->can_view_hidden_content())
-		{
-			return $text;
-		}
+		return $this->can_view_hidden_content() ? $text : $this->redact_hidden_text($text, $uid, true);
+	}
 
+	/**
+	 * Omit hidden blocks from automatic quotes for every viewer.
+	 *
+	 * @param string $text Stored post text in TextFormatter or legacy BBCode format
+	 * @param string $uid Post BBCode UID used to match legacy tags
+	 * @return string Quote source with hidden blocks removed
+	 */
+	public function redact_hidden_quote_text($text, $uid)
+	{
+		return $this->redact_hidden_text($text, $uid, false);
+	}
+
+	/**
+	 * Remove hidden content, optionally keeping the login notice in rendered results.
+	 */
+	protected function redact_hidden_text(string $text, string $uid, bool $keep_notice): string
+	{
 		if (preg_match('#^<[rt][ >]#', $text))
 		{
 			if (!preg_match('#<HIDDEN[\s/>]#', $text))
@@ -212,10 +227,16 @@ class bbcodes_display
 					return '';
 				}
 
-				// Keep the outer tags so full results still show the login notice.
 				foreach ($hidden_blocks as $hidden)
 				{
-					$hidden->textContent = ' ';
+					if ($keep_notice)
+					{
+						$hidden->textContent = ' ';
+					}
+					else
+					{
+						$hidden->parentNode->replaceChild($dom->createTextNode(' '), $hidden);
+					}
 				}
 
 				$redacted = $dom->saveXML($dom->documentElement);

@@ -401,6 +401,31 @@ class bbcodes_test extends \phpbb_database_test_case
 		self::assertSame($expected, $this->bbcodes_manager()->redact_hidden_search_text($text, $uid));
 	}
 
+	public function quote_redaction_inputs(): array
+	{
+		return [
+			'nested formatter blocks and attachments' => [
+				'<r>before<HIDDEN>private<HIDDEN>nested</HIDDEN><ATTACHMENT index="0">secret.jpg</ATTACHMENT></HIDDEN>after<HIDDEN>more</HIDDEN><ATTACHMENT index="1">public.jpg</ATTACHMENT></r>',
+				'<r>before after <ATTACHMENT index="1">public.jpg</ATTACHMENT></r>',
+			],
+			'hidden-only formatter post' => [
+				'<r><HIDDEN>private</HIDDEN></r>',
+				'<r> </r>',
+			],
+			'nested legacy blocks' => [
+				'before[hidden:abc]private[hidden:abc]nested[/hidden:abc][/hidden:abc]after',
+				'before after',
+			],
+		];
+	}
+
+	/** @dataProvider quote_redaction_inputs */
+	public function test_quote_redaction_applies_to_members(string $text, string $expected): void
+	{
+		$this->user->data = ['user_id' => 2, 'is_bot' => false];
+		self::assertSame($expected, $this->bbcodes_manager()->redact_hidden_quote_text($text, 'abc'));
+	}
+
 	public function test_attachment_redaction_preserves_empty_posts_and_registered_viewers()
 	{
 		$attachments = [3 => [0 => 'private', 2 => 'detached']];

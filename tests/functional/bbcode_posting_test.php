@@ -93,7 +93,7 @@ class bbcode_posting_test extends \phpbb_functional_test_case
 		}
 	}
 
-	public function test_hidden_content_is_redacted_from_guest_quotes_and_topic_review()
+	public function test_hidden_content_is_omitted_from_quotes_and_guest_topic_review()
 	{
 		$this->login();
 		$public = 'visible quote marker';
@@ -116,8 +116,15 @@ class bbcode_posting_test extends \phpbb_functional_test_case
 		};
 
 		$crawler = self::request('GET', "$quote_url&sid=$this->sid");
-		self::assertStringContainsString($private, $crawler->filter($editor)->text());
-		self::assertStringContainsString($private, $crawler->filter($review_quote)->text());
+		foreach ([$editor, $review_quote] as $selector)
+		{
+			$quote = $crawler->filter($selector)->text();
+			self::assertStringContainsString($public, $quote);
+			self::assertStringNotContainsString($private, $quote);
+			self::assertStringNotContainsString('[hidden]', $quote);
+			self::assertStringNotContainsString('Hidden image', $quote);
+		}
+		self::assertStringContainsString($private, $crawler->filter('#topicreview .content .hc-content')->text());
 		self::assertMatchesRegularExpression($attachment_url($hidden_id), $crawler->filter('#topicreview .content')->html());
 		$this->logout();
 
@@ -174,8 +181,10 @@ class bbcode_posting_test extends \phpbb_functional_test_case
 		}
 
 		$this->login();
-		$crawler = self::request('GET', "$quote_url&sid=$this->sid");
-		self::assertStringContainsString($private, $crawler->filter($editor)->text());
+		$crawler = self::request('GET', "viewtopic.php?t={$post['topic_id']}&sid=$this->sid");
+		$hidden_content = $crawler->filter("#p{$post['post_id']} .content .hc-content");
+		self::assertStringContainsString($private, $hidden_content->text());
+		self::assertMatchesRegularExpression($attachment_url($hidden_id), $hidden_content->html());
 	}
 
 	/**
