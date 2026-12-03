@@ -1,5 +1,29 @@
 # Changelog
 
+## 3.4.0 - Unreleased
+
+### Toolbar and ACP
+
+- Redesigned the posting toolbar with a collapsible **More** row, colors inherited from the phpBB style, and improved keyboard and focus handling.
+- Added a drag-and-drop toolbar composer with **Primary**, **More**, and **Hidden** placements, dividers, live preview, and autosave. Buttons support bundled or custom SVG and PNG icons, Font Awesome icons, and text labels.
+- Improved the custom BBCode group picker. Permission changes take effect immediately and are enforced for `[bbvideo]`.
+- Added searchable Google Fonts in the ACP. An empty font selection sends no Google Fonts requests.
+- Redesigned the link, media, and table dialogs. The **Create tables** button no longer requires a `[pipes]` BBCode.
+- Added per-editor button exclusions for extensions that include phpBB's posting buttons. Updated bundled translations and ScaffoldBB style support.
+
+### Fixes and upgrade behavior
+
+- Keep `[hidden]` content out of guest and bot search results, quoted replies, and Topic Review quote text.
+- Keep inline attachment indexes aligned on older phpBB versions and use core attachment ordering where phpBB has fixed it.
+- Preserve existing BBCode visibility on upgrade and keep existing `[soundcloud]` definitions. Fresh installations use `[bbvideo]` for SoundCloud embeds.
+- Keep unmodified bundled BBCodes readable when ABBC3 is disabled or uninstalled by providing standalone fallback definitions.
+- Fix fresh-install migration detection on SQLite and MySQL to avoid unnecessary post and private-message reparsing.
+- Allow an enclosing font color BBCode to override the automatic text color inside `[highlight]`.
+
+### Requirements
+
+- Requires phpBB 3.3.5 or later and PHP 7.2 or later, with DOM and libxml. Includes compatibility updates for phpBB 4 prereleases.
+
 ## 3.3.12 - 2026-08-22
 
 - Improved Google Font validation when saving ACP settings:
