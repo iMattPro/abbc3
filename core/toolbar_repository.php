@@ -175,7 +175,7 @@ class toolbar_repository
 					$layout[$key] = array_replace($layout[$key], $changes);
 				}
 			}
-			if ($separators != $existing_separators)
+			if ($separators !== $existing_separators)
 			{
 				$this->db->sql_query('DELETE FROM ' . $this->toolbar_table . "
 					WHERE button_type = '" . self::SEPARATOR . "'");
@@ -316,7 +316,19 @@ class toolbar_repository
 			return;
 		}
 
-		$occupied = array_column($this->get_layout(), 'bbcode_id', 'button_key');
+		$layout = $this->load_button_rows();
+		$rows_by_id = [];
+		$positions = [];
+		foreach ($layout as $key => $row)
+		{
+			$rows_by_id[(int) $row['bbcode_id']][$key] = $row;
+			$positions[$row['placement']][$key] = (int) $row['sort_order'];
+		}
+		$next_order = static function ($placement, array $duplicates) use (&$positions) {
+			$orders = array_diff_key($positions[$placement] ?? [], $duplicates);
+			return ($orders ? max($orders) : 0) + 1;
+		};
+
 		foreach ($changes as $row)
 		{
 			$tag = strtolower(rtrim($row['bbcode_tag'], '='));
@@ -327,13 +339,19 @@ class toolbar_repository
 
 			$key = 'bbcode:' . $tag;
 			$id = (int) $row['bbcode_id'];
-			if (isset($occupied[$key]) && (int) $occupied[$key] !== $id)
+			if (isset($layout[$key]) && (int) $layout[$key]['bbcode_id'] !== $id)
 			{
 				continue;
 			}
 
-			$this->sync_bbcode($id, $row['bbcode_tag'], (bool) $row['display_on_posting']);
-			$occupied[$key] = $id;
+			$rows = $rows_by_id[$id] ?? [];
+			$button = $this->write_bbcode_button($id, $tag, (bool) $row['display_on_posting'], $rows, $next_order);
+			foreach ($rows as $old_key => $old_row)
+			{
+				unset($layout[$old_key], $positions[$old_row['placement']][$old_key]);
+			}
+			$layout[$key] = $button;
+			$positions[$button['placement']][$key] = (int) $button['sort_order'];
 		}
 	}
 
@@ -350,81 +368,91 @@ class toolbar_repository
 	{
 		$this->layout = $this->group_ids = $this->group_rules = null;
 		$bbcode_id = (int) $bbcode_id;
-		$key = 'bbcode:' . strtolower(rtrim($tag, '='));
-		$sql = 'SELECT * FROM ' . $this->toolbar_table . '
-			WHERE bbcode_id = ' . $bbcode_id . '
-			ORDER BY button_key';
-		$result = $this->db->sql_query($sql);
+		$rows = $this->load_button_rows($bbcode_id);
+		$tag = strtolower(rtrim($tag, '='));
+
+		$this->write_bbcode_button($bbcode_id, $tag, (bool) $display, $rows, function ($placement) {
+			return $this->next_order($placement);
+		});
+	}
+
+	/**
+	 * Load toolbar rows in key order so duplicate selection follows database collation.
+	 */
+	protected function load_button_rows(?int $bbcode_id = null): array
+	{
+		$sql = 'SELECT * FROM ' . $this->toolbar_table;
+		if ($bbcode_id !== null)
+		{
+			$sql .= ' WHERE bbcode_id = ' . $bbcode_id;
+		}
+		$result = $this->db->sql_query($sql . ' ORDER BY button_key');
 		$rows = [];
 		while ($row = $this->db->sql_fetchrow($result))
 		{
 			$rows[$row['button_key']] = $row;
 		}
 		$this->db->sql_freeresult($result);
-		if (count($rows) === 1 && isset($rows[$key]) && $rows[$key]['button_type'] === 'bbcode')
+		return $rows;
+	}
+
+	/**
+	 * Synchronize one BBCode using the supplied rows and append position.
+	 * @throws \Throwable
+	 */
+	protected function write_bbcode_button(int $bbcode_id, string $tag, bool $display, array $rows, callable $next_order): array
+	{
+		$key = 'bbcode:' . $tag;
+		$current_key = isset($rows[$key]) ? $key : (key($rows) ?? $key);
+		$current = $rows[$current_key] ?? [];
+		$placement = $current['placement'] ?? 'hidden';
+		if (!$display)
 		{
-			$hidden = $rows[$key]['placement'] === 'hidden';
-			if (($display && !$hidden) || (!$display && $hidden))
-			{
-				return;
-			}
+			$placement = 'hidden';
+		}
+		else if ($placement === 'hidden')
+		{
+			$placement = 'more';
+		}
+
+		/** @noinspection NotOptimalIfConditionsInspection */
+		if (count($rows) === 1 && $current_key === $key && $current['button_type'] === 'bbcode' && $placement === $current['placement'])
+		{
+			return $current;
 		}
 
 		$this->db->sql_transaction('begin');
 		try
 		{
-			if ($rows)
+			$duplicates = array_diff_key($rows, [$current_key => true]);
+			foreach (array_chunk(array_keys($duplicates), 500) as $keys)
 			{
-				$current_key = isset($rows[$key]) ? $key : key($rows);
-				$current = $rows[$current_key];
-				foreach (array_keys($rows) as $duplicate_key)
-				{
-					if ($duplicate_key !== $current_key)
-					{
-						$this->delete_button($duplicate_key);
-					}
-				}
+				$this->db->sql_query('DELETE FROM ' . $this->toolbar_table . '
+					WHERE ' . $this->db->sql_in_set('button_key', $keys));
+			}
 
-				$placement = $current['placement'];
-				$sort_order = (int) $current['sort_order'];
-				if (!$display && $placement !== 'hidden')
-				{
-					$placement = 'hidden';
-					$sort_order = $this->next_order($placement);
-				}
-				else if ($display && $placement === 'hidden')
-				{
-					$placement = 'more';
-					$sort_order = $this->next_order($placement);
-				}
+			$button = [
+				'button_key' => $key,
+				'button_type' => 'bbcode',
+				'bbcode_id' => $bbcode_id,
+				'placement' => $placement,
+				'sort_order' => $placement === ($current['placement'] ?? null)
+					? (int) $current['sort_order']
+					: $next_order($placement, $duplicates),
+			];
 
-				$sql_ary = [
-					'button_key' => $key,
-					'button_type' => 'bbcode',
-					'bbcode_id' => $bbcode_id,
-					'placement' => $placement,
-					'sort_order' => $sort_order,
-				];
+			if ($current)
+			{
 				$sql = 'UPDATE ' . $this->toolbar_table . '
-					SET ' . $this->db->sql_build_array('UPDATE', $sql_ary) . "
+					SET ' . $this->db->sql_build_array('UPDATE', $button) . "
 					WHERE button_key = '" . $this->db->sql_escape($current_key) . "'";
-				$this->db->sql_query($sql);
 			}
 			else
 			{
-				$placement = $display ? 'more' : 'hidden';
-				$row = [
-					'button_key' => $key,
-					'button_type' => 'bbcode',
-					'bbcode_id' => $bbcode_id,
-					'placement' => $placement,
-					'sort_order' => $this->next_order($placement),
-					'icon' => strtolower(rtrim($tag, '=')),
-					'font_icon' => '',
-				];
-				$this->db->sql_query('INSERT INTO ' . $this->toolbar_table . ' ' . $this->db->sql_build_array('INSERT', $row));
+				$button += ['icon' => $tag, 'font_icon' => ''];
+				$sql = 'INSERT INTO ' . $this->toolbar_table . ' ' . $this->db->sql_build_array('INSERT', $button);
 			}
-
+			$this->db->sql_query($sql);
 			$this->db->sql_transaction('commit');
 		}
 		catch (\Throwable $e)
@@ -432,6 +460,8 @@ class toolbar_repository
 			$this->db->sql_transaction('rollback');
 			throw $e;
 		}
+
+		return $button + $current;
 	}
 
 	/**
@@ -448,18 +478,6 @@ class toolbar_repository
 		$order = (int) $this->db->sql_fetchfield('max_order') + 1;
 		$this->db->sql_freeresult($result);
 		return $order;
-	}
-
-	/**
-	 * Delete a toolbar entry by its key.
-	 *
-	 * @param string $key Toolbar button key
-	 * @return void
-	 */
-	protected function delete_button($key)
-	{
-		$this->db->sql_query('DELETE FROM ' . $this->toolbar_table . "
-			WHERE button_key = '" . $this->db->sql_escape($key) . "'");
 	}
 
 	/**

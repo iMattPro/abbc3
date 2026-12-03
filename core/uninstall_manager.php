@@ -116,12 +116,23 @@ class uninstall_manager
 		{
 			return;
 		}
-		foreach (($state['managed'] ?? []) as $bbcode_id => $original)
+		$managed = $state['managed'] ?? [];
+		$rows = [];
+		foreach (array_chunk(array_map('intval', array_keys($managed)), 500) as $ids)
 		{
-			$sql = 'SELECT bbcode_tag, bbcode_match, bbcode_tpl FROM ' . BBCODES_TABLE . ' WHERE bbcode_id = ' . (int) $bbcode_id;
+			$sql = 'SELECT bbcode_id, bbcode_tag, bbcode_match, bbcode_tpl
+				FROM ' . BBCODES_TABLE . '
+				WHERE ' . $this->db->sql_in_set('bbcode_id', $ids);
 			$result = $this->db->sql_query($sql);
-			$row = $this->db->sql_fetchrow($result);
+			while ($row = $this->db->sql_fetchrow($result))
+			{
+				$rows[(int) $row['bbcode_id']] = $row;
+			}
 			$this->db->sql_freeresult($result);
+		}
+		foreach ($managed as $bbcode_id => $original)
+		{
+			$row = $rows[(int) $bbcode_id] ?? null;
 			$entry = $row ? $this->catalog->get($row['bbcode_tag']) : null;
 			if (!$entry || $row['bbcode_match'] !== $original['match'] || !hash_equals(hash('sha256', $entry['fallback']), hash('sha256', $row['bbcode_tpl'])))
 			{
@@ -147,11 +158,19 @@ class uninstall_manager
 	{
 		$saved_state = $this->config_text->get('abbc3_disable_state');
 		$state = $saved_state === null ? [] : json_decode($saved_state, true);
+		$visibility = [];
 		foreach (($state['unmanaged'] ?? []) as $bbcode_id => $display)
 		{
-			$this->db->sql_query('UPDATE ' . BBCODES_TABLE . '
-				SET display_on_posting = ' . (int) $display . '
-				WHERE bbcode_id = ' . (int) $bbcode_id);
+			$visibility[(int) $display][] = (int) $bbcode_id;
+		}
+		foreach ($visibility as $display => $ids)
+		{
+			foreach (array_chunk($ids, 500) as $batch)
+			{
+				$this->db->sql_query('UPDATE ' . BBCODES_TABLE . '
+					SET display_on_posting = ' . $display . '
+					WHERE ' . $this->db->sql_in_set('bbcode_id', $batch));
+			}
 		}
 		$this->config_text->delete('abbc3_disable_state');
 		$this->config_text->delete('abbc3_bbcodes');

@@ -64,7 +64,7 @@ $lang = array_merge($lang, array(
 	'ABBC3_SUB_HELPLINE'		=> 'متن زیرنویس شده: [sub]text[/sub]',
 	'ABBC3_SUP_HELPLINE'		=> 'متن بالانویس شده: [sup]text[/sup]',
 	'ABBC3_YOUTUBE_HELPLINE'	=> 'ویدیو یوتیوب: [youtube]https://youtube_url[/youtube]',
-	'ABBC3_AUTOVIDEO_HELPLINE'	=> 'فایل‌های ویدیویی MP4/OGG/WEBM را جاسازی کنید: URL باید با <samp class="error">https</samp> یا <samp class="error">http</samp> شروع و به <samp class="error">.mp4</samp>، <samp class="error">.ogg</samp> یا <samp class="error">http</samp> ختم شود. توجه داشته باشید که پشتیبانی مرورگر و اجرای رابط کاربری گرافیکی متفاوت است.',
+	'ABBC3_AUTOVIDEO_HELPLINE'	=> 'فایل‌های ویدیویی MP4/OGG/WEBM را جاسازی کنید: URL باید با <samp class="error">https</samp> یا <samp class="error">http</samp> شروع و به <samp class="error">.mp4</samp>، <samp class="error">.ogg</samp> یا <samp class="error">.webm</samp> ختم شود. توجه داشته باشید که پشتیبانی مرورگر و اجرای رابط کاربری گرافیکی متفاوت است.',
 
 	// Utility BBCodes
 	'ABBC3_PLAIN_BBCODE'		=> 'همه بی بی کد ها را از متن حذف کنید',

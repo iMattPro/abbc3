@@ -309,6 +309,27 @@ class toolbar_repository_test extends acp_base
 		self::assertCount(2, $this->repository->get_layout());
 	}
 
+	public function test_reconciliation_reuses_layout_for_append_positions()
+	{
+		$this->db->sql_query('UPDATE ' . BBCODES_TABLE . ' SET display_on_posting = 0');
+		$this->db->sql_query('UPDATE ' . BBCODES_TABLE . ' SET display_on_posting = 1 WHERE bbcode_id IN (13, 14)');
+		$this->insert_button('bbcode:font', 13, 'hidden', 1, 'font-icon');
+		$this->insert_button('bbcode:old-font', 13, 'more', 20, 'duplicate-icon');
+		$this->insert_button('bbcode:highlight', 14, 'hidden', 2, 'highlight-icon');
+
+		$before = $this->db->sql_num_queries();
+		$this->repository->reconcile_visibility([]);
+		// Five setup queries, one duplicate delete, and two placement updates.
+		self::assertSame(8, $this->db->sql_num_queries() - $before);
+
+		$layout = $this->repository->get_layout();
+		self::assertArrayNotHasKey('bbcode:old-font', $layout);
+		self::assertSame('more', $layout['bbcode:font']['placement']);
+		self::assertSame('more', $layout['bbcode:highlight']['placement']);
+		self::assertSame(1, (int) $layout['bbcode:font']['sort_order']);
+		self::assertSame(2, (int) $layout['bbcode:highlight']['sort_order']);
+	}
+
 	public function test_reconciliation_preserves_key_owner_and_adds_missing_button()
 	{
 		$this->insert_button('bbcode:font', 14, 'more', 1, 'existing');

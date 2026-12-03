@@ -110,6 +110,41 @@ class uninstall_manager_test extends acp_base
 		];
 	}
 
+	public function test_enable_fetches_saved_definitions_together()
+	{
+		$entries = [13 => $this->catalog->get('font'), 14 => $this->catalog->get('highlight')];
+		foreach ($entries as $id => $entry)
+		{
+			$this->set_definition($id, $entry['match'], $entry['enhanced']);
+		}
+		$this->manager->prepare_disable();
+
+		$before = $this->db->sql_num_queries();
+		$this->manager->restore_enable();
+		// Read the state and definitions, restore two definitions, then delete the state.
+		self::assertSame(5, $this->db->sql_num_queries() - $before);
+		foreach ($entries as $id => $entry)
+		{
+			self::assertSame($entry['enhanced'], $this->get_definition($id)['bbcode_tpl']);
+		}
+	}
+
+	public function test_purge_batches_display_flags_by_value()
+	{
+		$this->db->sql_query('UPDATE ' . BBCODES_TABLE . ' SET display_on_posting = 0 WHERE bbcode_id IN (13, 14)');
+		$this->db->sql_query('UPDATE ' . BBCODES_TABLE . ' SET display_on_posting = 1 WHERE bbcode_id = 15');
+		$this->config_text->set('abbc3_disable_state', json_encode(['unmanaged' => [13 => 1, 14 => 1, 15 => 0]]));
+
+		$before = $this->db->sql_num_queries();
+		$this->manager->finish_purge();
+		// Read the state, update each visibility group, then delete both saved keys.
+		self::assertSame(5, $this->db->sql_num_queries() - $before);
+		foreach ([13 => 1, 14 => 1, 15 => 0] as $id => $display)
+		{
+			self::assertSame($display, (int) $this->get_definition($id)['display_on_posting']);
+		}
+	}
+
 	/** @dataProvider definition_changes */
 	public function test_enable_preserves_changes_made_while_disabled($match, $template)
 	{

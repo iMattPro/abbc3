@@ -125,12 +125,13 @@ class v340_m21_toolbar extends container_aware_migration
 			'core:url' => 'url', 'extension:phpbb/mediaembed:media' => 'media', 'core:color' => 'fontcolor', 'core:size' => 'size',
 		];
 
+		$buttons = [];
 		foreach ($defaults as $key => $icon)
 		{
-			$this->insert_button($existing, $key, strstr($key, ':', true), 0, 'primary', $last_order['primary'], $icon);
+			$this->queue_button($buttons, $existing, $key, strstr($key, ':', true), 0, 'primary', $last_order['primary'], $icon);
 		}
 
-		$this->insert_button($existing, 'action:plain', 'action', 0, 'more', $last_order['more'], 'plain');
+		$this->queue_button($buttons, $existing, 'action:plain', 'action', 0, 'more', $last_order['more'], 'plain');
 
 		$sql = 'SELECT bbcode_id, bbcode_tag, display_on_posting, bbcode_order
 			FROM ' . BBCODES_TABLE . '
@@ -140,9 +141,13 @@ class v340_m21_toolbar extends container_aware_migration
 		{
 			$tag = strtolower(rtrim($row['bbcode_tag'], '='));
 			$placement = empty($row['display_on_posting']) ? 'hidden' : 'more';
-			$this->insert_button($existing, 'bbcode:' . $tag, 'bbcode', (int) $row['bbcode_id'], $placement, $last_order[$placement], $tag);
+			$this->queue_button($buttons, $existing, 'bbcode:' . $tag, 'bbcode', (int) $row['bbcode_id'], $placement, $last_order[$placement], $tag);
 		}
 		$this->db->sql_freeresult($result);
+		foreach (array_chunk($buttons, 500) as $batch)
+		{
+			$this->db->sql_multi_insert($this->table_prefix . 'abbc3_toolbar', $batch);
+		}
 	}
 
 	/**
@@ -207,9 +212,10 @@ class v340_m21_toolbar extends container_aware_migration
 	}
 
 	/**
-	 * Insert a toolbar entry if its key is still missing.
+	 * Queue a toolbar entry if its key is still missing.
 	 *
-	 * @param array $existing Existing toolbar keys, updated after insertion
+	 * @param array $buttons Toolbar rows to insert
+	 * @param array $existing Existing and queued toolbar keys
 	 * @param string $key Toolbar button key
 	 * @param string $type Button type
 	 * @param int $bbcode_id Custom BBCode ID, or zero for a built-in control
@@ -218,14 +224,14 @@ class v340_m21_toolbar extends container_aware_migration
 	 * @param string $icon Image icon name
 	 * @return void
 	 */
-	protected function insert_button(array &$existing, $key, $type, $bbcode_id, $placement, &$last_order, $icon)
+	protected function queue_button(array &$buttons, array &$existing, $key, $type, $bbcode_id, $placement, &$last_order, $icon)
 	{
 		if (isset($existing[$key]))
 		{
 			return;
 		}
 
-		$sql_ary = [
+		$buttons[] = [
 			'button_key' => $key,
 			'button_type' => $type,
 			'bbcode_id' => (int) $bbcode_id,
@@ -234,7 +240,6 @@ class v340_m21_toolbar extends container_aware_migration
 			'icon' => $icon,
 			'font_icon' => '',
 		];
-		$this->db->sql_query('INSERT INTO ' . $this->table_prefix . 'abbc3_toolbar ' . $this->db->sql_build_array('INSERT', $sql_ary));
 		$existing[$key] = true;
 		++$last_order;
 	}

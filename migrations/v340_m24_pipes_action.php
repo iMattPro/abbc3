@@ -35,9 +35,13 @@ class v340_m24_pipes_action extends \phpbb\db\migration\migration
 		$this->db->sql_transaction('begin');
 		try
 		{
-			$result = $this->db->sql_query('SELECT button_key FROM ' . $toolbar . " WHERE button_key = 'action:pipes'");
-			$has_action = (bool) $this->db->sql_fetchfield('button_key');
+			$result = $this->db->sql_query("SELECT bbcode_id,
+				CASE WHEN button_key = 'action:pipes' THEN 'action' ELSE 'legacy' END AS pipes_type
+				FROM " . $toolbar . '
+				WHERE ' . $this->db->sql_in_set('button_key', ['action:pipes', 'bbcode:pipes']));
+			$buttons = array_column($this->db->sql_fetchrowset($result), 'bbcode_id', 'pipes_type');
 			$this->db->sql_freeresult($result);
+			$has_action = isset($buttons['action']);
 
 			$sql = 'SELECT bbcode_id, bbcode_match, bbcode_tpl
 				FROM ' . $bbcodes . "
@@ -48,27 +52,31 @@ class v340_m24_pipes_action extends \phpbb\db\migration\migration
 			$this->db->sql_freeresult($result);
 
 			$action = ['button_key' => 'action:pipes', 'button_type' => 'action', 'bbcode_id' => 0];
+			$bundled_ids = [];
 			foreach ($definitions as $definition)
 			{
-				if ($definition['bbcode_match'] !== '[pipes]{TEXT}[/pipes]'
-					|| !in_array($definition['bbcode_tpl'], ['{TEXT}', '<pre>{TEXT}</pre>'], true))
+				if ($definition['bbcode_match'] === '[pipes]{TEXT}[/pipes]'
+					&& in_array($definition['bbcode_tpl'], ['{TEXT}', '<pre>{TEXT}</pre>'], true))
 				{
-					continue;
+					$bundled_ids[] = (int) $definition['bbcode_id'];
 				}
+			}
 
-				$bbcode_id = (int) $definition['bbcode_id'];
-				if (!$has_action)
-				{
-					$sql = 'UPDATE ' . $toolbar . '
-						SET ' . $this->db->sql_build_array('UPDATE', $action) . "
-						WHERE button_key = 'bbcode:pipes' AND bbcode_id = " . $bbcode_id;
-					$this->db->sql_query($sql);
-					$has_action = $this->db->sql_affectedrows() > 0;
-				}
+			if (!$has_action && isset($buttons['legacy']) && in_array((int) $buttons['legacy'], $bundled_ids, true))
+			{
+				$sql = 'UPDATE ' . $toolbar . '
+					SET ' . $this->db->sql_build_array('UPDATE', $action) . "
+					WHERE button_key = 'bbcode:pipes' AND bbcode_id = " . (int) $buttons['legacy'];
+				$this->db->sql_query($sql);
+				$has_action = $this->db->sql_affectedrows() > 0;
+			}
 
-				$this->db->sql_query('DELETE FROM ' . $groups . ' WHERE bbcode_id = ' . $bbcode_id);
-				$this->db->sql_query('DELETE FROM ' . $toolbar . ' WHERE bbcode_id = ' . $bbcode_id);
-				$this->db->sql_query('DELETE FROM ' . $bbcodes . ' WHERE bbcode_id = ' . $bbcode_id);
+			foreach (array_chunk($bundled_ids, 500) as $ids)
+			{
+				$where_ids = $this->db->sql_in_set('bbcode_id', $ids);
+				$this->db->sql_query('DELETE FROM ' . $groups . ' WHERE ' . $where_ids);
+				$this->db->sql_query('DELETE FROM ' . $toolbar . ' WHERE ' . $where_ids);
+				$this->db->sql_query('DELETE FROM ' . $bbcodes . ' WHERE ' . $where_ids);
 			}
 
 			if (!$has_action)
