@@ -93,6 +93,66 @@ class bbcode_posting_test extends \phpbb_functional_test_case
 		}
 	}
 
+	public function test_hidden_text_is_redacted_from_guest_quotes()
+	{
+		$this->login();
+		$public = 'visible quote marker';
+		$private = 'private quote marker';
+		$post = $this->create_topic(2, 'Hidden quote test', "$public [hidden]{$private}[/hidden]");
+		$quote_url = "posting.php?mode=quote&p={$post['post_id']}";
+		$review_quote = '#message_' . $post['post_id'];
+		$editor = 'textarea[name="message"]';
+		$crawler = self::request('GET', "$quote_url&sid=$this->sid");
+		self::assertStringContainsString($private, $crawler->filter($editor)->text());
+		self::assertStringContainsString($private, $crawler->filter($review_quote)->text());
+		$this->logout();
+
+		$db = $this->get_db();
+		$result = $db->sql_query("SELECT auth_option_id FROM " . ACL_OPTIONS_TABLE . " WHERE auth_option = 'f_reply'");
+		$permission = [
+			'user_id' => ANONYMOUS,
+			'forum_id' => 2,
+			'auth_option_id' => (int) $db->sql_fetchfield('auth_option_id', false, $result),
+			'auth_role_id' => 0,
+		];
+		$db->sql_freeresult($result);
+		$where = ' WHERE ' . $db->sql_build_array('SELECT', $permission);
+		$result = $db->sql_query('SELECT auth_setting FROM ' . ACL_USERS_TABLE . $where);
+		$previous = $db->sql_fetchrow($result);
+		$db->sql_freeresult($result);
+
+		$db->sql_query('DELETE FROM ' . ACL_USERS_TABLE . $where);
+		$db->sql_query('INSERT INTO ' . ACL_USERS_TABLE . ' ' . $db->sql_build_array('INSERT', $permission + ['auth_setting' => ACL_YES]));
+		$clear_guest_permissions = static function () use ($db) {
+			$db->sql_query("UPDATE " . USERS_TABLE . " SET user_permissions = '' WHERE user_id = " . ANONYMOUS);
+		};
+
+		try
+		{
+			$clear_guest_permissions();
+			$crawler = self::request('GET', $quote_url);
+			foreach ([$editor, $review_quote] as $selector)
+			{
+				self::assertStringContainsString($public, $crawler->filter($selector)->text());
+				self::assertStringNotContainsString($private, $crawler->filter($selector)->text());
+			}
+			self::assertStringNotContainsString($private, self::get_content());
+		}
+		finally
+		{
+			$db->sql_query('DELETE FROM ' . ACL_USERS_TABLE . $where);
+			if ($previous)
+			{
+				$db->sql_query('INSERT INTO ' . ACL_USERS_TABLE . ' ' . $db->sql_build_array('INSERT', $permission + $previous));
+			}
+			$clear_guest_permissions();
+		}
+
+		$this->login();
+		$crawler = self::request('GET', "$quote_url&sid=$this->sid");
+		self::assertStringContainsString($private, $crawler->filter($editor)->text());
+	}
+
 	/**
 	 * Verify that ACP group edits affect subsequent posts without a cache purge.
 	 */

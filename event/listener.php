@@ -129,6 +129,9 @@ class listener implements EventSubscriberInterface
 			'core.viewtopic_modify_post_row'					=> 'remove_hidden_attachments',
 			'core.search_modify_post_row'					    => 'redact_hidden_search_text',
 
+			'core.posting_modify_post_data'				=> 'redact_hidden_quote_source',
+			'core.topic_review_modify_row'				=> 'redact_hidden_review_quote',
+
 			// These are meant to fix inline attachment sorting until phpBB can fix this issue,
 			// which can be an issue if inline attachments are bbcodes like hidden, spoiler, etc.
 			// Not all areas in the phpBB with this issue have events, so we only fix these.
@@ -396,6 +399,51 @@ class listener implements EventSubscriberInterface
 		$row = $event['row'];
 		$row['post_text'] = $this->bbcodes_display->redact_hidden_search_text($row['post_text'], $row['bbcode_uid']);
 		$event['row'] = $row;
+	}
+
+	/**
+	 * Remove hidden content from the source post before phpBB decodes it for quoting.
+	 *
+	 * @param \phpbb\event\data $event The event object
+	 * @return void
+	 */
+	public function redact_hidden_quote_source($event)
+	{
+		$post_data = $event['post_data'];
+		if ($event['mode'] !== 'quote' || !isset($post_data['post_text'], $post_data['bbcode_uid']))
+		{
+			return;
+		}
+
+		$post_data['post_text'] = $this->bbcodes_display->redact_hidden_search_text($post_data['post_text'], $post_data['bbcode_uid']);
+		$event['post_data'] = $post_data;
+	}
+
+	/**
+	 * Redact the topic review's quote text while preserving the rendered message.
+	 *
+	 * @param \phpbb\event\data $event The event object
+	 * @return void
+	 */
+	public function redact_hidden_review_quote($event)
+	{
+		$post_row = $event['post_row'];
+		if (empty($post_row['DECODED_MESSAGE']))
+		{
+			return;
+		}
+
+		$row = $event['row'];
+		$text = $this->bbcodes_display->redact_hidden_search_text($row['post_text'], $row['bbcode_uid']);
+		if ($text === $row['post_text'])
+		{
+			return;
+		}
+
+		$text = censor_text($text);
+		decode_message($text, $row['bbcode_uid']);
+		$post_row['DECODED_MESSAGE'] = bbcode_nl2br($text);
+		$event['post_row'] = $post_row;
 	}
 
 	/**

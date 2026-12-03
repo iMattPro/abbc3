@@ -177,7 +177,7 @@ class bbcodes_display
 	}
 
 	/**
-	 * Remove hidden content before phpBB turns search result posts into excerpts.
+	 * Remove hidden content before phpBB generates search excerpts or quote text.
 	 *
 	 * @param string $text Stored post text in TextFormatter or legacy BBCode format
 	 * @param string $uid Post BBCode UID used to match legacy tags
