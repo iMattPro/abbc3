@@ -130,26 +130,21 @@ class listener implements EventSubscriberInterface
 			'core.search_modify_post_row'					    => 'redact_hidden_search_text',
 
 			'core.posting_modify_post_data'				=> 'redact_hidden_quote_source',
-			'core.topic_review_modify_row'				=> 'redact_hidden_review_quote',
-		] + self::attachment_sorting_events(PHPBB_VERSION);
+			'core.topic_review_modify_post_list'		=> 'prepare_topic_review_attachments',
+			'core.topic_review_modify_row'				=> [['remove_hidden_review_attachments'], ['redact_hidden_review_quote']],
+		] + (self::needs_attachment_sorting(PHPBB_VERSION) ? [
+			'core.search_modify_rowset'				=> 'sort_attachments',
+			'core.mcp_topic_modify_post_data'		=> 'sort_attachments',
+		] : []);
 	}
 
 	/**
-	 * Register attachment sorting for versions affected by PHPBB-17662.
+	 * Check whether core needs the attachment ordering workaround (PHPBB-17662).
 	 */
-	protected static function attachment_sorting_events(string $version): array
+	protected static function needs_attachment_sorting(string $version): bool
 	{
 		$fixed_version = phpbb_version_compare($version, '4.0.0-dev', '>=') ? '4.0.0-a3' : '3.3.18';
-		if (phpbb_version_compare($version, $fixed_version, '>='))
-		{
-			return [];
-		}
-
-		return [
-			'core.search_modify_rowset'				=> 'sort_attachments',
-			'core.topic_review_modify_post_list'	=> 'sort_attachments',
-			'core.mcp_topic_modify_post_data'		=> 'sort_attachments',
-		];
+		return phpbb_version_compare($version, $fixed_version, '<');
 	}
 
 	/**
@@ -477,6 +472,56 @@ class listener implements EventSubscriberInterface
 		unset($post_attachments);
 
 		$event['attachments'] = $attachments;
+	}
+
+	/**
+	 * Give the review row access to its remaining attachments after phpBB resolves inline indexes.
+	 *
+	 * @param \phpbb\event\data $event The event object
+	 */
+	public function prepare_topic_review_attachments($event)
+	{
+		if (empty($event['attachments']))
+		{
+			return;
+		}
+		if (self::needs_attachment_sorting(PHPBB_VERSION))
+		{
+			$this->sort_attachments($event);
+		}
+
+		$attachments = $event['attachments'];
+		$rowset = $event['rowset'];
+		foreach ($attachments as $post_id => &$post_attachments)
+		{
+			if (isset($rowset[$post_id]))
+			{
+				$rowset[$post_id]['abbc3_review_attachments'] =& $post_attachments;
+			}
+		}
+		unset($post_attachments);
+		$event['attachments'] = $attachments;
+		$event['rowset'] = $rowset;
+	}
+
+	/**
+	 * Filter the detached list before phpBB appends it to the review row.
+	 *
+	 * @param \phpbb\event\data $event The event object
+	 */
+	public function remove_hidden_review_attachments($event)
+	{
+		$row = $event['row'];
+		if (empty($row['abbc3_review_attachments']))
+		{
+			return;
+		}
+
+		$post_id = $row['post_id'];
+		$attachments = $this->bbcodes_display->remove_hidden_attachments([$post_id => $row['abbc3_review_attachments']], $row);
+		// The event row holds a reference to the list phpBB will render.
+		$row['abbc3_review_attachments'] = $attachments[$post_id];
+		$event->update_subarray('post_row', 'S_HAS_ATTACHMENTS', !empty($attachments[$post_id]));
 	}
 
 	/**

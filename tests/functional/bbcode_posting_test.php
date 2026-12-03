@@ -93,43 +93,67 @@ class bbcode_posting_test extends \phpbb_functional_test_case
 		}
 	}
 
-	public function test_hidden_text_is_redacted_from_guest_quotes()
+	public function test_hidden_content_is_redacted_from_guest_quotes_and_topic_review()
 	{
 		$this->login();
 		$public = 'visible quote marker';
 		$private = 'private quote marker';
-		$post = $this->create_topic(2, 'Hidden quote test', "$public [hidden]{$private}[/hidden]");
+		$message = "$public [hidden]{$private} [attachment=0]Hidden image[/attachment][/hidden] "
+			. '[attachment=1]Public image[/attachment]';
+		$post = $this->create_topic(2, 'Hidden quote test', $message, ['upload_files' => 3]);
 		$quote_url = "posting.php?mode=quote&p={$post['post_id']}";
+		$reply_url = "posting.php?mode=reply&t={$post['topic_id']}";
 		$review_quote = '#message_' . $post['post_id'];
 		$editor = 'textarea[name="message"]';
+		$db = $this->get_db();
+		$result = $db->sql_query('SELECT attach_id FROM ' . ATTACHMENTS_TABLE . ' WHERE post_msg_id = ' . (int) $post['post_id'] . ' ORDER BY attach_id DESC');
+		$attachment_ids = array_map('intval', array_column($db->sql_fetchrowset($result), 'attach_id'));
+		$db->sql_freeresult($result);
+		self::assertCount(3, $attachment_ids);
+		[$hidden_id, $inline_id, $detached_id] = $attachment_ids;
+		$attachment_url = static function ($id) {
+			return '#download/file\.php\?id=' . $id . '(?![0-9])#';
+		};
+
 		$crawler = self::request('GET', "$quote_url&sid=$this->sid");
 		self::assertStringContainsString($private, $crawler->filter($editor)->text());
 		self::assertStringContainsString($private, $crawler->filter($review_quote)->text());
+		self::assertMatchesRegularExpression($attachment_url($hidden_id), $crawler->filter('#topicreview .content')->html());
 		$this->logout();
 
-		$db = $this->get_db();
-		$result = $db->sql_query("SELECT auth_option_id FROM " . ACL_OPTIONS_TABLE . " WHERE auth_option = 'f_reply'");
-		$permission = [
-			'user_id' => ANONYMOUS,
-			'forum_id' => 2,
-			'auth_option_id' => (int) $db->sql_fetchfield('auth_option_id', false, $result),
-			'auth_role_id' => 0,
-		];
+		$result = $db->sql_query("SELECT auth_option, auth_option_id FROM " . ACL_OPTIONS_TABLE . " WHERE auth_option IN ('f_reply', 'f_download', 'u_download')");
+		$permissions = [];
+		$conditions = [];
+		while ($option = $db->sql_fetchrow($result))
+		{
+			$permission = [
+				'forum_id' => $option['auth_option'] === 'u_download' ? 0 : 2,
+				'auth_option_id' => (int) $option['auth_option_id'],
+			];
+			$conditions[] = '(' . $db->sql_build_array('SELECT', $permission) . ')';
+			$permissions[] = $permission + ['user_id' => ANONYMOUS, 'auth_role_id' => 0, 'auth_setting' => ACL_YES];
+		}
 		$db->sql_freeresult($result);
-		$where = ' WHERE ' . $db->sql_build_array('SELECT', $permission);
-		$result = $db->sql_query('SELECT auth_setting FROM ' . ACL_USERS_TABLE . $where);
-		$previous = $db->sql_fetchrow($result);
+		self::assertCount(3, $permissions);
+		$where = ' WHERE user_id = ' . ANONYMOUS . ' AND auth_role_id = 0 AND (' . implode(' OR ', $conditions) . ')';
+		$result = $db->sql_query('SELECT * FROM ' . ACL_USERS_TABLE . $where);
+		$previous = $db->sql_fetchrowset($result);
 		$db->sql_freeresult($result);
 
-		$db->sql_query('DELETE FROM ' . ACL_USERS_TABLE . $where);
-		$db->sql_query('INSERT INTO ' . ACL_USERS_TABLE . ' ' . $db->sql_build_array('INSERT', $permission + ['auth_setting' => ACL_YES]));
 		$clear_guest_permissions = static function () use ($db) {
 			$db->sql_query("UPDATE " . USERS_TABLE . " SET user_permissions = '' WHERE user_id = " . ANONYMOUS);
 		};
 
 		try
 		{
+			$db->sql_query('DELETE FROM ' . ACL_USERS_TABLE . $where);
+			$db->sql_multi_insert(ACL_USERS_TABLE, $permissions);
 			$clear_guest_permissions();
+			$crawler = self::request('GET', $reply_url);
+			self::assertMatchesRegularExpression($attachment_url($inline_id), $crawler->filter('#topicreview .content')->html());
+			self::assertMatchesRegularExpression($attachment_url($detached_id), $crawler->filter('#topicreview .attachbox')->html());
+			self::assertDoesNotMatchRegularExpression($attachment_url($hidden_id), self::get_content());
+
 			$crawler = self::request('GET', $quote_url);
 			foreach ([$editor, $review_quote] as $selector)
 			{
@@ -137,13 +161,14 @@ class bbcode_posting_test extends \phpbb_functional_test_case
 				self::assertStringNotContainsString($private, $crawler->filter($selector)->text());
 			}
 			self::assertStringNotContainsString($private, self::get_content());
+			self::assertDoesNotMatchRegularExpression($attachment_url($hidden_id), self::get_content());
 		}
 		finally
 		{
 			$db->sql_query('DELETE FROM ' . ACL_USERS_TABLE . $where);
 			if ($previous)
 			{
-				$db->sql_query('INSERT INTO ' . ACL_USERS_TABLE . ' ' . $db->sql_build_array('INSERT', $permission + $previous));
+				$db->sql_multi_insert(ACL_USERS_TABLE, $previous);
 			}
 			$clear_guest_permissions();
 		}

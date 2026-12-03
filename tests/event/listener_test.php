@@ -43,6 +43,7 @@ class listener_test extends listener_base
 			'core.viewtopic_modify_post_row',
 			'core.search_modify_post_row',
 			'core.posting_modify_post_data',
+			'core.topic_review_modify_post_list',
 			'core.topic_review_modify_row',
 		], array_keys(array_filter($events, static function ($callback) {
 			return $callback !== 'sort_attachments';
@@ -65,17 +66,12 @@ class listener_test extends listener_base
 	/** @dataProvider attachment_sorting_versions */
 	public function test_attachment_sorting_subscriptions(string $version, bool $needs_sorting): void
 	{
-		$method = new \ReflectionMethod(\vse\abbc3\event\listener::class, 'attachment_sorting_events');
+		$method = new \ReflectionMethod(\vse\abbc3\event\listener::class, 'needs_attachment_sorting');
 		if (PHP_VERSION_ID < 80100)
 		{
 			$method->setAccessible(true);
 		}
-		$expected = $needs_sorting ? [
-			'core.search_modify_rowset' => 'sort_attachments',
-			'core.topic_review_modify_post_list' => 'sort_attachments',
-			'core.mcp_topic_modify_post_data' => 'sort_attachments',
-		] : [];
-		self::assertSame($expected, $method->invoke(null, $version));
+		self::assertSame($needs_sorting, $method->invoke(null, $version));
 	}
 
 	/**
@@ -130,5 +126,29 @@ class listener_test extends listener_base
 		self::assertSame([2 => 'detached'], $event['attachments'][3]);
 		self::assertTrue($event['post_row']['S_HAS_ATTACHMENTS']);
 		self::assertFalse($event['post_row']['S_MULTIPLE_ATTACHMENTS']);
+	}
+
+	public function test_topic_review_clears_attachment_flag_when_only_hidden_files_remain()
+	{
+		$this->set_listener();
+		$this->bbcodes_display->expects(self::once())
+			->method('remove_hidden_attachments')
+			->with([3 => [0 => 'hidden']])
+			->willReturn([3 => []]);
+
+		$dispatcher = new \phpbb\event\dispatcher();
+		$dispatcher->addSubscriber($this->listener);
+		$attachments = [3 => [['attach_id' => 12], ['attach_id' => 10]]];
+		$rowset = [3 => ['post_id' => 3]];
+		extract($dispatcher->trigger_event('core.topic_review_modify_post_list', compact('attachments', 'rowset')));
+		self::assertSame([12, 10], array_column($attachments[3], 'attach_id'));
+
+		// phpBB replaces raw records with rendered attachments and consumes index 1 inline.
+		$attachments[3] = [0 => 'hidden'];
+		$row = $rowset[3];
+		$post_row = ['S_HAS_ATTACHMENTS' => true, 'DECODED_MESSAGE' => false];
+		extract($dispatcher->trigger_event('core.topic_review_modify_row', compact('row', 'post_row')));
+		self::assertSame([], $attachments[3]);
+		self::assertFalse($post_row['S_HAS_ATTACHMENTS']);
 	}
 }
