@@ -44,6 +44,34 @@ class uninstall_manager_test extends acp_base
 		parent::tearDown();
 	}
 
+	public function test_missing_disable_state_during_enable_and_purge()
+	{
+		self::assertNull($this->config_text->get('abbc3_disable_state'));
+		$this->config_text->set('abbc3_bbcodes', '[]');
+		$this->cache->put('_parser', 'cached parser');
+		$this->cache->put('_renderer', 'cached renderer');
+
+		set_error_handler(static function ($severity, $message, $file, $line) {
+			throw new \ErrorException($message, 0, $severity, $file, $line);
+		}, E_DEPRECATED);
+		try
+		{
+			$this->manager->restore_enable();
+			self::assertSame('cached parser', $this->cache->get('_parser'));
+			self::assertSame('cached renderer', $this->cache->get('_renderer'));
+
+			$this->manager->finish_purge();
+		}
+		finally
+		{
+			restore_error_handler();
+		}
+
+		self::assertNull($this->config_text->get('abbc3_bbcodes'));
+		self::assertFalse($this->cache->get('_parser'));
+		self::assertFalse($this->cache->get('_renderer'));
+	}
+
 	public function test_disable_installs_standalone_fallback_and_enable_restores_definition()
 	{
 		$entry = $this->catalog->get('font');

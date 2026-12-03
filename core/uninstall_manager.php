@@ -106,7 +106,12 @@ class uninstall_manager
 	 */
 	public function restore_enable()
 	{
-		$state = json_decode($this->config_text->get('abbc3_disable_state'), true);
+		$saved_state = $this->config_text->get('abbc3_disable_state');
+		if ($saved_state === null)
+		{
+			return;
+		}
+		$state = json_decode($saved_state, true);
 		if (!is_array($state))
 		{
 			return;
@@ -140,7 +145,8 @@ class uninstall_manager
 	 */
 	public function finish_purge()
 	{
-		$state = json_decode($this->config_text->get('abbc3_disable_state'), true);
+		$saved_state = $this->config_text->get('abbc3_disable_state');
+		$state = $saved_state === null ? [] : json_decode($saved_state, true);
 		foreach (($state['unmanaged'] ?? []) as $bbcode_id => $display)
 		{
 			$this->db->sql_query('UPDATE ' . BBCODES_TABLE . '

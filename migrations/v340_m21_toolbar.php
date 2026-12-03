@@ -187,6 +187,7 @@ class v340_m21_toolbar extends container_aware_migration
 			FROM ' . BBCODES_TABLE . "
 			WHERE bbcode_group <> ''";
 		$result = $this->db->sql_query($sql);
+		$groups = [];
 		while ($row = $this->db->sql_fetchrow($result))
 		{
 			$bbcode_id = (int) $row['bbcode_id'];
@@ -194,12 +195,15 @@ class v340_m21_toolbar extends container_aware_migration
 			{
 				if ($group_id > 0 && !isset($existing[$bbcode_id][$group_id]))
 				{
-					$sql_ary = ['bbcode_id' => $bbcode_id, 'group_id' => $group_id];
-					$this->db->sql_query('INSERT INTO ' . $table . ' ' . $this->db->sql_build_array('INSERT', $sql_ary));
+					$groups[] = ['bbcode_id' => $bbcode_id, 'group_id' => $group_id];
 				}
 			}
 		}
 		$this->db->sql_freeresult($result);
+		foreach (array_chunk($groups, 500) as $batch)
+		{
+			$this->db->sql_multi_insert($table, $batch);
+		}
 	}
 
 	/**
