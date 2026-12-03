@@ -182,9 +182,7 @@ class listener implements EventSubscriberInterface
 	 */
 	public function custom_bbcode_modify_sql($event)
 	{
-		$sql_ary = $event['sql_ary'];
-		$sql_ary['ORDER_BY'] = 'b.bbcode_id';
-		$event['sql_ary'] = $sql_ary;
+		$event->update_subarray('sql_ary', 'ORDER_BY', 'b.bbcode_id');
 	}
 
 	/**
@@ -397,8 +395,8 @@ class listener implements EventSubscriberInterface
 	public function redact_hidden_search_text($event)
 	{
 		$row = $event['row'];
-		$row['post_text'] = $this->bbcodes_display->redact_hidden_search_text($row['post_text'], $row['bbcode_uid']);
-		$event['row'] = $row;
+		$text = $this->bbcodes_display->redact_hidden_search_text($row['post_text'], $row['bbcode_uid']);
+		$event->update_subarray('row', 'post_text', $text);
 	}
 
 	/**
@@ -415,8 +413,8 @@ class listener implements EventSubscriberInterface
 			return;
 		}
 
-		$post_data['post_text'] = $this->bbcodes_display->redact_hidden_search_text($post_data['post_text'], $post_data['bbcode_uid']);
-		$event['post_data'] = $post_data;
+		$text = $this->bbcodes_display->redact_hidden_search_text($post_data['post_text'], $post_data['bbcode_uid']);
+		$event->update_subarray('post_data', 'post_text', $text);
 	}
 
 	/**
@@ -427,8 +425,7 @@ class listener implements EventSubscriberInterface
 	 */
 	public function redact_hidden_review_quote($event)
 	{
-		$post_row = $event['post_row'];
-		if (empty($post_row['DECODED_MESSAGE']))
+		if (empty($event['post_row']['DECODED_MESSAGE']))
 		{
 			return;
 		}
@@ -442,8 +439,7 @@ class listener implements EventSubscriberInterface
 
 		$text = censor_text($text);
 		decode_message($text, $row['bbcode_uid']);
-		$post_row['DECODED_MESSAGE'] = bbcode_nl2br($text);
-		$event['post_row'] = $post_row;
+		$event->update_subarray('post_row', 'DECODED_MESSAGE', bbcode_nl2br($text));
 	}
 
 	/**
@@ -483,12 +479,11 @@ class listener implements EventSubscriberInterface
 		$post_id = $event['row']['post_id'];
 		$attachments = $this->bbcodes_display->remove_hidden_attachments($event['attachments'], $event['row']);
 
-		$post_row = $event['post_row'];
-		$post_row['S_HAS_ATTACHMENTS'] = !empty($attachments[$post_id]);
-		$post_row['S_MULTIPLE_ATTACHMENTS'] = !empty($attachments[$post_id]) && count($attachments[$post_id]) > 1;
+		$has_attachments = !empty($attachments[$post_id]);
 
 		$event['attachments'] = $attachments;
-		$event['post_row'] = $post_row;
+		$event->update_subarray('post_row', 'S_HAS_ATTACHMENTS', $has_attachments);
+		$event->update_subarray('post_row', 'S_MULTIPLE_ATTACHMENTS', $has_attachments && count($attachments[$post_id]) > 1);
 	}
 
 	/**
