@@ -26,6 +26,7 @@ class listener_test extends listener_base
 	 */
 	public function test_getSubscribedEvents()
 	{
+		$events = \vse\abbc3\event\listener::getSubscribedEvents();
 		self::assertEquals([
 			'core.user_setup',
 			'core.page_header',
@@ -43,10 +44,38 @@ class listener_test extends listener_base
 			'core.search_modify_post_row',
 			'core.posting_modify_post_data',
 			'core.topic_review_modify_row',
-			'core.search_modify_rowset',
-			'core.topic_review_modify_post_list',
-			'core.mcp_topic_modify_post_data',
-		], array_keys(\vse\abbc3\event\listener::getSubscribedEvents()));
+		], array_keys(array_filter($events, static function ($callback) {
+			return $callback !== 'sort_attachments';
+		})));
+	}
+
+	public function attachment_sorting_versions(): array
+	{
+		return [
+			['3.3.17', true],
+			['3.3.18', false],
+			['3.3.19', false],
+			['4.0.0-a1', true],
+			['4.0.0-a2', true],
+			['4.0.0-a3-dev', true],
+			['4.0.0-a3', false],
+		];
+	}
+
+	/** @dataProvider attachment_sorting_versions */
+	public function test_attachment_sorting_subscriptions(string $version, bool $needs_sorting): void
+	{
+		$method = new \ReflectionMethod(\vse\abbc3\event\listener::class, 'attachment_sorting_events');
+		if (PHP_VERSION_ID < 80100)
+		{
+			$method->setAccessible(true);
+		}
+		$expected = $needs_sorting ? [
+			'core.search_modify_rowset' => 'sort_attachments',
+			'core.topic_review_modify_post_list' => 'sort_attachments',
+			'core.mcp_topic_modify_post_data' => 'sort_attachments',
+		] : [];
+		self::assertSame($expected, $method->invoke(null, $version));
 	}
 
 	/**

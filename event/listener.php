@@ -131,13 +131,24 @@ class listener implements EventSubscriberInterface
 
 			'core.posting_modify_post_data'				=> 'redact_hidden_quote_source',
 			'core.topic_review_modify_row'				=> 'redact_hidden_review_quote',
+		] + self::attachment_sorting_events(PHPBB_VERSION);
+	}
 
-			// These are meant to fix inline attachment sorting until phpBB can fix this issue,
-			// which can be an issue if inline attachments are bbcodes like hidden, spoiler, etc.
-			// Not all areas in the phpBB with this issue have events, so we only fix these.
-			'core.search_modify_rowset'					=> 'sort_attachments',
-			'core.topic_review_modify_post_list'		=> 'sort_attachments',
-			'core.mcp_topic_modify_post_data'			=> 'sort_attachments',
+	/**
+	 * Register attachment sorting for versions affected by PHPBB-17662.
+	 */
+	protected static function attachment_sorting_events(string $version): array
+	{
+		$fixed_version = phpbb_version_compare($version, '4.0.0-dev', '>=') ? '4.0.0-a3' : '3.3.18';
+		if (phpbb_version_compare($version, $fixed_version, '>='))
+		{
+			return [];
+		}
+
+		return [
+			'core.search_modify_rowset'				=> 'sort_attachments',
+			'core.topic_review_modify_post_list'	=> 'sort_attachments',
+			'core.mcp_topic_modify_post_data'		=> 'sort_attachments',
 		];
 	}
 
