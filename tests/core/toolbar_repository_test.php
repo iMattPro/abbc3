@@ -167,6 +167,24 @@ class toolbar_repository_test extends acp_base
 		self::assertSame(1, (int) $this->get_display_state(14));
 	}
 
+	public function test_icon_autosave_only_writes_the_changed_toolbar_row()
+	{
+		$this->insert_button('bbcode:font', 13, 'primary', 1, 'font');
+		$this->insert_button('bbcode:highlight', 14, 'more', 1, 'highlight');
+		$placements = ['primary' => ['bbcode:font', 'separator'], 'more' => ['bbcode:highlight']];
+		$this->repository->save_layout($placements, [], []);
+
+		$before = $this->db->sql_num_queries();
+		$this->repository->save_layout($placements, ['bbcode:font' => 'font'], []);
+		// One layout read and two visibility updates, with no toolbar writes.
+		self::assertSame($before + 3, $this->db->sql_num_queries());
+
+		$before = $this->db->sql_num_queries();
+		$this->repository->save_layout($placements, ['bbcode:font' => 'custom-font'], []);
+		self::assertSame($before + 4, $this->db->sql_num_queries());
+		self::assertSame('custom-font', $this->repository->get_layout()['bbcode:font']['icon']);
+	}
+
 	public function test_complete_save_supports_dividers_and_explicit_hiding()
 	{
 		$this->insert_button('bbcode:font', 13, 'primary', 1, 'font');

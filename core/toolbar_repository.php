@@ -84,10 +84,22 @@ class toolbar_repository
 		$this->db->sql_transaction('begin');
 		try
 		{
-			$layout = array_filter($this->get_layout(), static function ($row) {
-				return $row['button_type'] !== self::SEPARATOR;
-			});
+			$layout = $this->get_layout();
 			$this->layout = null;
+			$existing_separators = [];
+			foreach ($layout as $key => $row)
+			{
+				if ($row['button_type'] === self::SEPARATOR)
+				{
+					$existing_separators[$key] = [
+						'placement' => $row['placement'],
+						'sort_order' => (int) $row['sort_order'],
+						'button_key' => $key,
+						'button_type' => self::SEPARATOR,
+					];
+					unset($layout[$key]);
+				}
+			}
 			$normalized = ['primary' => [], 'more' => [], 'hidden' => []];
 			$seen = [];
 			foreach (array_keys($normalized) as $placement)
@@ -121,8 +133,7 @@ class toolbar_repository
 			}
 			$normalized['hidden'] = array_merge($normalized['hidden'], array_keys($missing));
 
-			$this->db->sql_query('DELETE FROM ' . $this->toolbar_table . "
-				WHERE button_type = '" . self::SEPARATOR . "'");
+			$separators = [];
 			foreach (['primary', 'more', 'hidden'] as $placement)
 			{
 				foreach ($normalized[$placement] as $order => $key)
@@ -133,11 +144,11 @@ class toolbar_repository
 					];
 					if ($key === self::SEPARATOR)
 					{
-						$sql_ary += [
-							'button_key' => self::SEPARATOR . ':' . $placement . ':' . ($order + 1),
+						$separator_key = self::SEPARATOR . ':' . $placement . ':' . ($order + 1);
+						$separators[$separator_key] = $sql_ary + [
+							'button_key' => $separator_key,
 							'button_type' => self::SEPARATOR,
 						];
-						$this->db->sql_query('INSERT INTO ' . $this->toolbar_table . ' ' . $this->db->sql_build_array('INSERT', $sql_ary));
 						continue;
 					}
 					if (array_key_exists($key, $icons) && preg_match('/^(?:[a-zA-Z0-9_-]{1,64}|[a-zA-Z0-9_-]{1,251}\.(?:png|svg))?$/D', $icons[$key]))
@@ -152,11 +163,25 @@ class toolbar_repository
 							$sql_ary['font_icon'] = strtolower($font_icon);
 						}
 					}
+					$changes = array_diff_assoc($sql_ary, $layout[$key]);
+					if (!$changes)
+					{
+						continue;
+					}
 					$sql = 'UPDATE ' . $this->toolbar_table . '
-						SET ' . $this->db->sql_build_array('UPDATE', $sql_ary) . "
+						SET ' . $this->db->sql_build_array('UPDATE', $changes) . "
 						WHERE button_key = '" . $this->db->sql_escape($key) . "'";
 					$this->db->sql_query($sql);
-					$layout[$key] = array_merge($layout[$key], $sql_ary);
+					$layout[$key] = array_replace($layout[$key], $changes);
+				}
+			}
+			if ($separators != $existing_separators)
+			{
+				$this->db->sql_query('DELETE FROM ' . $this->toolbar_table . "
+					WHERE button_type = '" . self::SEPARATOR . "'");
+				if ($separators)
+				{
+					$this->db->sql_multi_insert($this->toolbar_table, array_values($separators));
 				}
 			}
 			$this->apply_visibility($layout, $feature_states);
