@@ -101,6 +101,28 @@ class ext_test extends \phpbb_database_test_case
 		parent::tearDown();
 	}
 
+	public function test_unparse_cleanup_detects_only_recent_fresh_installs()
+	{
+		global $phpbb_root_path, $phpEx;
+
+		$first = '\\vse\\abbc3\\migrations\\v310_m1_remove_data';
+		$this->record_migrations([$first, self::LEGACY_SCHEMA]);
+		$migration = new \vse\abbc3\migrations\v336_m17_unparse(
+			$this->config, $this->db, $this->tools, $phpbb_root_path, $phpEx, 'phpbb_'
+		);
+		$where_schema = ' WHERE ' . $this->db->sql_in_set('migration_name', [self::LEGACY_SCHEMA]);
+		$this->db->sql_query('UPDATE ' . MIGRATIONS_TABLE . ' SET migration_start_time = ' . time() . $where_schema);
+		self::assertFalse($migration->effectively_installed());
+
+		$this->db->sql_query('UPDATE ' . MIGRATIONS_TABLE . ' SET migration_start_time = 1' . $where_schema);
+		self::assertTrue($migration->effectively_installed());
+
+		$this->db->sql_query('UPDATE ' . MIGRATIONS_TABLE . ' SET migration_start_time = ' . time() . $where_schema);
+		$this->db->sql_query('UPDATE ' . MIGRATIONS_TABLE . ' SET migration_start_time = 1, migration_end_time = 1 WHERE '
+			. $this->db->sql_in_set('migration_name', [$first]));
+		self::assertTrue($migration->effectively_installed());
+	}
+
 	public function supported_versions()
 	{
 		return [
