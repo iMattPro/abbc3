@@ -1,10 +1,6 @@
 # Advanced BBCode Box
 
-Revamp phpBB's default BBCode buttons with a sleek toolbar featuring customizable icons. Elevate your users' posting experience with an array of new custom BBCodes. With the Advanced BBCode Box extension, users gain new flexibility to personalize their posts, including the ability to effortlessly embed videos from numerous media platforms.
-
-Tailor your custom BBCodes to perfection by arranging and sorting them in any desired order. Moreover, with the option to assign specific custom BBCodes to designated user groups—such as Moderators and Admins only—you can ensure precise control and enhance the overall forum experience.
-
-Install Advanced BBCode Box today and unlock a world of enhanced formatting possibilities for your phpBB forum.
+Advanced BBCode Box (ABBC3) adds a customizable BBCode toolbar and more formatting options to phpBB.
 
 [![Build Status](https://github.com/iMattPro/abbc3/actions/workflows/tests.yml/badge.svg)](https://github.com/iMattPro/abbc3/actions)
 [![Maintainability](https://qlty.sh/badges/6853fa75-7bf8-4f43-80ea-448278f31b68/maintainability.svg)](https://qlty.sh/gh/iMattPro/projects/abbc3)
@@ -13,21 +9,13 @@ Install Advanced BBCode Box today and unlock a world of enhanced formatting poss
 
 ## Features
 
-* Customizable icon-based BBCode toolbar
-* Custom BBCode sorting/arrangement
-* BBCodes can be assigned to certain user groups for private use.
-* Add BBCodes to the Quick Reply editor
-* Embed video from most popular media content sites with BBvideo. Also, raw URLs will automatically be converted to embedded content.
-* Supports phpBB’s custom BBCodes.
-* New BBCodes:
-
-		Plain, Font Family, Highlight text, Strike through text,
-		Superscript, Subscript, Glow text, Shadow text, Dropshadow text, Blur
-		text, Fade In/Out, Align (Left, Right Center, Justify), Float (Left,
-		Right), LTR/RTL Direction, Preformatted text, Marquee scroll, Spoiler,
-		Hidden, Moderator Message, Off Topic, NFO/ascii text, BBvideo
-
-* Multiple languages supported. View the pre-installed [localizations](https://github.com/iMattPro/abbc3/tree/master/language).
+* Drag BBCodes between **Primary**, **More**, and **Hidden** toolbar rows in the ACP, add dividers, and preview changes live. 
+* The toolbar follows your phpBB style’s colors and supports SVG, PNG, Font Awesome, and text labels.
+* Use phpBB custom BBCodes with the toolbar and optionally enable it in Quick Reply. Restrict who can use individual custom BBCodes by user group.
+* Add fonts, text effects, alignment, spoilers, member-only content, and moderator messages. The font menu supports optional Google Fonts.
+* Insert links and media through dialogs, create Markdown-style tables with the Pipe Tables add-on, and remove BBCode from selected text.
+* Embed supported media with `[bbvideo]` and integrate with phpBB Media Embed. Enable Auto Video to turn direct MP4, OGG, and WebM links into players.
+* View the bundled [translations](https://github.com/iMattPro/abbc3/tree/master/language).
 
 ## Minimum Requirements
 
@@ -44,19 +32,19 @@ Install Advanced BBCode Box today and unlock a world of enhanced formatting poss
 
 ## Customize
 
-Add custom PNG or SVG icons to `images/abbc3/icons/`. The Image icon picker lists custom files by filename, so `url.png` and `url.svg` each select that exact file. Use letters (A–Z), digits, underscores, or hyphens before the lowercase extension. A filename can be up to 255 characters, including the extension.
+Add custom PNG or SVG icons to `images/abbc3/icons/`. Use letters, digits, underscores, or hyphens before the lowercase extension.
 
-## Integrate with an extension editor
+## Editor integration
 
-When your editor includes phpBB's `posting_buttons.html`, pass the optional `abbc3_excluded_bbcodes` list to hide specific ABBC3 controls for that editor.
+ABBC3 integrates with editors that include phpBB's `posting_buttons.html` and provides template events for extensions to add controls. Pass `abbc3_excluded_bbcodes` to hide specific buttons in that editor's Primary and More sections.
 
 ```twig
-{% INCLUDE 'posting_buttons.html' with {'abbc3_excluded_bbcodes': ['b', 'color', 'list=', 'spoiler']} %}
+{% INCLUDE 'posting_buttons.html' with {'abbc3_excluded_bbcodes': ['b', 'color', 'list=', 'spoil']} %}
 ```
 
 Use lowercase BBCode tags without brackets. Use `list` for the unordered list button and `list=` for the ordered list button. If a custom BBCode tag ends in `=`, you can pass either the full tag or its base name.
 
-The list applies to Primary and More in that include. Omit it or pass an empty list for the normal toolbar. This option controls button visibility only. Your extension still handles which BBCodes users can submit.
+Omit it or pass an empty list for the normal toolbar. This option controls button visibility only. Your extension still handles which BBCodes users can submit.
 
 ## License
 
