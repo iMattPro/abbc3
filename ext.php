@@ -75,7 +75,7 @@ class ext extends \phpbb\extension\base
 			$this->container->get('dbal.conn'),
 			$this->container->getParameter('core.table_prefix')
 		);
-		$repository->reconcile_visibility([]);
+		$repository->reconcile_layout([]);
 
 		return false;
 	}

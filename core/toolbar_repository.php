@@ -220,11 +220,14 @@ class toolbar_repository
 	/**
 	 * Reconcile saved toolbar entries with phpBB’s current BBCodes after re-enable.
 	 *
+	 * Clean up stale toolbar entries and group assignments, then update button
+	 * placement from phpBB’s posting flags.
+	 *
 	 * @param array $feature_states Enabled flags keyed by BBCode tag, used to preserve placement for disabled features
 	 * @return void
 	 * @throws \Throwable If reconciling a toolbar entry fails
 	 */
-	public function reconcile_visibility(array $feature_states)
+	public function reconcile_layout(array $feature_states)
 	{
 		$this->layout = $this->group_ids = $this->group_rules = null;
 		$this->db->sql_transaction('begin');

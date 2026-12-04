@@ -42,7 +42,7 @@ class toolbar_repository_test extends acp_base
 		self::assertSame('bbcode:renamed', $rows[0]['button_key']);
 		self::assertSame('primary', $rows[0]['placement']);
 		self::assertSame('custom-font', $rows[0]['icon']);
-		$this->repository->reconcile_visibility([]);
+		$this->repository->reconcile_layout([]);
 		self::assertSame($rows, $this->get_toolbar_rows(13));
 		self::assertSame([2], $this->repository->get_group_ids(13));
 	}
@@ -80,7 +80,7 @@ class toolbar_repository_test extends acp_base
 		self::assertSame(1, (int) $this->get_display_state(15));
 		self::assertSame('more', $this->get_toolbar_rows(14)[0]['placement']);
 
-		$this->repository->reconcile_visibility(['highlight' => false]);
+		$this->repository->reconcile_layout(['highlight' => false]);
 		self::assertSame('more', $this->get_toolbar_rows(14)[0]['placement']);
 
 		$this->repository->sync_visibility(['highlight' => true]);
@@ -324,7 +324,7 @@ class toolbar_repository_test extends acp_base
 		$this->repository->set_group_ids(13, [2]);
 
 		$before = $this->db->sql_num_queries();
-		$this->repository->reconcile_visibility([]);
+		$this->repository->reconcile_layout([]);
 		// Five setup and cleanup queries, then two placement updates.
 		self::assertSame(7, $this->db->sql_num_queries() - $before);
 
@@ -342,7 +342,7 @@ class toolbar_repository_test extends acp_base
 		$this->insert_button('bbcode:font', 14, 'more', 1, 'existing');
 		$this->db->sql_query("UPDATE " . BBCODES_TABLE . " SET bbcode_tag = 'FONT' WHERE bbcode_id = 14");
 		$this->db->sql_query('UPDATE ' . BBCODES_TABLE . ' SET display_on_posting = 1 WHERE bbcode_id IN (13, 14, 15)');
-		$this->repository->reconcile_visibility([]);
+		$this->repository->reconcile_layout([]);
 		self::assertSame([], $this->get_toolbar_rows(13));
 		self::assertSame('existing', $this->get_toolbar_rows(14)[0]['icon']);
 		self::assertSame('bbcode:align', $this->get_toolbar_rows(15)[0]['button_key']);
@@ -363,7 +363,7 @@ class toolbar_repository_test extends acp_base
 		$this->db->sql_query("UPDATE " . BBCODES_TABLE . " SET bbcode_tag = 'renamed' WHERE bbcode_id = 14");
 		$this->db->sql_query("UPDATE " . BBCODES_TABLE . " SET bbcode_tag = 'font=' WHERE bbcode_id = 15");
 
-		$this->repository->reconcile_visibility([]);
+		$this->repository->reconcile_layout([]);
 
 		$button = $this->get_toolbar_rows(13)[0];
 		self::assertSame('bbcode:highlight', $button['button_key']);
@@ -379,7 +379,7 @@ class toolbar_repository_test extends acp_base
 		self::assertContains('highlight', array_column($registry->get_editor_buttons()['more'], 'name'));
 
 		$after = $this->repository->get_layout();
-		$this->repository->reconcile_visibility([]);
+		$this->repository->reconcile_layout([]);
 		self::assertSame($after, $this->repository->get_layout());
 	}
 
@@ -394,7 +394,7 @@ class toolbar_repository_test extends acp_base
 		$this->db->sql_query('DELETE FROM ' . BBCODES_TABLE . ' WHERE bbcode_id IN (15, 16)');
 		$this->db->sql_query("UPDATE " . BBCODES_TABLE . " SET bbcode_tag = 'align=' WHERE bbcode_id = 17");
 
-		$this->repository->reconcile_visibility([]);
+		$this->repository->reconcile_layout([]);
 
 		self::assertSame('bbcode:highlight', $this->get_toolbar_rows(13)[0]['button_key']);
 		self::assertSame('bbcode:font', $this->get_toolbar_rows(14)[0]['button_key']);
