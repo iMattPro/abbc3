@@ -42,6 +42,7 @@ class listener_test extends listener_base
 			'core.viewtopic_modify_page_title',
 			'core.viewtopic_modify_post_row',
 			'core.search_modify_post_row',
+			'core.feed_modify_feed_row',
 			'core.posting_modify_post_data',
 			'core.topic_review_modify_post_list',
 			'core.topic_review_modify_row',

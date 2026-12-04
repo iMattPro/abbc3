@@ -125,16 +125,17 @@ class listener implements EventSubscriberInterface
 			'core.help_manager_add_block_after'			=> 'add_bbcode_faq',
 
 			'core.viewtopic_modify_quick_reply_template_vars' 	=> 'set_quick_reply',
-			'core.viewtopic_modify_page_title'					=> 'add_to_quickreply',
-			'core.viewtopic_modify_post_row'					=> 'remove_hidden_attachments',
-			'core.search_modify_post_row'					    => 'redact_hidden_search_text',
+			'core.viewtopic_modify_page_title'			=> 'add_to_quickreply',
+			'core.viewtopic_modify_post_row'			=> 'remove_hidden_attachments',
+			'core.search_modify_post_row'				=> 'redact_hidden_search_text',
+			'core.feed_modify_feed_row'					=> 'filter_feed_attachments',
 
 			'core.posting_modify_post_data'				=> 'redact_hidden_quote_source',
 			'core.topic_review_modify_post_list'		=> 'prepare_topic_review_attachments',
 			'core.topic_review_modify_row'				=> [['remove_hidden_review_attachments'], ['redact_hidden_review_quote']],
 		] + (self::needs_attachment_sorting(PHPBB_VERSION) ? [
-			'core.search_modify_rowset'				=> 'sort_attachments',
-			'core.mcp_topic_modify_post_data'		=> 'sort_attachments',
+			'core.search_modify_rowset'					=> 'sort_attachments',
+			'core.mcp_topic_modify_post_data'			=> 'sort_attachments',
 		] : []);
 	}
 
@@ -406,6 +407,16 @@ class listener implements EventSubscriberInterface
 	}
 
 	/**
+	 * Filter attachments before phpBB renders the feed item.
+	 *
+	 * @param \phpbb\event\data $event The event object
+	 */
+	public function filter_feed_attachments($event): void
+	{
+		$event['row'] = $this->bbcodes_display->filter_feed_attachments($event['row'], $event['feed']->get('text'));
+	}
+
+	/**
 	 * Remove hidden content from the source post before phpBB decodes it for quoting.
 	 *
 	 * @param \phpbb\event\data $event The event object
@@ -419,7 +430,7 @@ class listener implements EventSubscriberInterface
 			return;
 		}
 
-		$text = $this->bbcodes_display->redact_hidden_quote_text($post_data['post_text'], $post_data['bbcode_uid']);
+		$text = $this->bbcodes_display->redact_hidden_quote_text($post_data['post_text'], $post_data['bbcode_uid'], $this->language->lang('ABBC3_HIDDEN_ON'));
 		$event->update_subarray('post_data', 'post_text', $text);
 	}
 
@@ -437,7 +448,7 @@ class listener implements EventSubscriberInterface
 		}
 
 		$row = $event['row'];
-		$text = $this->bbcodes_display->redact_hidden_quote_text($row['post_text'], $row['bbcode_uid']);
+		$text = $this->bbcodes_display->redact_hidden_quote_text($row['post_text'], $row['bbcode_uid'], $this->language->lang('ABBC3_HIDDEN_ON'));
 		if ($text === $row['post_text'])
 		{
 			return;

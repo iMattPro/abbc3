@@ -24,6 +24,8 @@ use s9e\TextFormatter\Utils;
  */
 class bbcodes_display
 {
+	private const SEARCH_REDACTION_PLACEHOLDER = ' ';
+
 	/** @var array|null */
 	protected $icon_sets;
 
@@ -153,27 +155,43 @@ class bbcodes_display
 	 */
 	public function remove_hidden_attachments(array $attachments, array $row)
 	{
-		if ($this->can_view_hidden_content())
-		{
-			return $attachments;
-		}
-
-		if (empty($row['post_text']))
+		if ($this->can_view_hidden_content() || empty($row['post_text']))
 		{
 			return $attachments;
 		}
 
 		$post_id = $row['post_id'];
-		$indexes = array_diff(
-			Utils::getAttributeValues($row['post_text'], 'ATTACHMENT', 'index'),
-			Utils::getAttributeValues(Utils::removeTag($row['post_text'], 'HIDDEN'), 'ATTACHMENT', 'index')
-		);
-		foreach ($indexes as $index)
+		foreach ($this->hidden_attachment_indexes($row['post_text']) as $index)
 		{
 			unset($attachments[$post_id][(int) $index]);
 		}
 
 		return $attachments;
+	}
+
+	/**
+	 * Suppress attachments when phpBB would append hidden files to a guest feed item.
+	 */
+	public function filter_feed_attachments(array $row, $text_key): array
+	{
+		if ($this->can_view_hidden_content() || empty($row['post_attachment']) || empty($row[$text_key])
+			|| !$this->hidden_attachment_indexes($row[$text_key]))
+		{
+			return $row;
+		}
+
+		$row['post_attachment'] = 0;
+		$row[$text_key] = Utils::removeTag($row[$text_key], 'ATTACHMENT');
+		return $row;
+	}
+
+	/**
+	 * Find attachment indexes referenced inside [hidden] with no visible reference.
+	 */
+	protected function hidden_attachment_indexes(string $text): array
+	{
+		$indexes = Utils::getAttributeValues($text, 'ATTACHMENT', 'index');
+		return $indexes ? array_diff($indexes, Utils::getAttributeValues(Utils::removeTag($text, 'HIDDEN'), 'ATTACHMENT', 'index')) : [];
 	}
 
 	/**
@@ -185,25 +203,26 @@ class bbcodes_display
 	 */
 	public function redact_hidden_search_text($text, $uid)
 	{
-		return $this->can_view_hidden_content() ? $text : $this->redact_hidden_text($text, $uid, true);
+		return $this->can_view_hidden_content() ? $text : $this->redact_hidden_text($text, $uid, null);
 	}
 
 	/**
-	 * Omit hidden blocks from automatic quotes for every viewer.
+	 * Replace hidden blocks in automatic quotes with a plain-text label for guests and bots.
 	 *
 	 * @param string $text Stored post text in TextFormatter or legacy BBCode format
 	 * @param string $uid Post BBCode UID used to match legacy tags
-	 * @return string Quote source with hidden blocks removed
+	 * @param string $label Localized label for omitted content
+	 * @return string Quote source, with hidden blocks replaced for guests and bots
 	 */
-	public function redact_hidden_quote_text($text, $uid)
+	public function redact_hidden_quote_text(string $text, string $uid, string $label): string
 	{
-		return $this->redact_hidden_text($text, $uid, false);
+		return $this->can_view_hidden_content() ? $text : $this->redact_hidden_text($text, $uid, ' (' . $label . ') ');
 	}
 
 	/**
 	 * Remove hidden content, optionally keeping the login notice in rendered results.
 	 */
-	protected function redact_hidden_text(string $text, string $uid, bool $keep_notice): string
+	protected function redact_hidden_text(string $text, string $uid, ?string $replacement): string
 	{
 		if (preg_match('#^<[rt][ >]#', $text))
 		{
@@ -229,13 +248,13 @@ class bbcodes_display
 
 				foreach ($hidden_blocks as $hidden)
 				{
-					if ($keep_notice)
+					if ($replacement === null)
 					{
-						$hidden->textContent = ' ';
+						$hidden->textContent = self::SEARCH_REDACTION_PLACEHOLDER;
 					}
 					else
 					{
-						$hidden->parentNode->replaceChild($dom->createTextNode(' '), $hidden);
+						$hidden->parentNode->replaceChild($dom->createTextNode($replacement), $hidden);
 					}
 				}
 
@@ -255,6 +274,7 @@ class bbcodes_display
 		}
 
 		$parts = preg_split('#(\[/?hidden:' . preg_quote($uid, '#') . '\])#i', $text, -1, PREG_SPLIT_DELIM_CAPTURE);
+		$replacement = htmlspecialchars($replacement ?? self::SEARCH_REDACTION_PLACEHOLDER, ENT_COMPAT, 'UTF-8');
 		$visible = '';
 		$depth = 0;
 		foreach ($parts as $index => $part)
@@ -269,7 +289,7 @@ class bbcodes_display
 				{
 					if ($depth === 0)
 					{
-						$visible .= ' ';
+						$visible .= $replacement;
 					}
 					$depth++;
 				}

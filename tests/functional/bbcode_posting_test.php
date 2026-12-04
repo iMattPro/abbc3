@@ -93,7 +93,7 @@ class bbcode_posting_test extends \phpbb_functional_test_case
 		}
 	}
 
-	public function test_hidden_content_is_omitted_from_quotes_and_guest_topic_review()
+	public function test_hidden_content_is_filtered_in_quotes_topic_review_and_feeds()
 	{
 		$this->login();
 		$public = 'visible quote marker';
@@ -101,8 +101,10 @@ class bbcode_posting_test extends \phpbb_functional_test_case
 		$message = "$public [hidden]{$private} [attachment=0]Hidden image[/attachment][/hidden] "
 			. '[attachment=1]Public image[/attachment]';
 		$post = $this->create_topic(2, 'Hidden quote test', $message, ['upload_files' => 3]);
+		$public_post = $this->create_topic(2, 'Visible attachment test', '[hidden]Hidden text only[/hidden] [attachment=0]Visible file[/attachment]', ['upload_files' => 1]);
 		$quote_url = "posting.php?mode=quote&p={$post['post_id']}";
 		$reply_url = "posting.php?mode=reply&t={$post['topic_id']}";
+		$feed_url = "app.php/feed/topic/{$post['topic_id']}";
 		$review_quote = '#message_' . $post['post_id'];
 		$editor = 'textarea[name="message"]';
 		$db = $this->get_db();
@@ -116,16 +118,32 @@ class bbcode_posting_test extends \phpbb_functional_test_case
 		};
 
 		$crawler = self::request('GET', "$quote_url&sid=$this->sid");
+		$reply_quote = $crawler->filter($editor)->text();
 		foreach ([$editor, $review_quote] as $selector)
 		{
 			$quote = $crawler->filter($selector)->text();
 			self::assertStringContainsString($public, $quote);
-			self::assertStringNotContainsString($private, $quote);
-			self::assertStringNotContainsString('[hidden]', $quote);
-			self::assertStringNotContainsString('Hidden image', $quote);
+			self::assertStringNotContainsString('(Hidden content)', $quote);
+			self::assertStringContainsString("[hidden]$private", $quote);
+			self::assertStringContainsString('Hidden image', $quote);
+			self::assertStringContainsString('[/hidden]', $quote);
 		}
 		self::assertStringContainsString($private, $crawler->filter('#topicreview .content .hc-content')->text());
 		self::assertSame(1, preg_match($attachment_url($hidden_id), $crawler->filter('#topicreview .content')->html()));
+		$crawler = self::request('GET', "ucp.php?i=pm&mode=compose&action=quotepost&p={$post['post_id']}&sid=$this->sid");
+		$quote = $crawler->filter($editor)->text();
+		self::assertStringContainsString($public, $quote);
+		self::assertStringNotContainsString('(Hidden content)', $quote);
+		self::assertStringContainsString("[hidden]$private", $quote);
+		self::assertStringContainsString('Hidden image', $quote);
+		self::assertStringContainsString('[/hidden]', $quote);
+
+		self::request('GET', "$feed_url?sid=$this->sid", [], false);
+		self::assert_response_status_code(200);
+		foreach ($attachment_ids as $attachment_id)
+		{
+			self::assertSame(1, preg_match($attachment_url($attachment_id), self::get_content()));
+		}
 		$this->logout();
 
 		$result = $db->sql_query("SELECT auth_option, auth_option_id FROM " . ACL_OPTIONS_TABLE . " WHERE auth_option IN ('f_reply', 'f_download', 'u_download')");
@@ -164,11 +182,33 @@ class bbcode_posting_test extends \phpbb_functional_test_case
 			$crawler = self::request('GET', $quote_url);
 			foreach ([$editor, $review_quote] as $selector)
 			{
-				self::assertStringContainsString($public, $crawler->filter($selector)->text());
-				self::assertStringNotContainsString($private, $crawler->filter($selector)->text());
+				$quote = $crawler->filter($selector)->text();
+				self::assertStringContainsString($public, $quote);
+				self::assertStringContainsString('(Hidden content)', $quote);
+				self::assertStringNotContainsString($private, $quote);
+				self::assertStringNotContainsString('Hidden image', $quote);
 			}
 			self::assertStringNotContainsString($private, self::get_content());
 			self::assertSame(0, preg_match($attachment_url($hidden_id), self::get_content()));
+
+			$crawler = self::request('GET', "viewtopic.php?t={$post['topic_id']}");
+			self::assertSame(1, preg_match($attachment_url($inline_id), $crawler->filter('#p' . $post['post_id'] . ' .content')->html()));
+			self::assertSame(1, preg_match($attachment_url($detached_id), $crawler->filter('#p' . $post['post_id'] . ' .attachbox')->html()));
+			self::assertSame(0, preg_match($attachment_url($hidden_id), self::get_content()));
+
+			self::request('GET', $feed_url, [], false);
+			self::assert_response_status_code(200);
+			$feed = self::get_content();
+			self::assertStringContainsString($public, $feed);
+			self::assertStringContainsString('Log in or register to view this post.', $feed);
+			self::assertStringNotContainsString($private, $feed);
+			self::assertStringNotContainsString('valid.jpg', $feed);
+			self::assertStringNotContainsString('Public image', $feed);
+			self::assertStringNotContainsString('download/file.php?', $feed);
+
+			self::request('GET', "app.php/feed/topic/{$public_post['topic_id']}", [], false);
+			self::assert_response_status_code(200);
+			self::assertStringContainsString('download/file.php?', self::get_content());
 		}
 		finally
 		{
@@ -181,10 +221,21 @@ class bbcode_posting_test extends \phpbb_functional_test_case
 		}
 
 		$this->login();
+		$reply = $this->create_post(2, $post['topic_id'], 'Quoted hidden content', $reply_quote);
+		$reply_content = '#p' . $reply['post_id'] . ' .content';
 		$crawler = self::request('GET', "viewtopic.php?t={$post['topic_id']}&sid=$this->sid");
 		$hidden_content = $crawler->filter("#p{$post['post_id']} .content .hc-content");
 		self::assertStringContainsString($private, $hidden_content->text());
 		self::assertSame(1, preg_match($attachment_url($hidden_id), $hidden_content->html()));
+		self::assertStringContainsString("$private Hidden image", $crawler->filter($reply_content . ' .hc-content')->text());
+
+		$this->logout();
+		$crawler = self::request('GET', "viewtopic.php?t={$post['topic_id']}");
+		$reply_text = $crawler->filter($reply_content)->text();
+		self::assertStringContainsString($public, $reply_text);
+		self::assertStringContainsString('Log in or register to view this post.', $reply_text);
+		self::assertStringNotContainsString($private, $reply_text);
+		self::assertStringNotContainsString('Hidden image', $reply_text);
 	}
 
 	/**

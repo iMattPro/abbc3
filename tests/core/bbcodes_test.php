@@ -373,6 +373,30 @@ class bbcodes_test extends \phpbb_database_test_case
 		self::assertSame([3 => [2 => 'detached']], $bbcodes_manager->remove_hidden_attachments($parsed_attachments, $row));
 	}
 
+	public function test_feed_attachments_are_suppressed_only_for_hidden_only_references(): void
+	{
+		$display = $this->bbcodes_manager();
+		$inline = '<ATTACHMENT index="0">file.jpg</ATTACHMENT>';
+		$public = '<ATTACHMENT index="1">visible.jpg</ATTACHMENT>';
+		$mixed = ['post_attachment' => 1, 'post_text' => "<r>Visible<HIDDEN>$inline</HIDDEN>$public</r>"];
+		$text_only = ['post_attachment' => 1, 'post_text' => "<r><HIDDEN>private</HIDDEN>$public</r>"];
+		$shared = ['post_attachment' => 1, 'post_text' => "<r><HIDDEN>$inline</HIDDEN>$inline</r>"];
+
+		foreach ([[ANONYMOUS, false], [2, true]] as [$user_id, $bot])
+		{
+			$this->user->data = ['user_id' => $user_id, 'is_bot' => $bot];
+			$filtered = $display->filter_feed_attachments($mixed, 'post_text');
+			self::assertSame(0, $filtered['post_attachment']);
+			self::assertStringContainsString('Visible<HIDDEN', $filtered['post_text']);
+			self::assertStringNotContainsString('ATTACHMENT', $filtered['post_text']);
+			self::assertSame($text_only, $display->filter_feed_attachments($text_only, 'post_text'));
+			self::assertSame($shared, $display->filter_feed_attachments($shared, 'post_text'));
+		}
+
+		$this->user->data = ['user_id' => 2, 'is_bot' => false];
+		self::assertSame($mixed, $display->filter_feed_attachments($mixed, 'post_text'));
+	}
+
 	public function search_redaction_inputs()
 	{
 		$xml = '<r>before<HIDDEN><s>[hidden]</s>private<HIDDEN>nested</HIDDEN><ATTACHMENT index="0">secret.jpg</ATTACHMENT><e>[/hidden]</e></HIDDEN>after<ATTACHMENT index="1">public.jpg</ATTACHMENT></r>';
@@ -406,24 +430,39 @@ class bbcodes_test extends \phpbb_database_test_case
 		return [
 			'nested formatter blocks and attachments' => [
 				'<r>before<HIDDEN>private<HIDDEN>nested</HIDDEN><ATTACHMENT index="0">secret.jpg</ATTACHMENT></HIDDEN>after<HIDDEN>more</HIDDEN><ATTACHMENT index="1">public.jpg</ATTACHMENT></r>',
-				'<r>before after <ATTACHMENT index="1">public.jpg</ATTACHMENT></r>',
+				'<r>before (Hidden content) after (Hidden content) <ATTACHMENT index="1">public.jpg</ATTACHMENT></r>',
 			],
 			'hidden-only formatter post' => [
 				'<r><HIDDEN>private</HIDDEN></r>',
-				'<r> </r>',
+				'<r> (Hidden content) </r>',
 			],
 			'nested legacy blocks' => [
 				'before[hidden:abc]private[hidden:abc]nested[/hidden:abc][/hidden:abc]after',
-				'before after',
+				'before (Hidden content) after',
+			],
+			'localized formatter label with special characters' => [
+				'<r><HIDDEN>private</HIDDEN></r>',
+				'<r> (Privé &amp; masqué) </r>',
+				'Privé & masqué',
+			],
+			'localized legacy label with special characters' => [
+				'[hidden:abc]private[/hidden:abc]',
+				' (Privé &amp; masqué) ',
+				'Privé & masqué',
 			],
 		];
 	}
 
 	/** @dataProvider quote_redaction_inputs */
-	public function test_quote_redaction_applies_to_members(string $text, string $expected): void
+	public function test_quote_redaction_applies_to_guests_and_bots(string $text, string $expected, string $label = 'Hidden content'): void
 	{
+		$display = $this->bbcodes_manager();
+		$this->user->data = ['user_id' => ANONYMOUS, 'is_bot' => false];
+		self::assertSame($expected, $display->redact_hidden_quote_text($text, 'abc', $label));
+		$this->user->data = ['user_id' => 2, 'is_bot' => true];
+		self::assertSame($expected, $display->redact_hidden_quote_text($text, 'abc', $label));
 		$this->user->data = ['user_id' => 2, 'is_bot' => false];
-		self::assertSame($expected, $this->bbcodes_manager()->redact_hidden_quote_text($text, 'abc'));
+		self::assertSame($text, $display->redact_hidden_quote_text($text, 'abc', $label));
 	}
 
 	public function test_attachment_redaction_preserves_empty_posts_and_registered_viewers()
