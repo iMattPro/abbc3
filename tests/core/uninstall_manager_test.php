@@ -52,6 +52,10 @@ class uninstall_manager_test extends acp_base
 		$this->cache->put('_renderer', 'cached renderer');
 
 		set_error_handler(static function ($severity, $message, $file, $line) {
+			if (!(error_reporting() & $severity))
+			{
+				return false;
+			}
 			throw new \ErrorException($message, 0, $severity, $file, $line);
 		}, E_DEPRECATED);
 		try
