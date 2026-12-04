@@ -125,7 +125,7 @@ class bbcode_posting_test extends \phpbb_functional_test_case
 			self::assertStringNotContainsString('Hidden image', $quote);
 		}
 		self::assertStringContainsString($private, $crawler->filter('#topicreview .content .hc-content')->text());
-		self::assertMatchesRegularExpression($attachment_url($hidden_id), $crawler->filter('#topicreview .content')->html());
+		self::assertSame(1, preg_match($attachment_url($hidden_id), $crawler->filter('#topicreview .content')->html()));
 		$this->logout();
 
 		$result = $db->sql_query("SELECT auth_option, auth_option_id FROM " . ACL_OPTIONS_TABLE . " WHERE auth_option IN ('f_reply', 'f_download', 'u_download')");
@@ -157,9 +157,9 @@ class bbcode_posting_test extends \phpbb_functional_test_case
 			$db->sql_multi_insert(ACL_USERS_TABLE, $permissions);
 			$clear_guest_permissions();
 			$crawler = self::request('GET', $reply_url);
-			self::assertMatchesRegularExpression($attachment_url($inline_id), $crawler->filter('#topicreview .content')->html());
-			self::assertMatchesRegularExpression($attachment_url($detached_id), $crawler->filter('#topicreview .attachbox')->html());
-			self::assertDoesNotMatchRegularExpression($attachment_url($hidden_id), self::get_content());
+			self::assertSame(1, preg_match($attachment_url($inline_id), $crawler->filter('#topicreview .content')->html()));
+			self::assertSame(1, preg_match($attachment_url($detached_id), $crawler->filter('#topicreview .attachbox')->html()));
+			self::assertSame(0, preg_match($attachment_url($hidden_id), self::get_content()));
 
 			$crawler = self::request('GET', $quote_url);
 			foreach ([$editor, $review_quote] as $selector)
@@ -168,7 +168,7 @@ class bbcode_posting_test extends \phpbb_functional_test_case
 				self::assertStringNotContainsString($private, $crawler->filter($selector)->text());
 			}
 			self::assertStringNotContainsString($private, self::get_content());
-			self::assertDoesNotMatchRegularExpression($attachment_url($hidden_id), self::get_content());
+			self::assertSame(0, preg_match($attachment_url($hidden_id), self::get_content()));
 		}
 		finally
 		{
@@ -184,7 +184,7 @@ class bbcode_posting_test extends \phpbb_functional_test_case
 		$crawler = self::request('GET', "viewtopic.php?t={$post['topic_id']}&sid=$this->sid");
 		$hidden_content = $crawler->filter("#p{$post['post_id']} .content .hc-content");
 		self::assertStringContainsString($private, $hidden_content->text());
-		self::assertMatchesRegularExpression($attachment_url($hidden_id), $hidden_content->html());
+		self::assertSame(1, preg_match($attachment_url($hidden_id), $hidden_content->html()));
 	}
 
 	/**
