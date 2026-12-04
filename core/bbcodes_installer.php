@@ -11,17 +11,18 @@
 namespace vse\abbc3\core;
 
 use phpbb\db\driver\driver_interface;
-use phpbb\group\helper;
 use phpbb\language\language;
-use phpbb\request\request;
 
 /**
  * Class bbcodes_installer
  *
  * @package vse\abbc3\core
  */
-class bbcodes_installer extends acp_manager
+class bbcodes_installer
 {
+	/** @var driver_interface */
+	protected $db;
+
 	/** @var \acp_bbcodes */
 	protected $acp_bbcodes;
 
@@ -35,21 +36,18 @@ class bbcodes_installer extends acp_manager
 	 * Constructor
 	 *
 	 * @param driver_interface $db
-	 * @param helper           $group_helper
 	 * @param language         $language
-	 * @param request          $request
 	 * @param string           $phpbb_root_path
 	 * @param string           $php_ext
 	 * @access public
 	 */
-	public function __construct(driver_interface $db, helper $group_helper, language $language, request $request, $phpbb_root_path, $php_ext)
+	public function __construct(driver_interface $db, language $language, $phpbb_root_path, $php_ext)
 	{
-		parent::__construct($db, $group_helper, $request);
-
+		$this->db = $db;
 		$this->phpbb_root_path = $phpbb_root_path;
-		$this->php_ext         = $php_ext;
+		$this->php_ext = $php_ext;
 
-		$this->acp_bbcodes     = $this->get_acp_bbcodes();
+		$this->acp_bbcodes = $this->get_acp_bbcodes();
 
 		$language->add_lang('acp/posting');
 	}
@@ -74,8 +72,6 @@ class bbcodes_installer extends acp_manager
 
 			$this->add_bbcode($bbcode_data);
 		}
-
-		$this->resynchronize_bbcode_order();
 	}
 
 	/**
@@ -95,8 +91,6 @@ class bbcodes_installer extends acp_manager
 				$this->remove_bbcode($bbcode_id, $bbcode_data);
 			}
 		}
-
-		$this->resynchronize_bbcode_order();
 	}
 
 	/**
@@ -143,7 +137,13 @@ class bbcodes_installer extends acp_manager
 	 */
 	protected function get_max_bbcode_id()
 	{
-		return $this->get_max_column_value('bbcode_id');
+		$sql = 'SELECT MAX(bbcode_id) AS maximum
+			FROM ' . BBCODES_TABLE;
+		$result = $this->db->sql_query($sql);
+		$maximum = $this->db->sql_fetchfield('maximum');
+		$this->db->sql_freeresult($result);
+
+		return (int) $maximum;
 	}
 
 	/**

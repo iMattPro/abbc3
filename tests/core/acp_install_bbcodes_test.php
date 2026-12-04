@@ -49,9 +49,7 @@ class acp_install_bbcodes_test extends acp_base
 
 		$bbcodes_installer = new \vse\abbc3\core\bbcodes_installer(
 			$this->db,
-			$this->group_helper,
 			$this->lang,
-			$this->request,
 			$phpbb_root_path,
 			$phpEx
 		);
@@ -98,9 +96,7 @@ class acp_install_bbcodes_test extends acp_base
 
 		$installer = new \vse\abbc3\core\bbcodes_installer(
 			$this->db,
-			$this->group_helper,
 			$this->lang,
-			$this->request,
 			$phpbb_root_path,
 			$phpEx
 		);

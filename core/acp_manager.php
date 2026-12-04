@@ -142,34 +142,4 @@ class acp_manager
 
 		return $group_options;
 	}
-
-	/**
-	 * Retain the legacy ordering hook for migrations that still call it.
-	 *
-	 * @return void
-	 *
-	 * @access public
-	 */
-	public function resynchronize_bbcode_order()
-	{
-		// Ordering is stored in ABBC3's toolbar table.
-	}
-
-	/**
-	 * Retrieve the maximum value in a column from the bbcodes table
-	 *
-	 * @param string $column Name of the column (bbcode_id|bbcode_order)
-	 * @return int The maximum value in the column
-	 * @access protected
-	 */
-	protected function get_max_column_value($column)
-	{
-		$sql = 'SELECT MAX(' . $this->db->sql_escape($column) . ') AS maximum
-			FROM ' . BBCODES_TABLE;
-		$result = $this->db->sql_query($sql);
-		$maximum = $this->db->sql_fetchfield('maximum');
-		$this->db->sql_freeresult($result);
-
-		return (int) $maximum;
-	}
 }

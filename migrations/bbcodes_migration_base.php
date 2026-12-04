@@ -30,16 +30,10 @@ abstract class bbcodes_migration_base extends container_aware_migration
 	 */
 	public function get_bbcodes_installer()
 	{
-		/** @var \phpbb\group\helper $group_helper */
-		$group_helper = $this->container->get('group_helper');
-
 		/** @var \phpbb\language\language $language */
 		$language = $this->container->get('language');
 
-		/** @var \phpbb\request\request $request */
-		$request = $this->container->get('request');
-
-		return new bbcodes_installer($this->db, $group_helper, $language, $request, $this->phpbb_root_path, $this->php_ext);
+		return new bbcodes_installer($this->db, $language, $this->phpbb_root_path, $this->php_ext);
 	}
 
 	/**
