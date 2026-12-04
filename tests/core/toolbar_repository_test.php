@@ -32,7 +32,9 @@ class toolbar_repository_test extends acp_base
 	{
 		$this->insert_button('bbcode:font', 13, 'primary', 1, 'custom-font');
 		$this->insert_button('bbcode:legacy-font', 13, 'more', 2, 'legacy-font');
+		$this->repository->set_group_ids(13, [2]);
 
+		$this->db->sql_query("UPDATE " . BBCODES_TABLE . " SET bbcode_tag = 'renamed=' WHERE bbcode_id = 13");
 		$this->repository->sync_bbcode(13, 'renamed=', true);
 
 		$rows = $this->get_toolbar_rows(13);
@@ -40,6 +42,9 @@ class toolbar_repository_test extends acp_base
 		self::assertSame('bbcode:renamed', $rows[0]['button_key']);
 		self::assertSame('primary', $rows[0]['placement']);
 		self::assertSame('custom-font', $rows[0]['icon']);
+		$this->repository->reconcile_visibility([]);
+		self::assertSame($rows, $this->get_toolbar_rows(13));
+		self::assertSame([2], $this->repository->get_group_ids(13));
 	}
 
 	/**
@@ -316,14 +321,16 @@ class toolbar_repository_test extends acp_base
 		$this->insert_button('bbcode:font', 13, 'hidden', 1, 'font-icon');
 		$this->insert_button('bbcode:old-font', 13, 'more', 20, 'duplicate-icon');
 		$this->insert_button('bbcode:highlight', 14, 'hidden', 2, 'highlight-icon');
+		$this->repository->set_group_ids(13, [2]);
 
 		$before = $this->db->sql_num_queries();
 		$this->repository->reconcile_visibility([]);
-		// Five setup queries, one duplicate delete, and two placement updates.
-		self::assertSame(8, $this->db->sql_num_queries() - $before);
+		// Five setup and cleanup queries, then two placement updates.
+		self::assertSame(7, $this->db->sql_num_queries() - $before);
 
 		$layout = $this->repository->get_layout();
 		self::assertArrayNotHasKey('bbcode:old-font', $layout);
+		self::assertSame([2], $this->repository->get_group_ids(13));
 		self::assertSame('more', $layout['bbcode:font']['placement']);
 		self::assertSame('more', $layout['bbcode:highlight']['placement']);
 		self::assertSame(1, (int) $layout['bbcode:font']['sort_order']);
@@ -345,13 +352,12 @@ class toolbar_repository_test extends acp_base
 		self::assertCount(1, $this->get_toolbar_rows(15));
 	}
 
-	public function test_reconciliation_renames_keys_without_reordering_and_backfills_freed_tag()
+	public function test_reconciliation_resets_mismatched_keys_and_backfills_freed_tag()
 	{
 		$this->insert_button('bbcode:font', 13, 'primary', 2, 'font-icon');
 		$this->insert_button('bbcode:highlight', 14, 'more', 1, 'highlight-icon');
 		$this->db->sql_query("UPDATE phpbb_abbc3_toolbar SET font_icon = 'star' WHERE bbcode_id = 13");
 		$this->repository->set_group_ids(13, [2]);
-		$before = $this->get_toolbar_rows(13)[0];
 		$this->repository->get_layout();
 		$this->db->sql_query("UPDATE " . BBCODES_TABLE . " SET bbcode_tag = 'highlight=' WHERE bbcode_id = 13");
 		$this->db->sql_query("UPDATE " . BBCODES_TABLE . " SET bbcode_tag = 'renamed' WHERE bbcode_id = 14");
@@ -359,15 +365,18 @@ class toolbar_repository_test extends acp_base
 
 		$this->repository->reconcile_visibility([]);
 
-		$before['button_key'] = 'bbcode:highlight';
-		self::assertSame($before, $this->get_toolbar_rows(13)[0]);
+		$button = $this->get_toolbar_rows(13)[0];
+		self::assertSame('bbcode:highlight', $button['button_key']);
+		self::assertSame('more', $button['placement']);
+		self::assertSame('highlight', $button['icon']);
+		self::assertSame('', $button['font_icon']);
 		self::assertSame('bbcode:renamed', $this->get_toolbar_rows(14)[0]['button_key']);
 		self::assertSame('bbcode:font', $this->get_toolbar_rows(15)[0]['button_key']);
-		self::assertSame([2], $this->repository->get_all_group_rules()['highlight=']);
+		self::assertSame([], $this->repository->get_group_ids(13));
 
 		$registry = new toolbar_registry($this->repository);
 		$registry->add_custom(['name' => 'highlight', 'tag' => 'highlight=']);
-		self::assertContains('highlight', array_column($registry->get_editor_buttons()['primary'], 'name'));
+		self::assertContains('highlight', array_column($registry->get_editor_buttons()['more'], 'name'));
 
 		$after = $this->repository->get_layout();
 		$this->repository->reconcile_visibility([]);

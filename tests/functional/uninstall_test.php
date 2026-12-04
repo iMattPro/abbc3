@@ -59,12 +59,23 @@ class uninstall_test extends \phpbb_functional_test_case
 		$show_id = $this->insert_custom_bbcode('showafterenable', false);
 		$hide_id = $this->insert_custom_bbcode('hideafterenable', true);
 		$rename_id = $this->insert_custom_bbcode('beforerename', true);
+		$changed_tag_id = $this->insert_custom_bbcode('beforereplace', true);
+		$same_tag_id = $this->insert_custom_bbcode('sametag', true);
 		$repository->sync_bbcode($show_id, 'showafterenable', false);
 		$repository->sync_bbcode($hide_id, 'hideafterenable', true);
 		$repository->sync_bbcode($rename_id, 'beforerename', true);
+		$repository->sync_bbcode($changed_tag_id, 'beforereplace', true);
+		$repository->sync_bbcode($same_tag_id, 'sametag', true);
+		$repository->set_group_ids($rename_id, [5]);
+		$repository->set_group_ids($changed_tag_id, [5]);
+		$repository->set_group_ids($same_tag_id, [5]);
+		$db->sql_query("UPDATE {$prefix}abbc3_toolbar SET placement = 'primary', icon = 'bold', font_icon = 'star' WHERE " . $db->sql_in_set('bbcode_id', [$rename_id, $changed_tag_id, $same_tag_id]));
 		$before = $repository->get_layout();
 
 		$this->disable_ext('vse/abbc3');
+		$db->sql_query('DELETE FROM ' . BBCODES_TABLE . ' WHERE ' . $db->sql_in_set('bbcode_id', [$changed_tag_id, $same_tag_id]));
+		self::assertSame($changed_tag_id, $this->insert_custom_bbcode('afterreplace', false));
+		self::assertSame($same_tag_id, $this->insert_custom_bbcode('sametag', true));
 		$id = $this->insert_custom_bbcode('backfill', true);
 		$db->sql_query('UPDATE ' . BBCODES_TABLE . ' SET display_on_posting = 1 WHERE bbcode_id = ' . $show_id);
 		$db->sql_query('UPDATE ' . BBCODES_TABLE . ' SET display_on_posting = 0 WHERE bbcode_id = ' . $hide_id);
@@ -74,15 +85,25 @@ class uninstall_test extends \phpbb_functional_test_case
 		]) . ' WHERE bbcode_id = ' . $rename_id);
 
 		$this->install_ext('vse/abbc3');
-		$layout = (new toolbar_repository($db, $prefix))->get_layout();
+		$repository = new toolbar_repository($db, $prefix);
+		$layout = $repository->get_layout();
 		self::assertSame($id, (int) $layout['bbcode:backfill']['bbcode_id']);
 		self::assertSame('more', $layout['bbcode:backfill']['placement']);
 		self::assertSame('more', $layout['bbcode:showafterenable']['placement']);
 		self::assertSame('hidden', $layout['bbcode:hideafterenable']['placement']);
-		self::assertSame($before['bbcode:beforerename']['placement'], $layout['bbcode:afterrename']['placement']);
-		self::assertSame($before['bbcode:beforerename']['sort_order'], $layout['bbcode:afterrename']['sort_order']);
 		self::assertArrayNotHasKey('bbcode:beforerename', $layout);
-		$changed = array_flip(['bbcode:backfill', 'bbcode:showafterenable', 'bbcode:hideafterenable', 'bbcode:beforerename', 'bbcode:afterrename']);
+		self::assertArrayNotHasKey('bbcode:beforereplace', $layout);
+		foreach (['afterrename' => [$rename_id, 'more'], 'afterreplace' => [$changed_tag_id, 'hidden']] as $tag => [$replacement_id, $placement])
+		{
+			$button = $layout['bbcode:' . $tag];
+			self::assertSame($placement, $button['placement']);
+			self::assertSame($tag, $button['icon']);
+			self::assertSame('', $button['font_icon']);
+			self::assertSame([], $repository->get_group_ids($replacement_id));
+		}
+		self::assertSame($before['bbcode:sametag'], $layout['bbcode:sametag']);
+		self::assertSame([5], $repository->get_group_ids($same_tag_id));
+		$changed = array_flip(['bbcode:backfill', 'bbcode:showafterenable', 'bbcode:hideafterenable', 'bbcode:beforerename', 'bbcode:afterrename', 'bbcode:beforereplace', 'bbcode:afterreplace']);
 		self::assertSame(array_diff_key($before, $changed), array_diff_key($layout, $changed));
 
 		$this->login();
@@ -98,7 +119,7 @@ class uninstall_test extends \phpbb_functional_test_case
 		$repository = new toolbar_repository($db, $prefix);
 		self::assertSame($layout, $repository->get_layout());
 
-		foreach ([$id, $show_id, $hide_id, $rename_id] as $custom_id)
+		foreach ([$id, $show_id, $hide_id, $rename_id, $changed_tag_id, $same_tag_id] as $custom_id)
 		{
 			$repository->remove_bbcode($custom_id);
 			$db->sql_query('DELETE FROM ' . BBCODES_TABLE . ' WHERE bbcode_id = ' . $custom_id);

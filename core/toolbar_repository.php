@@ -230,13 +230,9 @@ class toolbar_repository
 		$this->db->sql_transaction('begin');
 		try
 		{
-			$this->db->sql_query('DELETE FROM ' . $this->toolbar_table . "
-				WHERE button_type = 'bbcode'
-					AND NOT EXISTS (SELECT 1 FROM " . BBCODES_TABLE . ' b WHERE b.bbcode_id = ' . $this->toolbar_table . '.bbcode_id)');
 			$this->db->sql_query('DELETE FROM ' . $this->groups_table . '
 				WHERE NOT EXISTS (SELECT 1 FROM ' . BBCODES_TABLE . ' b WHERE b.bbcode_id = ' . $this->groups_table . '.bbcode_id)');
-			$this->reconcile_button_keys();
-			$this->reconcile_posting_flags($feature_states);
+			$this->reconcile_posting_flags($feature_states, $this->discard_stale_buttons());
 			$this->db->sql_transaction('commit');
 		}
 		catch (\Throwable $e)
@@ -248,66 +244,63 @@ class toolbar_repository
 	}
 
 	/**
-	 * Follow renamed BBCodes by ID while preserving their saved layout.
+	 * Remove entries whose BBCode ID and normalized tag no longer match.
+	 * Return the IDs of current BBCodes that need a new button.
 	 */
-	protected function reconcile_button_keys()
+	protected function discard_stale_buttons(): array
 	{
-		$layout = $this->get_layout();
-		$renames = [];
-		$claimed = [];
-		foreach ($layout as $key => $row)
+		$stale_keys = $reset_ids = $matching_ids = [];
+		foreach ($this->get_layout() as $key => $row)
 		{
 			if ($row['button_type'] !== 'bbcode')
 			{
 				continue;
 			}
 
-			$target = 'bbcode:' . strtolower(rtrim($row['bbcode_tag'], '='));
-			if ($target !== $key && !isset($claimed[$target]))
+			$id = (int) $row['bbcode_id'];
+			$tag = $row['bbcode_tag'];
+			if ($tag !== null && $key === 'bbcode:' . strtolower(rtrim($tag, '=')))
 			{
-				$renames[$key] = $target;
-				$claimed[$target] = true;
+				$matching_ids[$id] = true;
+				continue;
+			}
+
+			$stale_keys[] = $key;
+			if ($tag !== null)
+			{
+				$reset_ids[$id] = true;
 			}
 		}
 
-		// A destination is available if it is vacant or its current owner is moving away.
-		do
+		foreach (array_chunk($stale_keys, 500) as $keys)
 		{
-			$count = count($renames);
-			foreach ($renames as $key => $target)
-			{
-				if (isset($layout[$target]) && !isset($renames[$target]))
-				{
-					unset($renames[$key]);
-				}
-			}
+			$this->db->sql_query('DELETE FROM ' . $this->toolbar_table . ' WHERE ' . $this->db->sql_in_set('button_key', $keys));
 		}
-		while (count($renames) < $count);
-
-		foreach ($renames as $key => $target)
+		$reset_ids = array_keys(array_diff_key($reset_ids, $matching_ids));
+		foreach (array_chunk($reset_ids, 500) as $ids)
 		{
-			$this->rename_button($key, 'reconcile:' . $layout[$key]['bbcode_id']);
-		}
-		foreach ($renames as $key => $target)
-		{
-			$this->rename_button('reconcile:' . $layout[$key]['bbcode_id'], $target);
+			$this->db->sql_query('DELETE FROM ' . $this->groups_table . ' WHERE ' . $this->db->sql_in_set('bbcode_id', $ids));
 		}
 		$this->layout = null;
+		return $reset_ids;
 	}
 
 	/**
 	 * Update custom button placement from phpBB’s posting flags.
 	 * @throws \Throwable
 	 */
-	protected function reconcile_posting_flags(array $feature_states)
+	protected function reconcile_posting_flags(array $feature_states, array $reset_ids)
 	{
 		$sql = "SELECT DISTINCT b.bbcode_id, b.bbcode_tag, b.display_on_posting
 			FROM " . BBCODES_TABLE . ' b
 			LEFT JOIN ' . $this->toolbar_table . " t ON t.bbcode_id = b.bbcode_id
 			WHERE (b.display_on_posting = 1 AND (t.bbcode_id IS NULL OR t.placement = 'hidden'))
-				OR (b.display_on_posting = 0 AND t.placement IN ('primary', 'more'))
-			ORDER BY b.bbcode_id";
-		$result = $this->db->sql_query($sql);
+				OR (b.display_on_posting = 0 AND t.placement IN ('primary', 'more'))";
+		foreach (array_chunk($reset_ids, 500) as $ids)
+		{
+			$sql .= ' OR ' . $this->db->sql_in_set('b.bbcode_id', $ids);
+		}
+		$result = $this->db->sql_query($sql . ' ORDER BY b.bbcode_id');
 		$changes = $this->db->sql_fetchrowset($result);
 		$this->db->sql_freeresult($result);
 
@@ -478,16 +471,6 @@ class toolbar_repository
 		$order = (int) $this->db->sql_fetchfield('max_order') + 1;
 		$this->db->sql_freeresult($result);
 		return $order;
-	}
-
-	/**
-	 * Change a toolbar key without altering the rest of the row.
-	 */
-	protected function rename_button($key, $target)
-	{
-		$this->db->sql_query('UPDATE ' . $this->toolbar_table . "
-			SET button_key = '" . $this->db->sql_escape($target) . "'
-			WHERE button_key = '" . $this->db->sql_escape($key) . "'");
 	}
 
 	/**
