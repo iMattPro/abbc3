@@ -24,6 +24,28 @@ class uninstall_test extends \phpbb_functional_test_case
 		return ['vse/abbc3'];
 	}
 
+	public function test_disable_confirmation_warns_about_hidden_attachments()
+	{
+		$this->add_lang('acp/extensions');
+		$this->add_lang_ext('vse/abbc3', 'acp_abbc3_disable');
+		$this->login();
+		$this->admin_login();
+
+		$crawler = self::request('GET', 'adm/index.php?i=acp_extensions&mode=main&action=disable_pre&ext_name=vse%2Fabbc3&sid=' . $this->sid);
+		$confirmation = $crawler->filter('#main fieldset p')->text();
+		self::assertStringContainsString(
+			$this->lang('EXTENSION_DISABLE_CONFIRM', 'Advanced [BBCode] Box'),
+			$confirmation
+		);
+		$this->assertContainsLang('ABBC3_DISABLE_WARNING', $confirmation);
+		$this->assertContainsLang('ABBC3_DISABLE_FOR_UPDATE', $confirmation);
+		$this->assertContainsLang('ABBC3_DISABLE_FOR_REMOVAL', $confirmation);
+		self::assertSame(1, $crawler->selectButton($this->lang('EXTENSION_DISABLE'))->count());
+		self::assertSame(1, $crawler->selectButton($this->lang('CANCEL'))->count());
+
+		$this->logout();
+	}
+
 	/**
 	 * Verify that a managed BBCode retains a usable definition after disable and purge.
 	 */

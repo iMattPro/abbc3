@@ -11,6 +11,7 @@
 namespace vse\abbc3\event;
 
 use phpbb\language\language;
+use phpbb\template\template;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 use vse\abbc3\core\acp_manager;
 
@@ -25,17 +26,22 @@ class acp_listener implements EventSubscriberInterface
 	/** @var language */
 	protected $language;
 
+	/** @var template */
+	protected $template;
+
 	/**
 	 * Constructor
 	 *
 	 * @param acp_manager $acp_manager
 	 * @param language $language
+	 * @param template $template
 	 * @access public
 	 */
-	public function __construct(acp_manager $acp_manager, language $language)
+	public function __construct(acp_manager $acp_manager, language $language, template $template)
 	{
 		$this->acp_manager = $acp_manager;
 		$this->language = $language;
+		$this->template = $template;
 	}
 
 	/**
@@ -52,21 +58,8 @@ class acp_listener implements EventSubscriberInterface
 			'core.acp_bbcodes_modify_create_after'	=> 'acp_bbcodes_modify_create_after',
 			'core.acp_bbcodes_delete_after'			=> 'acp_bbcodes_delete_after',
 			'core.acp_bbcodes_edit_add'				=> 'acp_bbcodes_group_select_box',
+			'core.acp_extensions_run_action_after'	=> 'warn_before_disable',
 		];
-	}
-
-	/**
-	 * Supply the group permissions checklist on the BBCode edit page.
-	 *
-	 * @param \phpbb\event\data $event The event object
-	 * @access public
-	 */
-	public function acp_bbcodes_group_select_box($event)
-	{
-		$this->language->add_lang('acp_abbc3', 'vse/abbc3');
-		$bbcode_group = ($event['action'] === 'edit') ? $this->acp_manager->get_bbcode_group_data($event['bbcode_id']) : [];
-
-		$event->update_subarray('tpl_ary', 'ABBC3_BBCODE_GROUPS', $this->acp_manager->bbcode_group_select_options($bbcode_group));
 	}
 
 	/**
@@ -106,5 +99,39 @@ class acp_listener implements EventSubscriberInterface
 	public function acp_bbcodes_delete_after($event)
 	{
 		$this->acp_manager->remove_toolbar_bbcode((int) $event['bbcode_id']);
+	}
+
+	/**
+	 * Supply the group permissions checklist on the BBCode edit page.
+	 *
+	 * @param \phpbb\event\data $event The event object
+	 * @access public
+	 */
+	public function acp_bbcodes_group_select_box($event)
+	{
+		$this->language->add_lang('acp_abbc3', 'vse/abbc3');
+		$bbcode_group = ($event['action'] === 'edit') ? $this->acp_manager->get_bbcode_group_data($event['bbcode_id']) : [];
+
+		$event->update_subarray('tpl_ary', 'ABBC3_BBCODE_GROUPS', $this->acp_manager->bbcode_group_select_options($bbcode_group));
+	}
+
+	/**
+	 * Warn about hidden attachments on ABBC3's disable confirmation.
+	 *
+	 * @param \phpbb\event\data $event The event object
+	 */
+	public function warn_before_disable($event)
+	{
+		if ($event['action'] !== 'disable_pre' || $event['ext_name'] !== 'vse/abbc3' || $event['tpl_name'] !== 'acp_ext_disable')
+		{
+			return;
+		}
+
+		$this->language->add_lang('acp_abbc3_disable', 'vse/abbc3');
+		$this->template->append_var('CONFIRM_MESSAGE',
+			'<br><br><strong>' . $this->language->lang('ABBC3_DISABLE_WARNING') . '</strong><br><br>'
+			. $this->language->lang('ABBC3_DISABLE_FOR_UPDATE') . '<br><br>'
+			. $this->language->lang('ABBC3_DISABLE_FOR_REMOVAL')
+		);
 	}
 }

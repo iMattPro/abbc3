@@ -81,6 +81,7 @@ services:
         arguments:
             - '@vse.abbc3.acp_manager'
             - '@language'
+            - '@template'
         tags:
             - { name: event.listener }
 

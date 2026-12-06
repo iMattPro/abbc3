@@ -21,6 +21,9 @@ class acp_listener_base extends \phpbb_test_case
 	/** @var \phpbb\language\language|\PHPUnit\Framework\MockObject\MockObject */
 	protected $language;
 
+	/** @var \phpbb\template\template|\PHPUnit\Framework\MockObject\MockObject */
+	protected $template;
+
 	/**
 	 * Set the acp_listener object
 	 */
@@ -28,6 +31,7 @@ class acp_listener_base extends \phpbb_test_case
 	{
 		$this->acp_manager = $this->createMock('\vse\abbc3\core\acp_manager');
 		$this->language = $this->createMock('\phpbb\language\language');
-		$this->listener = new \vse\abbc3\event\acp_listener($this->acp_manager, $this->language);
+		$this->template = $this->createMock('\phpbb\template\template');
+		$this->listener = new \vse\abbc3\event\acp_listener($this->acp_manager, $this->language, $this->template);
 	}
 }

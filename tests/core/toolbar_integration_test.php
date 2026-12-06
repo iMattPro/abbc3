@@ -291,7 +291,7 @@ class toolbar_integration_test extends acp_base
 
 	public function test_acp_custom_bbcode_events_persist_groups_and_placement()
 	{
-		$listener = new acp_listener(new acp_manager($this->db, $this->group_helper, $this->request, $this->repository), $this->lang);
+		$listener = new acp_listener(new acp_manager($this->db, $this->group_helper, $this->request, $this->repository), $this->lang, $this->template);
 		$this->dispatcher->addSubscriber($listener);
 		$this->request->overwrite('bbcode_group', ['2', '2', '3']);
 		$this->dispatcher->trigger_event('core.acp_bbcodes_modify_create_after', [
