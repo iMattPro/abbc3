@@ -577,6 +577,7 @@ form#abbc3_settings .abbc3-font-picker ul[hidden] {
 }
 
 form#abbc3_settings .abbc3-setting-row .abbc3-integration-status {
+	color: #b00;
 	margin: 0;
 	font-weight: bold;
 }
