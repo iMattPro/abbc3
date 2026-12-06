@@ -1,6 +1,6 @@
 # Changelog
 
-## 3.4.0 - Unreleased
+## 3.4.0 - 2026-12-06
 
 ### Toolbar and ACP
 
