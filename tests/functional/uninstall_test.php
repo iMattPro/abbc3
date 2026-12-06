@@ -34,7 +34,7 @@ class uninstall_test extends \phpbb_functional_test_case
 		$crawler = self::request('GET', 'adm/index.php?i=acp_extensions&mode=main&action=disable_pre&ext_name=vse%2Fabbc3&sid=' . $this->sid);
 		$confirmation = $crawler->filter('#main fieldset p')->text();
 		self::assertStringContainsString(
-			$this->lang('EXTENSION_DISABLE_CONFIRM', 'Advanced [BBCode] Box'),
+			$this->lang('EXTENSION_DISABLE_CONFIRM', 'Advanced BBCode Box'),
 			$confirmation
 		);
 		$this->assertContainsLang('ABBC3_DISABLE_WARNING', $confirmation);
