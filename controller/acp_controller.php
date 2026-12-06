@@ -233,7 +233,6 @@ class acp_controller
 	 *
 	 * @return void
 	 * @throws \RuntimeException If the name or value is invalid
-	 * @throws \Throwable If synchronizing Pipe Tables visibility fails
 	 */
 	protected function save_setting()
 	{
@@ -310,6 +309,8 @@ class acp_controller
 	 * Save the Google fonts setting.
 	 * - Normalize and validate all submitted font names.
 	 * - Preserve the previous setting if any font cannot be validated.
+	 *
+	 * @return void
 	 */
 	protected function save_google_fonts()
 	{

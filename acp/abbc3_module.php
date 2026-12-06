@@ -24,6 +24,7 @@ class abbc3_module
 	/**
 	 * Run the ACP controller and send its notices and warnings through phpBB.
 	 *
+	 * @return void
 	 * @throws \Throwable If the controller fails unexpectedly
 	 */
 	public function main()

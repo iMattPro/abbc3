@@ -21,6 +21,7 @@ class bbcodes_config
 	 * Configure s9e Auto Video plugin
 	 *
 	 * @param Configurator $configurator
+	 * @return void
 	 * @access public
 	 */
 	public function auto_video(Configurator $configurator)
@@ -45,6 +46,7 @@ class bbcodes_config
 	 * Configure s9e Pipes table plugin
 	 *
 	 * @param Configurator $configurator
+	 * @return void
 	 * @access public
 	 */
 	public function pipes(Configurator $configurator)
@@ -69,6 +71,7 @@ class bbcodes_config
 	 * Keep BBVideo distinct for group checks and send allowed tags to Media Embed.
 	 *
 	 * @param Configurator $configurator
+	 * @return void
 	 * @access public
 	 */
 	public function bbvideo(Configurator $configurator)

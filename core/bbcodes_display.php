@@ -157,6 +157,10 @@ class bbcodes_display
 
 	/**
 	 * Suppress attachments when phpBB would append hidden files to a guest feed item.
+	 *
+	 * @param array $row Feed item data
+	 * @param string $text_key Row key containing the parsed post text
+	 * @return array Feed item data with attachment fields adjusted when needed
 	 */
 	public function filter_feed_attachments(array $row, $text_key): array
 	{
@@ -173,6 +177,9 @@ class bbcodes_display
 
 	/**
 	 * Find attachment indexes referenced inside [hidden] with no visible reference.
+	 *
+	 * @param string $text Parsed TextFormatter markup
+	 * @return string[] Index values with hidden references only
 	 */
 	protected function hidden_attachment_indexes(string $text): array
 	{
@@ -211,6 +218,7 @@ class bbcodes_display
 	 * @param string $text Post text
 	 * @param string $uid Post BBCode UID used to match legacy tags
 	 * @param string|null $replacement Replacement text, or null to remove hidden content
+	 * @return string Redacted post text, or an empty string if redaction fails
 	 */
 	protected function redact_hidden_text(string $text, string $uid, $replacement): string
 	{
@@ -366,6 +374,7 @@ class bbcodes_display
 	/**
 	 * Load this user's group memberships if it's not cached already
 	 *
+	 * @return void
 	 * @access protected
 	 */
 	protected function load_memberships()

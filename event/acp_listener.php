@@ -66,6 +66,7 @@ class acp_listener implements EventSubscriberInterface
 	 * Carry the selected BBCode groups through phpBB’s unsafe-template confirmation.
 	 *
 	 * @param \phpbb\event\data $event The event object
+	 * @return void
 	 * @access public
 	 */
 	public function acp_bbcodes_modify_create($event)
@@ -105,6 +106,7 @@ class acp_listener implements EventSubscriberInterface
 	 * Supply the group permissions checklist on the BBCode edit page.
 	 *
 	 * @param \phpbb\event\data $event The event object
+	 * @return void
 	 * @access public
 	 */
 	public function acp_bbcodes_group_select_box($event)
@@ -119,6 +121,7 @@ class acp_listener implements EventSubscriberInterface
 	 * Warn about hidden attachments on ABBC3's disable confirmation.
 	 *
 	 * @param \phpbb\event\data $event The event object
+	 * @return void
 	 */
 	public function warn_before_disable($event)
 	{

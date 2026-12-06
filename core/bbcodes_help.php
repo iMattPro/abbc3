@@ -55,6 +55,8 @@ class bbcodes_help
 
 	/**
 	 * Generate BBCode help FAQ for ABBC3's custom BBCodes
+	 *
+	 * @return void
 	 */
 	public function faq()
 	{

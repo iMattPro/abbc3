@@ -10,11 +10,17 @@ namespace vse\abbc3\migrations;
 
 class v340_m24_pipes_action extends \phpbb\db\migration\migration
 {
+	/**
+	 * {@inheritdoc}
+	 */
 	public static function depends_on()
 	{
 		return ['\vse\abbc3\migrations\v340_m23_toolbar_integrity'];
 	}
 
+	/**
+	 * {@inheritdoc}
+	 */
 	public function update_data()
 	{
 		return [
@@ -24,6 +30,8 @@ class v340_m24_pipes_action extends \phpbb\db\migration\migration
 
 	/**
 	 * Preserve the bundled Pipes button's layout and remove its BBCode definition.
+	 *
+	 * @return void
 	 * @throws \Throwable
 	 */
 	public function convert_pipes()

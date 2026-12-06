@@ -227,6 +227,8 @@ class toolbar_repository
 	/**
 	 * Remove entries whose BBCode ID and normalized tag no longer match.
 	 * Return the IDs of current BBCodes that need a new button.
+	 *
+	 * @return int[] IDs of current BBCodes whose stale entries were removed and need a new button
 	 */
 	protected function discard_stale_buttons(): array
 	{
@@ -268,6 +270,10 @@ class toolbar_repository
 
 	/**
 	 * Update custom button placement from phpBB’s posting flags.
+	 *
+	 * @param array $feature_states Enabled flags keyed by normalized BBCode tag
+	 * @param int[] $reset_ids IDs that require new button entries
+	 * @return void
 	 * @throws \Throwable
 	 */
 	protected function reconcile_posting_flags(array $feature_states, array $reset_ids)
@@ -354,6 +360,7 @@ class toolbar_repository
 	 * Load toolbar rows in key order so duplicate selection follows database collation.
 	 *
 	 * @param int|null $bbcode_id BBCode ID, or null to load all rows
+	 * @return array Toolbar rows keyed by button key
 	 */
 	protected function load_button_rows($bbcode_id = null): array
 	{
@@ -375,6 +382,12 @@ class toolbar_repository
 	/**
 	 * Synchronize one BBCode using the supplied rows and append position.
 	 *
+	 * @param int $bbcode_id Custom BBCode ID
+	 * @param string $tag Normalized BBCode tag
+	 * @param bool $display Whether the button should be visible
+	 * @param array $rows Existing toolbar rows for this BBCode, keyed by button key
+	 * @param callable $next_order Computes an append position from the placement and duplicate rows
+	 * @return array The synchronized toolbar row
 	 * @throws \Throwable
 	 */
 	protected function write_bbcode_button(int $bbcode_id, string $tag, bool $display, array $rows, callable $next_order): array

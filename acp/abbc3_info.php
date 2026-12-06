@@ -12,6 +12,11 @@ namespace vse\abbc3\acp;
 
 class abbc3_info
 {
+	/**
+	 * Get the metadata used to register the ABBC3 settings module.
+	 *
+	 * @return array ACP module metadata
+	 */
 	public function module()
 	{
 		return [

@@ -141,6 +141,9 @@ class listener implements EventSubscriberInterface
 
 	/**
 	 * Check whether core needs the attachment ordering workaround (PHPBB-17662).
+	 *
+	 * @param string $version phpBB version
+	 * @return bool Whether to apply the attachment ordering workaround
 	 */
 	protected static function needs_attachment_sorting(string $version): bool
 	{
@@ -152,6 +155,7 @@ class listener implements EventSubscriberInterface
 	 * Load common files during user setup
 	 *
 	 * @param \phpbb\event\data $event The event object
+	 * @return void
 	 * @access public
 	 */
 	public function load_language_on_setup($event)
@@ -168,6 +172,7 @@ class listener implements EventSubscriberInterface
 	 * Load Google fonts data
 	 * For injecting Google Font names into the template
 	 *
+	 * @return void
 	 * @access public
 	 */
 	public function load_google_fonts()
@@ -185,6 +190,7 @@ class listener implements EventSubscriberInterface
 	 * Order phpBB’s custom BBCode query by BBCode ID.
 	 *
 	 * @param \phpbb\event\data $event The event object
+	 * @return void
 	 * @access public
 	 */
 	public function custom_bbcode_modify_sql($event)
@@ -195,6 +201,7 @@ class listener implements EventSubscriberInterface
 	/**
 	 * Assign the posting toolbar, font choices, and wizard URLs to the template.
 	 *
+	 * @return void
 	 * @access public
 	 */
 	public function setup_custom_bbcodes()
@@ -249,6 +256,7 @@ class listener implements EventSubscriberInterface
 	 * Update phpBB’s button data and register available custom buttons in the editor.
 	 *
 	 * @param \phpbb\event\data $event The event object
+	 * @return void
 	 * @access public
 	 */
 	public function display_custom_bbcodes($event)
@@ -341,6 +349,7 @@ class listener implements EventSubscriberInterface
 	 * Allow custom BBCodes based on user's group memberships
 	 *
 	 * @param \phpbb\event\data $event The event object
+	 * @return void
 	 * @access public
 	 */
 	public function allow_custom_bbcodes($event)
@@ -357,6 +366,7 @@ class listener implements EventSubscriberInterface
 	 * Configure TextFormatter powered PlugIns and BBCodes
 	 *
 	 * @param \phpbb\event\data $event The event object
+	 * @return void
 	 * @access public
 	 */
 	public function configure_bbcodes($event)
@@ -375,6 +385,7 @@ class listener implements EventSubscriberInterface
 	 * sets the register and login with redirect URLs.
 	 *
 	 * @param \phpbb\event\data $event The event object
+	 * @return void
 	 * @access public
 	 */
 	public function set_hidden_bbcode_params($event)
@@ -409,6 +420,7 @@ class listener implements EventSubscriberInterface
 	 * Filter attachments before phpBB renders the feed item.
 	 *
 	 * @param \phpbb\event\data $event The event object
+	 * @return void
 	 */
 	public function filter_feed_attachments($event): void
 	{
@@ -462,6 +474,7 @@ class listener implements EventSubscriberInterface
 	 * Keep inline attachment indexes aligned with viewtopic.
 	 *
 	 * @param \phpbb\event\data $event The event object
+	 * @return void
 	 * @access public
 	 */
 	public function sort_attachments($event)
@@ -488,6 +501,7 @@ class listener implements EventSubscriberInterface
 	 * Give the review row access to its remaining attachments after phpBB resolves inline indexes.
 	 *
 	 * @param \phpbb\event\data $event The event object
+	 * @return void
 	 */
 	public function prepare_topic_review_attachments($event)
 	{
@@ -518,6 +532,7 @@ class listener implements EventSubscriberInterface
 	 * Filter the detached list before phpBB appends it to the review row.
 	 *
 	 * @param \phpbb\event\data $event The event object
+	 * @return void
 	 */
 	public function remove_hidden_review_attachments($event)
 	{
@@ -538,6 +553,7 @@ class listener implements EventSubscriberInterface
 	 * Remove hidden inline attachments left behind as detached attachments.
 	 *
 	 * @param \phpbb\event\data $event The event object
+	 * @return void
 	 * @access public
 	 */
 	public function remove_hidden_attachments($event)
@@ -556,6 +572,7 @@ class listener implements EventSubscriberInterface
 	 * Add ABBC3 BBCodes to the BBCode FAQ after the HELP_BBCODE_BLOCK_OTHERS block
 	 *
 	 * @param \phpbb\event\data $event The event object
+	 * @return void
 	 * @access public
 	 */
 	public function add_bbcode_faq($event)
@@ -570,6 +587,7 @@ class listener implements EventSubscriberInterface
 	 * If Quick Reply allowed, set our quick_reply property.
 	 * Added a compatibility check for Quick Reply Reloaded (qr_bbcode).
 	 *
+	 * @return void
 	 * @access public
 	 */
 	public function set_quick_reply()
@@ -581,6 +599,7 @@ class listener implements EventSubscriberInterface
 	 * Add BBCodes to Quick Reply.
 	 *
 	 * @param \phpbb\event\data $event The event object
+	 * @return void
 	 * @access public
 	 */
 	public function add_to_quickreply($event)

@@ -56,6 +56,7 @@ class bbcodes_installer
 	 * Installs bbcodes, used by migrations to perform add/updates
 	 *
 	 * @param array $bbcodes Array of bbcodes to install
+	 * @return void
 	 * @access public
 	 */
 	public function install_bbcodes(array $bbcodes)
@@ -78,6 +79,7 @@ class bbcodes_installer
 	 * Deletes bbcodes, used by migrations to perform add/updates.
 	 *
 	 * @param array $bbcodes Array of bbcodes to delete
+	 * @return void
 	 * @access public
 	 */
 	public function delete_bbcodes(array $bbcodes)
@@ -151,8 +153,8 @@ class bbcodes_installer
 	 *
 	 * @param string $bbcode_name Name of bbcode
 	 * @param string $bbcode_tag  Tag name of bbcode
-	 * @return string|false Existing bbcode identifier or false if not found
-	 * @access protected
+	 * @return int|string|false Existing BBCode ID, or false if the definition was not found
+	 * @access public
 	 */
 	public function bbcode_exists($bbcode_name, $bbcode_tag)
 	{
@@ -172,6 +174,7 @@ class bbcodes_installer
 	 *
 	 * @param int $bbcode_id bbcode identifier
 	 * @param array $bbcode_data bbcode data
+	 * @return void
 	 * @access protected
 	 */
 	protected function update_bbcode($bbcode_id, array $bbcode_data)
@@ -186,6 +189,7 @@ class bbcodes_installer
 	 * Add new bbcode
 	 *
 	 * @param array $bbcode_data New bbcode data
+	 * @return void
 	 * @access protected
 	 */
 	protected function add_bbcode(array $bbcode_data)
