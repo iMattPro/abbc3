@@ -352,13 +352,15 @@ class toolbar_repository
 
 	/**
 	 * Load toolbar rows in key order so duplicate selection follows database collation.
+	 *
+	 * @param int|null $bbcode_id BBCode ID, or null to load all rows
 	 */
-	protected function load_button_rows(?int $bbcode_id = null): array
+	protected function load_button_rows($bbcode_id = null): array
 	{
 		$sql = 'SELECT * FROM ' . $this->toolbar_table;
 		if ($bbcode_id !== null)
 		{
-			$sql .= ' WHERE bbcode_id = ' . $bbcode_id;
+			$sql .= ' WHERE bbcode_id = ' . (int) $bbcode_id;
 		}
 		$result = $this->db->sql_query($sql . ' ORDER BY button_key');
 		$rows = [];
@@ -372,6 +374,7 @@ class toolbar_repository
 
 	/**
 	 * Synchronize one BBCode using the supplied rows and append position.
+	 *
 	 * @throws \Throwable
 	 */
 	protected function write_bbcode_button(int $bbcode_id, string $tag, bool $display, array $rows, callable $next_order): array

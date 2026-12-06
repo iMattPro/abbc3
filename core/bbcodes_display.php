@@ -64,7 +64,7 @@ class bbcodes_display
 	 * @param toolbar_repository|null $toolbar_repository Toolbar layout and group rules
 	 * @access public
 	 */
-	public function __construct(auth $auth, config $config, driver_interface $db, manager $extension_manager, user $user, toolbar_repository $toolbar_repository = null)
+	public function __construct(auth $auth, config $config, driver_interface $db, manager $extension_manager, user $user, $toolbar_repository = null)
 	{
 		$this->auth = $auth;
 		$this->config = $config;
@@ -209,8 +209,12 @@ class bbcodes_display
 
 	/**
 	 * Remove hidden content, optionally keeping the login notice in rendered results.
+	 *
+	 * @param string $text Post text
+	 * @param string $uid Post BBCode UID used to match legacy tags
+	 * @param string|null $replacement Replacement text, or null to remove hidden content
 	 */
-	protected function redact_hidden_text(string $text, string $uid, ?string $replacement): string
+	protected function redact_hidden_text(string $text, string $uid, $replacement): string
 	{
 		if (preg_match('#^<[rt][ >]#', $text))
 		{

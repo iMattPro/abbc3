@@ -77,7 +77,7 @@ class acp_controller
 	 * @param toolbar_repository|null $toolbar_repository
 	 * @param toolbar_registry|null $toolbar_registry
 	 */
-	public function __construct(cache $cache, config $config, db_text $db_text, ext_manager $ext_manager, language $language, request $request, template $template, $parser_key, $renderer_key, toolbar_repository $toolbar_repository = null, toolbar_registry $toolbar_registry = null)
+	public function __construct(cache $cache, config $config, db_text $db_text, ext_manager $ext_manager, language $language, request $request, template $template, $parser_key, $renderer_key, $toolbar_repository = null, $toolbar_registry = null)
 	{
 		$this->cache = $cache;
 		$this->config = $config;
