@@ -74,10 +74,10 @@ class acp_controller
 	 * @param template $template
 	 * @param string $parser_key TextFormatter parser cache key
 	 * @param string $renderer_key TextFormatter renderer cache key
-	 * @param toolbar_repository|null $toolbar_repository
-	 * @param toolbar_registry|null $toolbar_registry
+	 * @param toolbar_repository $toolbar_repository Toolbar layout storage
+	 * @param toolbar_registry $toolbar_registry Toolbar buttons for the ACP
 	 */
-	public function __construct(cache $cache, config $config, db_text $db_text, ext_manager $ext_manager, language $language, request $request, template $template, $parser_key, $renderer_key, $toolbar_repository = null, $toolbar_registry = null)
+	public function __construct(cache $cache, config $config, db_text $db_text, ext_manager $ext_manager, language $language, request $request, template $template, $parser_key, $renderer_key, toolbar_repository $toolbar_repository, toolbar_registry $toolbar_registry)
 	{
 		$this->cache = $cache;
 		$this->config = $config;
@@ -128,7 +128,7 @@ class acp_controller
 	protected function display_settings()
 	{
 		$icon_data = toolbar_icons::discover($this->ext_manager);
-		$toolbar = $this->toolbar_registry ? $this->toolbar_registry->get_admin_buttons() : [];
+		$toolbar = $this->toolbar_registry->get_admin_buttons();
 		$media_embed_enabled = $this->ext_manager->is_enabled('phpbb/mediaembed');
 		$toolbar_capabilities = [
 			'media' => $media_embed_enabled && !empty($this->config['media_embed_bbcode']),
@@ -277,15 +277,11 @@ class acp_controller
 	 * Save the submitted toolbar layout and icons.
 	 *
 	 * @return void
+	 * @throws \RuntimeException If the submitted layout no longer matches the current button list
 	 * @throws \Throwable If saving the toolbar layout fails
 	 */
 	protected function save_toolbar()
 	{
-		if (!$this->toolbar_repository)
-		{
-			return;
-		}
-
 		$placements = [];
 		foreach (['primary', 'more', 'hidden'] as $placement)
 		{

@@ -37,10 +37,10 @@ class acp_manager
 	 * @param driver_interface        $db
 	 * @param helper                  $group_helper
 	 * @param request                 $request
-	 * @param toolbar_repository|null $toolbar_repository Toolbar and group assignment repository
+	 * @param toolbar_repository $toolbar_repository Toolbar and group assignment repository
 	 * @access public
 	 */
-	public function __construct(driver_interface $db, helper $group_helper, request $request, $toolbar_repository = null)
+	public function __construct(driver_interface $db, helper $group_helper, request $request, toolbar_repository $toolbar_repository)
 	{
 		$this->db = $db;
 		$this->group_helper = $group_helper;

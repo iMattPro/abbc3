@@ -81,10 +81,10 @@ class listener implements EventSubscriberInterface
 	 * @param user $user
 	 * @param string $phpbb_root_path
 	 * @param string $phpEx
-	 * @param toolbar_registry|null $toolbar_registry Toolbar button registry
+	 * @param toolbar_registry $toolbar_registry Toolbar button registry
 	 * @access public
 	 */
-	public function __construct(bbcodes_config $bbcodes_config, bbcodes_display $bbcodes_display, bbcodes_help $bbcodes_help, config $config, db_text $db_text, helper $helper, language $language, template $template, user $user, $phpbb_root_path, $phpEx, $toolbar_registry = null)
+	public function __construct(bbcodes_config $bbcodes_config, bbcodes_display $bbcodes_display, bbcodes_help $bbcodes_help, config $config, db_text $db_text, helper $helper, language $language, template $template, user $user, $phpbb_root_path, $phpEx, toolbar_registry $toolbar_registry)
 	{
 		$this->bbcodes_config = $bbcodes_config;
 		$this->bbcodes_display = $bbcodes_display;
@@ -199,7 +199,7 @@ class listener implements EventSubscriberInterface
 	 */
 	public function setup_custom_bbcodes()
 	{
-		$toolbar = $this->toolbar_registry ? $this->toolbar_registry->get_editor_buttons() : ['primary' => [], 'more' => []];
+		$toolbar = $this->toolbar_registry->get_editor_buttons();
 		$fonts = ext::ABBC3_BBCODE_FONTS;
 		$google_fonts = $this->config['allow_cdn'] ? $this->get_google_fonts() : [];
 		if ($google_fonts)
@@ -260,7 +260,7 @@ class listener implements EventSubscriberInterface
 
 		$custom = $this->bbcodes_display->display_custom_bbcodes($event['custom_tags'], $event['row']);
 		$event['custom_tags'] = $custom;
-		if ($this->toolbar_registry && !empty($custom['S_CUSTOM_BBCODE_ALLOWED']))
+		if (!empty($custom['S_CUSTOM_BBCODE_ALLOWED']))
 		{
 			$name = strtolower(rtrim($event['row']['bbcode_tag'], '='));
 			$type = $name === 'font' ? 'font' : 'button';

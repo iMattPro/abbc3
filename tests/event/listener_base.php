@@ -96,6 +96,8 @@ class listener_base extends \phpbb_test_case
 	 */
 	protected function set_listener()
 	{
+		$repository = $this->createMock(\vse\abbc3\core\toolbar_repository::class);
+		$repository->method('get_layout')->willReturn([]);
 		$this->listener = new \vse\abbc3\event\listener(
 			$this->bbcodes_config,
 			$this->bbcodes_display,
@@ -107,7 +109,8 @@ class listener_base extends \phpbb_test_case
 			$this->template,
 			$this->user,
 			$this->phpbb_root_path,
-			$this->php_ext
+			$this->php_ext,
+			new \vse\abbc3\core\toolbar_registry($repository)
 		);
 	}
 }

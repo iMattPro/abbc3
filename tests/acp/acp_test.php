@@ -12,6 +12,8 @@ namespace vse\abbc3\controller;
 
 use PHPUnit\Framework\MockObject\MockObject;
 use Symfony\Component\DependencyInjection\ContainerInterface;
+use vse\abbc3\core\toolbar_registry;
+use vse\abbc3\core\toolbar_repository;
 
 require_once __DIR__ . '/../../../../../includes/functions_acp.php';
 
@@ -34,6 +36,9 @@ class acp_test extends \phpbb_database_test_case
 
 	/** @var \vse\abbc3\controller\acp_controller */
 	protected $acp_controller;
+
+	/** @var toolbar_registry|MockObject */
+	protected $toolbar_registry;
 
 	/** @var ContainerInterface|MockObject */
 	protected $container;
@@ -100,7 +105,9 @@ class acp_test extends \phpbb_database_test_case
 		$this->template = $this->createMock('\phpbb\template\template');
 		$this->ext_manager = new \phpbb_mock_extension_manager($phpbb_root_path);
 		$this->container = $phpbb_container = $this->createMock('\Symfony\Component\DependencyInjection\ContainerInterface');
-		$this->acp_controller = new \vse\abbc3\controller\acp_controller($this->cache, $this->config, $this->config_text, $this->ext_manager, $this->lang, $this->request, $this->template, '', '');
+		$this->toolbar_registry = $this->createMock(toolbar_registry::class);
+		$this->toolbar_registry->method('get_admin_buttons')->willReturn([]);
+		$this->acp_controller = new \vse\abbc3\controller\acp_controller($this->cache, $this->config, $this->config_text, $this->ext_manager, $this->lang, $this->request, $this->template, '', '', $this->createMock(toolbar_repository::class), $this->toolbar_registry);
 
 		// Used in build_select function
 		$user = new \phpbb_mock_user();
@@ -204,7 +211,7 @@ class acp_test extends \phpbb_database_test_case
 		);
 		$manager = $this->createMock(\phpbb\extension\manager::class);
 		$manager->method('get_finder')->willReturn($finder);
-		$controller = new acp_controller($this->cache, $this->config, $this->config_text, $manager, $this->lang, $this->request, $this->template, '', '');
+		$controller = new acp_controller($this->cache, $this->config, $this->config_text, $manager, $this->lang, $this->request, $this->template, '', '', $this->createMock(toolbar_repository::class), $this->toolbar_registry);
 
 		$expected = [
 			'S_ABBC3_PIPES'			=> $this->config['abbc3_pipes'],
@@ -342,7 +349,7 @@ class acp_test extends \phpbb_database_test_case
 			['setting_name', '', false, \phpbb\request\request_interface::REQUEST, 'abbc3_pipes'],
 			['setting_value', 0, false, \phpbb\request\request_interface::REQUEST, 0],
 		]);
-		$controller = new \vse\abbc3\controller\acp_controller($this->cache, $this->config, $this->config_text, $this->ext_manager, $this->lang, $this->request, $this->template, '', '', $repository);
+		$controller = new \vse\abbc3\controller\acp_controller($this->cache, $this->config, $this->config_text, $this->ext_manager, $this->lang, $this->request, $this->template, '', '', $repository, $this->toolbar_registry);
 
 		try
 		{
@@ -380,7 +387,7 @@ class acp_test extends \phpbb_database_test_case
 			['toolbar_icon', ['' => ''], false, \phpbb\request\request_interface::REQUEST, $icons],
 			['toolbar_font_icon', ['' => ''], false, \phpbb\request\request_interface::REQUEST, $font_icons],
 		]);
-		$controller = new \vse\abbc3\controller\acp_controller($this->cache, $this->config, $this->config_text, $this->ext_manager, $this->lang, $this->request, $this->template, '', '', $repository);
+		$controller = new \vse\abbc3\controller\acp_controller($this->cache, $this->config, $this->config_text, $this->ext_manager, $this->lang, $this->request, $this->template, '', '', $repository, $this->toolbar_registry);
 
 		try
 		{

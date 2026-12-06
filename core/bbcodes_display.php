@@ -61,10 +61,10 @@ class bbcodes_display
 	 * @param driver_interface        $db                 Database connection
 	 * @param manager                 $extension_manager  Extension manager object
 	 * @param user                    $user               User object
-	 * @param toolbar_repository|null $toolbar_repository Toolbar layout and group rules
+	 * @param toolbar_repository $toolbar_repository Toolbar layout and group rules
 	 * @access public
 	 */
-	public function __construct(auth $auth, config $config, driver_interface $db, manager $extension_manager, user $user, $toolbar_repository = null)
+	public function __construct(auth $auth, config $config, driver_interface $db, manager $extension_manager, user $user, toolbar_repository $toolbar_repository)
 	{
 		$this->auth = $auth;
 		$this->config = $config;
@@ -84,9 +84,7 @@ class bbcodes_display
 	 */
 	public function display_custom_bbcodes($custom_tags, $row)
 	{
-		$groups = $this->toolbar_repository
-			? $this->toolbar_repository->get_group_ids((int) $row['bbcode_id'])
-			: ($row['bbcode_group'] ?? []);
+		$groups = $this->toolbar_repository->get_group_ids((int) $row['bbcode_id']);
 		$custom_tags['S_CUSTOM_BBCODE_ALLOWED'] = !$groups || $this->user_in_bbcode_group($groups);
 		$tag = rtrim($row['bbcode_tag'], '=');
 		$match = $row['bbcode_match'] ?? '';
@@ -106,7 +104,7 @@ class bbcodes_display
 	 */
 	public function allow_custom_bbcodes(parser $service)
 	{
-		$rules = $this->toolbar_repository ? $this->toolbar_repository->get_all_group_rules() : [];
+		$rules = $this->toolbar_repository->get_all_group_rules();
 		foreach ($rules as $bbcode_name => $groups)
 		{
 			if (!$this->user_in_bbcode_group($groups))
@@ -340,11 +338,6 @@ class bbcodes_display
 	 */
 	public function user_can_use_bbcode($bbcode_id)
 	{
-		if (!$this->toolbar_repository)
-		{
-			return true;
-		}
-
 		return $this->user_in_bbcode_group($this->toolbar_repository->get_group_ids($bbcode_id));
 	}
 

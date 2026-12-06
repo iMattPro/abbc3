@@ -65,8 +65,9 @@ class bbcodes_test extends \phpbb_database_test_case
 	 * @param \vse\abbc3\core\toolbar_repository|null $repository Optional toolbar repository
 	 * @return \vse\abbc3\core\bbcodes_display BBCode display service
 	 */
-	protected function bbcodes_manager(\vse\abbc3\core\toolbar_repository $repository = null)
+	protected function bbcodes_manager(?toolbar_repository $repository = null)
 	{
+		$repository = $repository ?? $this->createMock(toolbar_repository::class);
 		return new \vse\abbc3\core\bbcodes_display($this->auth, $this->config, $this->db, $this->ext_manager, $this->user, $repository);
 	}
 
@@ -76,17 +77,17 @@ class bbcodes_test extends \phpbb_database_test_case
 			1 => [
 				'bbcode_tag'	=> 'sup',
 				'bbcode_id'		=> 1,
-				'bbcode_group'	=> '',
+				'group_ids'		=> [],
 			],
 			2 => [
 				'bbcode_tag'	=> 'sub',
 				'bbcode_id'		=> 2,
-				'bbcode_group'	=> '2',
+				'group_ids'		=> [2],
 			],
 			3 => [
 				'bbcode_tag'	=> 'mod',
 				'bbcode_id'		=> 3,
-				'bbcode_group'	=> '3,4,5',
+				'group_ids'		=> [3, 4, 5],
 			],
 		];
 	}
@@ -127,7 +128,7 @@ class bbcodes_test extends \phpbb_database_test_case
 	{
 		$repository = $this->createMock(\vse\abbc3\core\toolbar_repository::class);
 		$repository->method('get_all_group_rules')->willReturn([
-			$data['bbcode_tag'] => array_map('intval', array_filter(explode(',', $data['bbcode_group']))),
+			$data['bbcode_tag'] => $data['group_ids'],
 		]);
 
 		/** @var \phpbb\textformatter\s9e\parser|\PHPUnit\Framework\MockObject\MockObject $service */
@@ -206,7 +207,11 @@ class bbcodes_test extends \phpbb_database_test_case
 	{
 		$this->user->data['user_id'] = $user_id;
 
-		$bbcodes_manager = $this->bbcodes_manager();
+		$repository = $this->createMock(toolbar_repository::class);
+		$repository->method('get_group_ids')->willReturnMap(array_map(static function ($row) {
+			return [$row['bbcode_id'], $row['group_ids']];
+		}, $data));
+		$bbcodes_manager = $this->bbcodes_manager($repository);
 
 		$custom_tags = [];
 

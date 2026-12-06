@@ -270,7 +270,7 @@ class toolbar_integration_test extends acp_base
 		$manager = $this->createMock(manager::class);
 		$manager->method('is_enabled')->with('phpbb/mediaembed')->willReturn($mediaembed_enabled);
 		$manager->method('get_finder')->willReturn($this->manager->get_finder());
-		$this->controller($this->repository, $manager)->handle();
+		$this->controller($manager)->handle();
 
 		$rows = $this->context->get_data_ref()['toolbar_primary'];
 		self::assertSame(['core:bold', $media, 'action:pipes'], array_column($rows, 'KEY'));
@@ -323,7 +323,7 @@ class toolbar_integration_test extends acp_base
 			['bbcode:font' => 'custom-font'],
 			['bbcode:highlight' => 'fa-star']
 		);
-		$this->controller($this->repository)->handle();
+		$this->controller()->handle();
 
 		self::assertTrue($this->lang->is_set('BBCODE_B_HELP'));
 		$blocks = $this->context->get_data_ref();
@@ -410,20 +410,19 @@ class toolbar_integration_test extends acp_base
 	public function acp_submissions()
 	{
 		return [
-			'valid icon choice' => ['setting', ['setting_name' => 'abbc3_icons_type', 'setting_value' => 'svg'], true, true, E_USER_NOTICE, 'svg', 'more'],
-			'invalid icon choice' => ['setting', ['setting_name' => 'abbc3_icons_type', 'setting_value' => 'jpg'], true, true, E_USER_WARNING, 'png', 'more'],
-			'invalid form token' => ['setting', ['setting_name' => 'abbc3_icons_type', 'setting_value' => 'svg'], false, true, E_USER_WARNING, 'png', 'more'],
-			'toolbar placement' => ['toolbar', ['toolbar_primary' => ['bbcode:font']], true, true, E_USER_NOTICE, 'png', 'primary'],
-			'stale toolbar requires reload' => ['toolbar', ['toolbar_hidden' => ['bbcode:old_font']], true, true, E_USER_WARNING, 'png', 'more', 'ABBC3_TOOLBAR_RELOAD'],
-			'toolbar storage unavailable' => ['toolbar', ['toolbar_primary' => ['bbcode:font']], true, false, E_USER_NOTICE, 'png', 'more'],
+			'valid icon choice' => ['setting', ['setting_name' => 'abbc3_icons_type', 'setting_value' => 'svg'], true, E_USER_NOTICE, 'svg', 'more'],
+			'invalid icon choice' => ['setting', ['setting_name' => 'abbc3_icons_type', 'setting_value' => 'jpg'], true, E_USER_WARNING, 'png', 'more'],
+			'invalid form token' => ['setting', ['setting_name' => 'abbc3_icons_type', 'setting_value' => 'svg'], false, E_USER_WARNING, 'png', 'more'],
+			'toolbar placement' => ['toolbar', ['toolbar_primary' => ['bbcode:font']], true, E_USER_NOTICE, 'png', 'primary'],
+			'stale toolbar requires reload' => ['toolbar', ['toolbar_hidden' => ['bbcode:old_font']], true, E_USER_WARNING, 'png', 'more', 'ABBC3_TOOLBAR_RELOAD'],
 		];
 	}
 
 	/** @dataProvider acp_submissions */
-	public function test_acp_submission_changes_only_allowed_settings($scope, array $input, $valid_token, $has_repository, $status, $icon_type, $placement, $message = null)
+	public function test_acp_submission_changes_only_allowed_settings($scope, array $input, $valid_token, $status, $icon_type, $placement, $message = null)
 	{
 		$this->repository->sync_bbcode(13, 'font=');
-		$controller = $this->controller($has_repository ? $this->repository : null);
+		$controller = $this->controller();
 		$controller->handle();
 		$fields = new \DOMDocument();
 		$fields->loadHTML($this->context->retrieve_var('S_FORM_TOKEN'));
@@ -460,7 +459,7 @@ class toolbar_integration_test extends acp_base
 		self::assertSame($placement, (new toolbar_repository($this->db, 'phpbb_'))->get_layout()['bbcode:font']['placement']);
 	}
 
-	private function controller(toolbar_repository $repository = null, manager $manager = null)
+	private function controller(?manager $manager = null)
 	{
 		global $phpbb_extension_manager, $config, $request, $template, $phpbb_dispatcher;
 		$phpbb_extension_manager = $this->manager;
@@ -478,7 +477,7 @@ class toolbar_integration_test extends acp_base
 		{
 			acp_test::$valid_form = null;
 		}
-		return new acp_controller(new dummy(), $config, $this->config_text, $manager ?? $this->manager, $this->lang, $this->request, $this->template, 'parser', 'renderer', $repository, $this->registry);
+		return new acp_controller(new dummy(), $config, $this->config_text, $manager ?? $this->manager, $this->lang, $this->request, $this->template, 'parser', 'renderer', $this->repository, $this->registry);
 	}
 
 }
