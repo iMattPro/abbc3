@@ -100,7 +100,7 @@ class acp_test extends \phpbb_database_test_case
 		$this->template = $this->createMock('\phpbb\template\template');
 		$this->ext_manager = new \phpbb_mock_extension_manager($phpbb_root_path);
 		$this->container = $phpbb_container = $this->createMock('\Symfony\Component\DependencyInjection\ContainerInterface');
-		$this->acp_controller = new \vse\abbc3\controller\acp_controller($this->cache, $this->config, $this->config_text, $this->db, $this->ext_manager, $this->lang, $this->request, $this->template, '', '');
+		$this->acp_controller = new \vse\abbc3\controller\acp_controller($this->cache, $this->config, $this->config_text, $this->ext_manager, $this->lang, $this->request, $this->template, '', '');
 
 		// Used in build_select function
 		$user = new \phpbb_mock_user();
@@ -204,7 +204,7 @@ class acp_test extends \phpbb_database_test_case
 		);
 		$manager = $this->createMock(\phpbb\extension\manager::class);
 		$manager->method('get_finder')->willReturn($finder);
-		$controller = new acp_controller($this->cache, $this->config, $this->config_text, $this->db, $manager, $this->lang, $this->request, $this->template, '', '');
+		$controller = new acp_controller($this->cache, $this->config, $this->config_text, $manager, $this->lang, $this->request, $this->template, '', '');
 
 		$expected = [
 			'S_ABBC3_PIPES'			=> $this->config['abbc3_pipes'],
@@ -334,7 +334,7 @@ class acp_test extends \phpbb_database_test_case
 	{
 		self::$valid_form = true;
 		$repository = $this->createMock('\vse\abbc3\core\toolbar_repository');
-		$repository->expects(self::never())->method('sync_visibility');
+		$repository->expects(self::never())->method('save_layout');
 		$this->cache->expects(self::exactly(2))->method('destroy');
 		$this->request->method('is_set_post')->willReturn(true);
 		$this->request->method('variable')->willReturnMap([
@@ -342,7 +342,7 @@ class acp_test extends \phpbb_database_test_case
 			['setting_name', '', false, \phpbb\request\request_interface::REQUEST, 'abbc3_pipes'],
 			['setting_value', 0, false, \phpbb\request\request_interface::REQUEST, 0],
 		]);
-		$controller = new \vse\abbc3\controller\acp_controller($this->cache, $this->config, $this->config_text, $this->db, $this->ext_manager, $this->lang, $this->request, $this->template, '', '', $repository);
+		$controller = new \vse\abbc3\controller\acp_controller($this->cache, $this->config, $this->config_text, $this->ext_manager, $this->lang, $this->request, $this->template, '', '', $repository);
 
 		try
 		{
@@ -380,7 +380,7 @@ class acp_test extends \phpbb_database_test_case
 			['toolbar_icon', ['' => ''], false, \phpbb\request\request_interface::REQUEST, $icons],
 			['toolbar_font_icon', ['' => ''], false, \phpbb\request\request_interface::REQUEST, $font_icons],
 		]);
-		$controller = new \vse\abbc3\controller\acp_controller($this->cache, $this->config, $this->config_text, $this->db, $this->ext_manager, $this->lang, $this->request, $this->template, '', '', $repository);
+		$controller = new \vse\abbc3\controller\acp_controller($this->cache, $this->config, $this->config_text, $this->ext_manager, $this->lang, $this->request, $this->template, '', '', $repository);
 
 		try
 		{

@@ -196,28 +196,6 @@ class toolbar_repository
 	}
 
 	/**
-	 * Update phpBB’s posting flags from the saved toolbar layout and feature settings.
-	 *
-	 * @param array $feature_states Enabled flags keyed by BBCode tag
-	 * @return void
-	 * @throws \Throwable If synchronizing the posting flags fails
-	 */
-	public function sync_visibility(array $feature_states = [])
-	{
-		$this->db->sql_transaction('begin');
-		try
-		{
-			$this->apply_visibility($this->get_layout(), $feature_states);
-			$this->db->sql_transaction('commit');
-		}
-		catch (\Throwable $e)
-		{
-			$this->db->sql_transaction('rollback');
-			throw $e;
-		}
-	}
-
-	/**
 	 * Reconcile saved toolbar entries with phpBB’s current BBCodes after re-enable.
 	 *
 	 * Clean up stale toolbar entries and group assignments, then update button

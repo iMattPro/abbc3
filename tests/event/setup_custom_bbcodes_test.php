@@ -38,7 +38,6 @@ class setup_custom_bbcodes_test extends listener_base
 				'ABBC3_BBCODE_ICONS' 		=> ['foo' => 'path/to/foo'],
 				'ABBC3_BBCODE_FONTS'		=> $fonts,
 				'S_ABBC3_BBCODES_BAR'		=> $this->config['abbc3_bbcode_bar'],
-				'S_ABBC3_BCSTYLE_BAR'		=> false,
 				'S_ABBC3_PIPES'				=> true,
 				'UA_ABBC3_BBVIDEO_WIZARD'	=> 'vse_abbc3_bbcode_wizard#a:1:{s:4:"mode";s:7:"bbvideo";}',
 				'UA_ABBC3_PIPES_WIZARD'		=> 'vse_abbc3_bbcode_wizard#a:1:{s:4:"mode";s:5:"pipes";}',

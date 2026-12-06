@@ -44,9 +44,6 @@ class bbcodes_display
 	/** @var user */
 	protected $user;
 
-	/** @var string */
-	protected $root_path;
-
 	/** @var toolbar_repository */
 	protected $toolbar_repository;
 
@@ -64,25 +61,21 @@ class bbcodes_display
 	 * @param driver_interface        $db                 Database connection
 	 * @param manager                 $extension_manager  Extension manager object
 	 * @param user                    $user               User object
-	 * @param string                  $root_path          Path to phpBB root
 	 * @param toolbar_repository|null $toolbar_repository Toolbar layout and group rules
 	 * @access public
 	 */
-	public function __construct(auth $auth, config $config, driver_interface $db, manager $extension_manager, user $user, $root_path, toolbar_repository $toolbar_repository = null)
+	public function __construct(auth $auth, config $config, driver_interface $db, manager $extension_manager, user $user, toolbar_repository $toolbar_repository = null)
 	{
 		$this->auth = $auth;
 		$this->config = $config;
 		$this->db = $db;
 		$this->extension_manager = $extension_manager;
 		$this->user = $user;
-		$this->root_path = $root_path;
 		$this->toolbar_repository = $toolbar_repository;
 	}
 
 	/**
-	 * Display allowed custom BBCodes with icons
-	 *
-	 * Uses images named exactly the same as the bbcode_tag
+	 * Add group permissions and insertion markup to custom BBCode template data.
 	 *
 	 * @param array $custom_tags Template data of the bbcode
 	 * @param array $row         The data of the bbcode
@@ -91,11 +84,6 @@ class bbcodes_display
 	 */
 	public function display_custom_bbcodes($custom_tags, $row)
 	{
-		$icons = $this->get_icons();
-
-		$icon_tag = strtolower(rtrim($row['bbcode_tag'], '='));
-
-		$custom_tags['BBCODE_IMG'] = $icons[$icon_tag] ?? '';
 		$groups = $this->toolbar_repository
 			? $this->toolbar_repository->get_group_ids((int) $row['bbcode_id'])
 			: ($row['bbcode_group'] ?? []);

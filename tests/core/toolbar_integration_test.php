@@ -115,7 +115,7 @@ class toolbar_integration_test extends acp_base
 				$this->create_new_url_generator();
 			}
 		};
-		$display = new bbcodes_display(new auth(), $this->config, $this->db, $this->manager, $this->user, $phpbb_root_path, $this->repository);
+		$display = new bbcodes_display(new auth(), $this->config, $this->db, $this->manager, $this->user, $this->repository);
 		$toolbar = new listener(
 			new bbcodes_config(),
 			$display,
@@ -478,7 +478,7 @@ class toolbar_integration_test extends acp_base
 		{
 			acp_test::$valid_form = null;
 		}
-		return new acp_controller(new dummy(), $config, $this->config_text, $this->db, $manager ?? $this->manager, $this->lang, $this->request, $this->template, 'parser', 'renderer', $repository, $this->registry);
+		return new acp_controller(new dummy(), $config, $this->config_text, $manager ?? $this->manager, $this->lang, $this->request, $this->template, 'parser', 'renderer', $repository, $this->registry);
 	}
 
 }

@@ -30,7 +30,6 @@ class toolbar_registry_test extends acp_base
 		$this->db->sql_query("UPDATE " . BBCODES_TABLE . " SET bbcode_helpline = 'Font &amp; family' WHERE bbcode_id = 13");
 
 		$repository = new toolbar_repository($this->db, 'phpbb_');
-		$repository->sync_visibility();
 		$registry = new toolbar_registry($repository);
 		$registry->add_custom(['name' => 'font', 'tag' => 'FONT=', 'type' => 'font', 'label' => 'Font & family', 'open' => '[font=Arial]', 'close' => '[/font]']);
 

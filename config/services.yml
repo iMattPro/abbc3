@@ -11,7 +11,6 @@ services:
             - '@dbal.conn'
             - '@ext.manager'
             - '@user'
-            - '%core.root_path%'
             - '@vse.abbc3.toolbar_repository'
 
     vse.abbc3.toolbar_repository:
@@ -92,7 +91,6 @@ services:
             - '@cache.driver'
             - '@config'
             - '@config_text'
-            - '@dbal.conn'
             - '@ext.manager'
             - '@language'
             - '@request'

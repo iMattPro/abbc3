@@ -13,7 +13,6 @@ namespace vse\abbc3\controller;
 use phpbb\cache\driver\driver_interface as cache;
 use phpbb\config\config;
 use phpbb\config\db_text;
-use phpbb\db\driver\driver_interface as db;
 use phpbb\extension\manager as ext_manager;
 use phpbb\language\language;
 use phpbb\request\request;
@@ -32,9 +31,6 @@ class acp_controller
 
 	/** @var db_text */
 	protected $config_text;
-
-	/** @var db */
-	protected $db;
 
 	/** @var ext_manager */
 	protected $ext_manager;
@@ -72,7 +68,6 @@ class acp_controller
 	 * @param cache $cache
 	 * @param config $config
 	 * @param db_text $db_text
-	 * @param db $db
 	 * @param ext_manager $ext_manager
 	 * @param language $language
 	 * @param request $request
@@ -82,12 +77,11 @@ class acp_controller
 	 * @param toolbar_repository|null $toolbar_repository
 	 * @param toolbar_registry|null $toolbar_registry
 	 */
-	public function __construct(cache $cache, config $config, db_text $db_text, db $db, ext_manager $ext_manager, language $language, request $request, template $template, $parser_key, $renderer_key, toolbar_repository $toolbar_repository = null, toolbar_registry $toolbar_registry = null)
+	public function __construct(cache $cache, config $config, db_text $db_text, ext_manager $ext_manager, language $language, request $request, template $template, $parser_key, $renderer_key, toolbar_repository $toolbar_repository = null, toolbar_registry $toolbar_registry = null)
 	{
 		$this->cache = $cache;
 		$this->config = $config;
 		$this->config_text = $db_text;
-		$this->db = $db;
 		$this->ext_manager = $ext_manager;
 		$this->language = $language;
 		$this->request = $request;

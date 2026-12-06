@@ -29,9 +29,6 @@ class bbcodes_test extends \phpbb_database_test_case
 	/** @var \phpbb\user */
 	protected $user;
 
-	/** @var string */
-	protected $root_path;
-
 	/** @var \phpbb_mock_extension_manager */
 	protected $ext_manager;
 
@@ -52,7 +49,6 @@ class bbcodes_test extends \phpbb_database_test_case
 		$lang_loader = new \phpbb\language\language_file_loader($phpbb_root_path, $phpEx);
 		$lang = new \phpbb\language\language($lang_loader);
 		$this->user = new \phpbb\user($lang, '\phpbb\datetime');
-		$this->root_path = $phpbb_root_path;
 		$phpbb_extension_manager = $this->ext_manager = new \phpbb_mock_extension_manager($phpbb_root_path,
 			[
 				'vse/abbc3' => [
@@ -71,7 +67,7 @@ class bbcodes_test extends \phpbb_database_test_case
 	 */
 	protected function bbcodes_manager(\vse\abbc3\core\toolbar_repository $repository = null)
 	{
-		return new \vse\abbc3\core\bbcodes_display($this->auth, $this->config, $this->db, $this->ext_manager, $this->user, $this->root_path, $repository);
+		return new \vse\abbc3\core\bbcodes_display($this->auth, $this->config, $this->db, $this->ext_manager, $this->user, $repository);
 	}
 
 	public function bbcode_data()
@@ -160,15 +156,12 @@ class bbcodes_test extends \phpbb_database_test_case
 				],
 				[
 					[
-						'BBCODE_IMG' => 'ext/vse/abbc3/images/icons/'. $bbcode_data[1]['bbcode_tag'] . '.png',
 						'S_CUSTOM_BBCODE_ALLOWED' => true,
 					],
 					[
-						'BBCODE_IMG' => 'ext/vse/abbc3/images/icons/'. $bbcode_data[2]['bbcode_tag'] . '.png',
 						'S_CUSTOM_BBCODE_ALLOWED' => true,
 					],
 					[
-						'BBCODE_IMG' => 'ext/vse/abbc3/images/icons/'. $bbcode_data[3]['bbcode_tag'] . '.png',
 						'S_CUSTOM_BBCODE_ALLOWED' => false,
 					],
 				],

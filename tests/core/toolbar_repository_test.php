@@ -69,11 +69,12 @@ class toolbar_repository_test extends acp_base
 		$this->insert_button('bbcode:font', 13, 'primary', 1, 'font');
 		$this->insert_button('bbcode:highlight', 14, 'more', 1, 'highlight');
 
-		$this->repository->save_layout([
+		$placements = [
 			'primary' => ['bbcode:font'],
 			'more' => ['bbcode:highlight'],
 			'hidden' => [],
-		], [], [], ['highlight' => false]);
+		];
+		$this->repository->save_layout($placements, [], [], ['highlight' => false]);
 
 		self::assertSame(1, (int) $this->get_display_state(13));
 		self::assertSame(0, (int) $this->get_display_state(14));
@@ -83,7 +84,7 @@ class toolbar_repository_test extends acp_base
 		$this->repository->reconcile_layout(['highlight' => false]);
 		self::assertSame('more', $this->get_toolbar_rows(14)[0]['placement']);
 
-		$this->repository->sync_visibility(['highlight' => true]);
+		$this->repository->save_layout($placements, [], [], ['highlight' => true]);
 		self::assertSame(1, (int) $this->get_display_state(14));
 		self::assertSame('more', $this->get_toolbar_rows(14)[0]['placement']);
 	}
@@ -210,19 +211,14 @@ class toolbar_repository_test extends acp_base
 	public function test_editor_reads_layout_and_groups_once_without_synchronizing()
 	{
 		$this->insert_button('bbcode:font', 13, 'hidden', 1, 'font');
-		$display = $this->getMockBuilder('\vse\abbc3\core\bbcodes_display')
-			->setConstructorArgs([
-				$this->createMock('\phpbb\auth\auth'),
-				new \phpbb\config\config([]),
-				$this->db,
-				$this->createMock('\phpbb\extension\manager'),
-				$this->user,
-				'',
-				$this->repository,
-			])
-			->setMethods(['get_icons'])
-			->getMock();
-		$display->method('get_icons')->willReturn([]);
+		$display = new \vse\abbc3\core\bbcodes_display(
+			$this->createMock('\phpbb\auth\auth'),
+			new \phpbb\config\config([]),
+			$this->db,
+			$this->createMock('\phpbb\extension\manager'),
+			$this->user,
+			$this->repository
+		);
 
 		$before = $this->db->sql_num_queries();
 		$display->display_custom_bbcodes([], ['bbcode_id' => 13, 'bbcode_tag' => 'font=']);
@@ -423,7 +419,7 @@ class toolbar_repository_test extends acp_base
 	{
 		return [
 			'layout write' => ['save_layout', [['primary' => ['bbcode:font', 'bbcode:highlight']], [], []], 'UPDATE ON phpbb_abbc3_toolbar WHEN OLD.bbcode_id = 14', ['hidden', 'primary'], 1, [1]],
-			'posting visibility' => ['sync_visibility', [], 'UPDATE ON phpbb_bbcodes WHEN NEW.display_on_posting = 1', ['more', 'more'], 1, [1]],
+			'posting visibility' => ['save_layout', [['primary' => ['bbcode:font', 'bbcode:highlight']], [], []], 'UPDATE ON phpbb_bbcodes WHEN NEW.display_on_posting = 1', ['hidden', 'primary'], 1, [1]],
 			'BBCode registration' => ['sync_bbcode', [13, 'renamed=', true], 'UPDATE ON phpbb_abbc3_toolbar WHEN NEW.button_key = \'bbcode:renamed\'', ['more'], 0, [1]],
 			'group replacement' => ['set_group_ids', [15, [2, 3]], 'INSERT ON phpbb_abbc3_bbcode_groups WHEN NEW.group_id = 3', ['more', 'more'], 0, [2, 3]],
 			'BBCode removal group delete' => ['remove_bbcode', [15], 'DELETE ON phpbb_abbc3_bbcode_groups WHEN OLD.bbcode_id = 15', ['more', 'more'], 0, []],
