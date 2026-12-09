@@ -89,6 +89,11 @@ class toolbar_repository
 			$existing_separators = [];
 			foreach ($layout as $key => $row)
 			{
+				if ($require_complete && $row['button_type'] === 'bbcode' && !$this->matches_bbcode_tag($key, $row['bbcode_tag']))
+				{
+					$this->db->sql_transaction('commit');
+					return false;
+				}
 				if ($row['button_type'] === self::SEPARATOR)
 				{
 					$existing_separators[$key] = [
@@ -196,16 +201,16 @@ class toolbar_repository
 	}
 
 	/**
-	 * Reconcile saved toolbar entries with phpBB’s current BBCodes after re-enable.
+	 * Reconcile saved toolbar entries with phpBB’s current BBCodes.
 	 *
-	 * Clean up stale toolbar entries and group assignments, then update button
-	 * placement from phpBB’s posting flags.
+	 * Clean up stale toolbar entries and group assignments, then register missing buttons.
 	 *
 	 * @param array $feature_states Enabled flags keyed by BBCode tag, used to preserve placement for disabled features
+	 * @param bool $missing_only Preserve placement of existing buttons
 	 * @return void
 	 * @throws \Throwable If reconciling a toolbar entry fails
 	 */
-	public function reconcile_layout(array $feature_states)
+	public function reconcile_layout(array $feature_states, bool $missing_only = false)
 	{
 		$this->layout = $this->group_ids = $this->group_rules = null;
 		$this->db->sql_transaction('begin');
@@ -213,7 +218,7 @@ class toolbar_repository
 		{
 			$this->db->sql_query('DELETE FROM ' . $this->groups_table . '
 				WHERE NOT EXISTS (SELECT 1 FROM ' . BBCODES_TABLE . ' b WHERE b.bbcode_id = ' . $this->groups_table . '.bbcode_id)');
-			$this->reconcile_posting_flags($feature_states, $this->discard_stale_buttons());
+			$this->reconcile_bbcode_buttons($feature_states, $this->discard_stale_buttons(), $missing_only);
 			$this->db->sql_transaction('commit');
 		}
 		catch (\Throwable $e)
@@ -222,6 +227,11 @@ class toolbar_repository
 			$this->db->sql_transaction('rollback');
 			throw $e;
 		}
+	}
+
+	protected function matches_bbcode_tag(string $key, ?string $tag): bool
+	{
+		return $tag !== null && $key === 'bbcode:' . strtolower(rtrim($tag, '='));
 	}
 
 	/**
@@ -242,7 +252,7 @@ class toolbar_repository
 
 			$id = (int) $row['bbcode_id'];
 			$tag = $row['bbcode_tag'];
-			if ($tag !== null && $key === 'bbcode:' . strtolower(rtrim($tag, '=')))
+			if ($this->matches_bbcode_tag($key, $tag))
 			{
 				$matching_ids[$id] = true;
 				continue;
@@ -269,20 +279,22 @@ class toolbar_repository
 	}
 
 	/**
-	 * Update custom button placement from phpBB’s posting flags.
+	 * Register missing custom buttons and optionally update saved placement from phpBB’s posting flags.
 	 *
 	 * @param array $feature_states Enabled flags keyed by normalized BBCode tag
 	 * @param int[] $reset_ids IDs that require new button entries
+	 * @param bool $missing_only Register missing entries and preserve saved toolbar settings
 	 * @return void
 	 * @throws \Throwable
 	 */
-	protected function reconcile_posting_flags(array $feature_states, array $reset_ids)
+	protected function reconcile_bbcode_buttons(array $feature_states, array $reset_ids, bool $missing_only)
 	{
-		$sql = "SELECT DISTINCT b.bbcode_id, b.bbcode_tag, b.display_on_posting
-			FROM " . BBCODES_TABLE . ' b
-			LEFT JOIN ' . $this->toolbar_table . " t ON t.bbcode_id = b.bbcode_id
-			WHERE (b.display_on_posting = 1 AND (t.bbcode_id IS NULL OR t.placement = 'hidden'))
-				OR (b.display_on_posting = 0 AND t.placement IN ('primary', 'more'))";
+		$sql = 'SELECT DISTINCT b.bbcode_id, b.bbcode_tag, b.display_on_posting
+			FROM ' . BBCODES_TABLE . ' b
+			LEFT JOIN ' . $this->toolbar_table . ' t ON t.bbcode_id = b.bbcode_id
+			WHERE ' . ($missing_only ? 't.bbcode_id IS NULL' : "
+				(b.display_on_posting = 1 AND (t.bbcode_id IS NULL OR t.placement = 'hidden'))
+				OR (b.display_on_posting = 0 AND t.placement IN ('primary', 'more'))");
 		foreach (array_chunk($reset_ids, 500) as $ids)
 		{
 			$sql .= ' OR ' . $this->db->sql_in_set('b.bbcode_id', $ids);
@@ -296,6 +308,7 @@ class toolbar_repository
 			return;
 		}
 
+		$this->layout = null;
 		$layout = $this->load_button_rows();
 		$rows_by_id = [];
 		$positions = [];
@@ -325,6 +338,10 @@ class toolbar_repository
 			}
 
 			$rows = $rows_by_id[$id] ?? [];
+			if ($missing_only && $rows)
+			{
+				continue;
+			}
 			$button = $this->write_bbcode_button($id, $tag, (bool) $row['display_on_posting'], $rows, $next_order);
 			foreach ($rows as $old_key => $old_row)
 			{

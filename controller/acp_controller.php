@@ -117,6 +117,7 @@ class acp_controller
 			$this->save_scope($this->request->variable('abbc3_save_scope', ''));
 		}
 
+		$this->toolbar_repository->reconcile_layout([], true);
 		$this->display_settings();
 	}
 

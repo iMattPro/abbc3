@@ -283,6 +283,7 @@ class listener implements EventSubscriberInterface
 				'condition' => '',
 				'action' => $action,
 				'tag' => $event['row']['bbcode_tag'],
+				'bbcode_id' => (int) $event['row']['bbcode_id'],
 			]);
 		}
 	}

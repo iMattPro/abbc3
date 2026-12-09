@@ -134,13 +134,12 @@ class toolbar_integration_test extends acp_base
 
 		$this->repository->sync_bbcode(13, 'font=');
 		$this->repository->sync_bbcode(14, 'highlight=');
-		$this->repository->sync_bbcode(15, 'align=');
 		$this->repository->sync_bbcode(17, 'sup');
 		$this->db->sql_query("INSERT INTO phpbb_abbc3_toolbar (button_key, button_type) VALUES ('action:pipes', 'action')");
 		$media = 'extension:phpbb/mediaembed:media';
 		$this->db->sql_query("INSERT INTO phpbb_abbc3_toolbar (button_key, button_type) VALUES ('$media', 'extension')");
 		$this->repository->set_group_ids(17, []);
-		$this->repository->save_layout(['primary' => ['bbcode:font', $media], 'more' => ['bbcode:highlight', 'bbcode:align', 'bbcode:sup', 'action:pipes']], [], ['bbcode:sup' => 'star']);
+		$this->repository->save_layout(['primary' => ['bbcode:font', $media], 'more' => ['bbcode:highlight', 'bbcode:sup', 'action:pipes']], [], ['bbcode:sup' => 'star']);
 
 		foreach ([
 			[13, 'font=', '[font={INTTEXT}]{TEXT}[/font]', 'Font &amp; family', true],
@@ -282,7 +281,10 @@ class toolbar_integration_test extends acp_base
 			self::assertStringEndsWith('/media.' . $format, $icons[$format]['media']);
 			self::assertStringEndsWith('/pipes.' . $format, $icons[$format]['pipes']);
 		}
-		self::assertTrue($this->repository->save_layout(['primary' => [$media, 'action:pipes'], 'more' => ['core:bold']], [], [], [], true));
+		self::assertTrue($this->repository->save_layout([
+			'primary' => [$media, 'action:pipes'],
+			'more' => ['core:bold', 'bbcode:font', 'bbcode:highlight', 'bbcode:align', 'bbcode:float', 'bbcode:sup'],
+		], [], [], [], true));
 		$layout = $this->repository->get_layout();
 		self::assertSame('primary', $layout[$media]['placement']);
 		self::assertSame(1, (int) $layout[$media]['sort_order']);
@@ -329,12 +331,56 @@ class toolbar_integration_test extends acp_base
 		$blocks = $this->context->get_data_ref();
 		self::assertSame(['bbcode:font'], array_column($blocks['toolbar_primary'], 'KEY'));
 		self::assertSame(['custom-font'], array_column($blocks['toolbar_primary'], 'ICON'));
-		self::assertSame(['separator:more:1', 'bbcode:highlight'], array_column($blocks['toolbar_more'], 'KEY'));
-		self::assertSame(['', 'star'], array_column($blocks['toolbar_more'], 'FONT_ICON'));
+		self::assertSame(['separator:more:1', 'bbcode:highlight', 'bbcode:float', 'bbcode:sup'], array_column($blocks['toolbar_more'], 'KEY'));
+		self::assertSame(['', 'star', '', ''], array_column($blocks['toolbar_more'], 'FONT_ICON'));
 		self::assertSame('', $blocks['toolbar_more'][0]['CONDITION']);
 		self::assertTrue($blocks['toolbar_more'][0]['AVAILABLE']);
 		self::assertSame(['bbcode:align'], array_column($blocks['toolbar_hidden'], 'KEY'));
 	}
+
+	public function test_opening_abbc3_settings_reconciles_bbcodes_changed_outside_the_acp()
+	{
+		$this->repository->sync_bbcode(17, 'sup');
+		self::assertArrayHasKey('bbcode:sup', $this->repository->get_layout());
+		self::assertNotEmpty($this->repository->get_group_ids(17));
+		$this->db->sql_query('DELETE FROM ' . BBCODES_TABLE . ' WHERE bbcode_id = 17');
+
+		foreach ([80 => ['hide', 1], 81 => ['conceal', 0]] as $id => [$tag, $display])
+		{
+			$this->db->sql_query('INSERT INTO ' . BBCODES_TABLE . ' ' . $this->db->sql_build_array('INSERT', [
+				'bbcode_id' => $id,
+				'bbcode_tag' => $tag,
+				'bbcode_helpline' => '',
+				'bbcode_match' => "[$tag]{TEXT}[/$tag]",
+				'bbcode_tpl' => '{TEXT}',
+				'first_pass_match' => '',
+				'first_pass_replace' => '',
+				'second_pass_match' => '',
+				'second_pass_replace' => '',
+				'display_on_posting' => $display,
+			]));
+		}
+
+		$this->registry->add_custom(['name' => 'hide', 'tag' => 'hide', 'bbcode_id' => 80]);
+		$before = $this->db->sql_num_queries();
+		self::assertSame(['bbcode:hide'], array_column($this->registry->get_editor_buttons()['more'], 'key'));
+		self::assertSame($before, $this->db->sql_num_queries());
+		self::assertArrayNotHasKey('bbcode:hide', $this->repository->get_layout());
+
+		$this->controller()->handle();
+		$blocks = $this->context->get_data_ref();
+		self::assertContains('bbcode:hide', array_column($blocks['toolbar_more'], 'KEY'));
+		self::assertContains('bbcode:conceal', array_column($blocks['toolbar_hidden'], 'KEY'));
+		self::assertNotContains('bbcode:sup', array_column($blocks['toolbar_more'], 'KEY'));
+		self::assertSame(['bbcode:hide'], array_column($this->registry->get_editor_buttons()['more'], 'key'));
+
+		$layout = $this->repository->get_layout();
+		self::assertArrayNotHasKey('bbcode:sup', $layout);
+		self::assertSame([], $this->repository->get_group_ids(17));
+		$this->controller()->handle();
+		self::assertSame($layout, $this->repository->get_layout());
+	}
+
 	public function media_sites()
 	{
 		return [
@@ -413,7 +459,10 @@ class toolbar_integration_test extends acp_base
 			'valid icon choice' => ['setting', ['setting_name' => 'abbc3_icons_type', 'setting_value' => 'svg'], true, E_USER_NOTICE, 'svg', 'more'],
 			'invalid icon choice' => ['setting', ['setting_name' => 'abbc3_icons_type', 'setting_value' => 'jpg'], true, E_USER_WARNING, 'png', 'more'],
 			'invalid form token' => ['setting', ['setting_name' => 'abbc3_icons_type', 'setting_value' => 'svg'], false, E_USER_WARNING, 'png', 'more'],
-			'toolbar placement' => ['toolbar', ['toolbar_primary' => ['bbcode:font']], true, E_USER_NOTICE, 'png', 'primary'],
+			'toolbar placement' => ['toolbar', [
+				'toolbar_primary' => ['bbcode:font'],
+				'toolbar_more' => ['bbcode:highlight', 'bbcode:align', 'bbcode:float', 'bbcode:sup'],
+			], true, E_USER_NOTICE, 'png', 'primary'],
 			'stale toolbar requires reload' => ['toolbar', ['toolbar_hidden' => ['bbcode:old_font']], true, E_USER_WARNING, 'png', 'more', 'ABBC3_TOOLBAR_RELOAD'],
 		];
 	}
