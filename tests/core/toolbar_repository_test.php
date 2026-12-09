@@ -173,6 +173,16 @@ class toolbar_repository_test extends acp_base
 		self::assertSame(1, (int) $this->get_display_state(14));
 	}
 
+	public function test_complete_save_rejects_a_recycled_bbcode_id()
+	{
+		$this->insert_button('bbcode:font', 13, 'primary', 1, 'font');
+		$this->db->sql_query('UPDATE ' . BBCODES_TABLE . " SET bbcode_tag = 'replacement' WHERE bbcode_id = 13");
+
+		self::assertFalse($this->repository->save_layout(['hidden' => ['bbcode:font']], [], [], [], true));
+		self::assertSame(1, (int) $this->get_display_state(13));
+		self::assertSame('primary', $this->get_toolbar_rows(13)[0]['placement']);
+	}
+
 	public function test_icon_autosave_only_writes_the_changed_toolbar_row()
 	{
 		$this->insert_button('bbcode:font', 13, 'primary', 1, 'font');
@@ -371,7 +381,7 @@ class toolbar_repository_test extends acp_base
 		self::assertSame([], $this->repository->get_group_ids(13));
 
 		$registry = new toolbar_registry($this->repository);
-		$registry->add_custom(['name' => 'highlight', 'tag' => 'highlight=']);
+		$registry->add_custom(['name' => 'highlight', 'tag' => 'highlight=', 'bbcode_id' => 14]);
 		self::assertContains('highlight', array_column($registry->get_editor_buttons()['more'], 'name'));
 
 		$after = $this->repository->get_layout();

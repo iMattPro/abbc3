@@ -39,6 +39,7 @@ class toolbar_registry
 
 	/**
 	 * Combine the available button definitions with the saved layout.
+	 * Append eligible custom BBCodes without a saved placement to More.
 	 *
 	 * @return array Buttons grouped by placement and sorted by saved order
 	 */
@@ -47,6 +48,7 @@ class toolbar_registry
 		$definitions = $this->core_definitions() + $this->extension_definitions() + $this->custom;
 		$layout = $this->repository->get_layout();
 		$buttons = ['primary' => [], 'more' => [], 'hidden' => []];
+		$unplaced = $this->custom;
 
 		foreach ($layout as $key => $row)
 		{
@@ -56,6 +58,11 @@ class toolbar_registry
 				continue;
 			}
 			$button = $is_separator ? $this->separator() : $definitions[$key];
+			if ($row['button_type'] === 'bbcode' && (int) $row['bbcode_id'] !== $button['bbcode_id'])
+			{
+				continue;
+			}
+			unset($unplaced[$key]);
 			$button['key'] = $key;
 			$button['icon'] = $row['icon'];
 			$button['font_icon'] = $row['font_icon'];
@@ -70,6 +77,16 @@ class toolbar_registry
 			});
 		}
 		unset($group);
+
+		$order = $buttons['more'] ? end($buttons['more'])['order'] : 0;
+		foreach ($unplaced as $key => $button)
+		{
+			$button['key'] = $key;
+			$button['icon'] = $button['name'];
+			$button['font_icon'] = '';
+			$button['order'] = ++$order;
+			$buttons['more'][] = $button;
+		}
 
 		return $buttons;
 	}
