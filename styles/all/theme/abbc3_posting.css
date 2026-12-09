@@ -14,19 +14,36 @@
 	--abbc3-wizard-gutter: 5px;
 	--abbc3-wizard-max-height: calc(100vh - 2rem);
 	position: fixed;
-	z-index: 500;
-	inset-block-start: 50%;
-	inset-inline-start: 50%;
 	box-sizing: border-box;
 	width: min(500px, calc(100vw - 2rem));
 	max-height: var(--abbc3-wizard-max-height);
 	overflow: auto;
 	padding: var(--abbc3-wizard-gutter);
+}
+
+.abbc3-wizard:not(dialog) {
+	z-index: 500;
+	inset-block-start: 50%;
+	inset-inline-start: 50%;
 	transform: translate(-50%, -50%);
 }
 
 .abbc3-wizard[hidden] {
 	display: none;
+}
+
+dialog.abbc3-wizard {
+	inset: 0;
+	max-width: none;
+	height: fit-content;
+	margin: auto;
+	border: 0;
+	background: transparent;
+	color: inherit;
+}
+
+dialog.abbc3-wizard::backdrop {
+	background: rgba(0, 0, 0, 0.5);
 }
 
 .abbc3-wizard .abbc3-wizard-panel {
@@ -147,7 +164,7 @@
 	display: block !important;
 }
 
-.rtl .abbc3-wizard {
+.rtl .abbc3-wizard:not(dialog) {
 	transform: translate(50%, -50%);
 }
 

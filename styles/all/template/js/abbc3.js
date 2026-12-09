@@ -78,8 +78,9 @@
 	};
 
 	let wizardRequestId = 0;
+	const isNativeWizard = wizard => typeof wizard.showModal === 'function';
 
-	const closeWizard = wizard => {
+	const closeWizard = (wizard, restoreFocus = true) => {
 		if (!wizard) {
 			return;
 		}
@@ -87,13 +88,17 @@
 		if (wizard.hidden) {
 			return;
 		}
+		if (isNativeWizard(wizard)) {
+			wizard.close();
+		} else {
+			const darken = document.getElementById('darkenwrapper');
+			if (darken) {
+				darken.classList.remove('abbc3-darken');
+			}
+		}
 		wizard.hidden = true;
 		wizard.textContent = '';
-		const darken = document.getElementById('darkenwrapper');
-		if (darken) {
-			darken.classList.remove('abbc3-darken');
-		}
-		if (wizard.abbc3Textarea) {
+		if (restoreFocus && wizard.abbc3Textarea) {
 			wizard.abbc3Textarea.focus();
 		}
 	};
@@ -110,14 +115,9 @@
 			insertFallback();
 			return;
 		}
+		closeWizard(wizard, false);
 		const requestId = ++wizardRequestId;
 		wizard.abbc3RequestId = requestId;
-		wizard.hidden = true;
-		wizard.textContent = '';
-		const darken = document.getElementById('darkenwrapper');
-		if (darken) {
-			darken.classList.remove('abbc3-darken');
-		}
 		fetch(url, { credentials: 'same-origin', headers: { 'X-Requested-With': 'XMLHttpRequest' } })
 			.then(response => response.ok ? response.text() : Promise.reject(response))
 			.then(html => {
@@ -127,18 +127,27 @@
 				wizard.abbc3Textarea = textarea;
 				wizard.abbc3Mode = mode;
 				wizard.innerHTML = html;
-				wizard.hidden = false;
-				if (darken) {
-					darken.classList.add('abbc3-darken');
-				}
 				const firstControl = wizard.querySelector('[data-abbc3-wizard-initial-focus]') ||
 					wizard.querySelector('input:not([type="hidden"]), select, button');
-				if (firstControl) {
-					firstControl.focus();
+				wizard.hidden = false;
+				if (isNativeWizard(wizard)) {
+					if (firstControl) {
+						firstControl.setAttribute('autofocus', '');
+					}
+					wizard.showModal();
+				} else {
+					const darken = document.getElementById('darkenwrapper');
+					if (darken) {
+						darken.classList.add('abbc3-darken');
+					}
+					if (firstControl) {
+						firstControl.focus();
+					}
 				}
 			})
 			.catch(() => {
 				if (wizard.abbc3RequestId === requestId) {
+					closeWizard(wizard);
 					insertFallback();
 				}
 			});
@@ -416,6 +425,18 @@
 	};
 
 	const initWizard = wizard => {
+		const dialog = document.createElement('dialog');
+		if (isNativeWizard(dialog)) {
+			for (const { name, value } of wizard.attributes) {
+				dialog.setAttribute(name, value);
+			}
+			wizard.replaceWith(dialog);
+			wizard = dialog;
+			wizard.addEventListener('cancel', event => {
+				event.preventDefault();
+				closeWizard(wizard);
+			});
+		}
 		wizard.addEventListener('click', event => {
 			const cancel = event.target.closest('#bbcode_wizard_cancel');
 			const submit = event.target.closest('#bbcode_wizard_submit');
@@ -429,15 +450,19 @@
 			}
 			event.preventDefault();
 			const mode = wizard.abbc3Mode;
+			const textarea = wizard.abbc3Textarea;
 			if (mode === 'url') {
 				const link = wizard.querySelector('#bbcode_wizard_link').value;
 				const description = wizard.querySelector('#bbcode_wizard_description').value;
-				insert(wizard.abbc3Textarea, description ? `[url=${link}]` : '[url]', '[/url]', () => description || link);
+				closeWizard(wizard, false);
+				insert(textarea, description ? `[url=${link}]` : '[url]', '[/url]', () => description || link);
 			} else if (mode === 'bbvideo' || mode === 'media') {
 				const link = wizard.querySelector('#bbvideo_wizard_link').value;
-				insert(wizard.abbc3Textarea, `[${mode}]`, `[/${mode}]`, () => link);
+				closeWizard(wizard, false);
+				insert(textarea, `[${mode}]`, `[/${mode}]`, () => link);
+			} else {
+				closeWizard(wizard);
 			}
-			closeWizard(wizard);
 		});
 		wizard.addEventListener('change', event => {
 			if (event.target.id === 'bbvideo_wizard_sites') {
@@ -447,11 +472,17 @@
 	};
 
 	document.addEventListener('keydown', event => {
+		if (event.key !== 'Escape' && event.key !== 'Tab') {
+			return;
+		}
+		const wizard = document.querySelector('.abbc3-wizard:not([hidden])');
+		if (wizard && isNativeWizard(wizard)) {
+			return;
+		}
 		if (event.key === 'Escape') {
 			if (event.repeat) {
 				return;
 			}
-			const wizard = document.querySelector('.abbc3-wizard:not([hidden])');
 			if (wizard) {
 				event.preventDefault();
 				closeWizard(wizard);
@@ -463,7 +494,7 @@
 				closeMenu(openMenuElement, true);
 				return;
 			}
-			document.querySelectorAll('.abbc3-wizard').forEach(closeWizard);
+			document.querySelectorAll('.abbc3-wizard').forEach(wizard => closeWizard(wizard));
 			document.querySelectorAll('[data-abbc3-more-toggle][aria-expanded="true"]').forEach(toggle => {
 				const toolbar = toggle.closest('[data-abbc3-toolbar]');
 				if (toolbar && toolbar.abbc3SetTray) {
@@ -474,7 +505,6 @@
 			return;
 		}
 		if (event.key === 'Tab') {
-			const wizard = [ ...document.querySelectorAll('.abbc3-wizard') ].find(dialog => !dialog.hidden);
 			if (!wizard) {
 				return;
 			}
