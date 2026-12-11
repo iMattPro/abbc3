@@ -98,6 +98,14 @@
 	border-color: var(--abbc3-border);
 }
 
+/* Font Awesome 6 splits solid and brand glyphs into separate fonts. */
+.abbc3-control__font-icon,
+.abbc3-item-icon > .fa,
+.abbc3-inspector__icon > .fa,
+.abbc3-icon-option > .fa {
+	font-family: var(--fa-style-family, "Font Awesome 6 Free"), "Font Awesome 6 Brands", FontAwesome;
+}
+
 .abbc3-control__font-icon {
 	display: inline-flex;
 	align-items: center;

@@ -490,7 +490,7 @@
 		hiddenPlacement.disabled = divider;
 		removeDivider.hidden = !divider;
 		iconSelect.closest('label').hidden = divider;
-		fontIconInput.closest('label').hidden = divider;
+		fontIconInput.closest('.abbc3-icon-picker').hidden = divider;
 		inspectorTag.hidden = divider;
 		if (divider) {
 			setIconVisibility(inspectorIcon, false);
@@ -554,17 +554,22 @@
 		saveToolbar();
 	});
 
-	fontIconInput.addEventListener('blur', () => {
-		if (!selected || isDivider(selected)) {
+	const saveFontIcon = () => {
+		if (!selected || isDivider(selected) || fontIconInput.disabled) {
 			return;
 		}
 		fontIconInput.value = normalizeFontIcon(fontIconInput.value);
+		if (fontIconName(selected) === fontIconInput.value) {
+			return;
+		}
 		selected.querySelector('[data-font-icon-value]').value = fontIconInput.value;
 		updateItemIcon(selected);
 		renderIcon(inspectorIcon, selected);
 		renderPreview();
 		saveToolbar();
-	});
+	};
+	fontIconInput.addEventListener('change', saveFontIcon);
+	fontIconInput.addEventListener('blur', saveFontIcon);
 
 	form.querySelectorAll('[data-autosave-setting]').forEach(input => input.addEventListener('change', () => {
 		if (input.name === 'abbc3_icons_type') {

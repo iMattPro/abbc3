@@ -91,7 +91,10 @@
 
 		<div class="abbc3-inspector" data-abbc3-inspector hidden>
 			<div class="abbc3-inspector__identity"><span class="abbc3-inspector__icon" data-inspector-icon hidden></span><span><strong data-inspector-label></strong><small data-inspector-tag></small></span></div>
-			<label><span>{{ lang('ABBC3_FONT_ICON') }}</span><input type="text" maxlength="64" placeholder="star" data-inspector-font-icon></label>
+			<div class="abbc3-icon-picker">
+				<label><span id="abbc3-font-icon-label">{{ lang('ABBC3_FONT_ICON') }}</span><input type="text" maxlength="64" placeholder="star" role="combobox" autocomplete="off" spellcheck="false" aria-autocomplete="list" aria-expanded="false" aria-controls="abbc3-font-icon-options" data-inspector-font-icon></label>
+				<span id="abbc3-font-icon-options" class="abbc3-icon-options" role="listbox" aria-labelledby="abbc3-font-icon-label" hidden data-stylesheet="{{ T_FONT_AWESOME_LINK|e('html_attr') }}" data-bundled-stylesheet="{{ (T_ASSETS_PATH ~ '/css/font-awesome.min.css')|e('html_attr') }}"></span>
+			</div>
 			<label>
 				<span>{{ lang('ABBC3_IMAGE_ICON') }}</span>
 				<select data-inspector-icon-select>
@@ -208,4 +211,5 @@
 </div>
 
 {% INCLUDEJS '@vse_abbc3/acp_abbc3_toolbar.js' %}
+{% INCLUDEJS '@vse_abbc3/acp_abbc3_icon_picker.js' %}
 {% include 'overall_footer.html' %}

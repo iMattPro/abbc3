@@ -74,7 +74,11 @@ class acp_module_test extends \phpbb_functional_test_case
 		self::assertSame(1, $crawler->filter('[data-key="bbcode:fade"] [data-item-icon][hidden]')->count());
 		self::assertSame(1, $crawler->filter('[data-name="font"] [data-item-icon][aria-hidden="true"]')->count());
 		self::assertSame(0, $crawler->filter('[data-item-icon][hidden][aria-hidden], [data-inspector-icon][hidden][aria-hidden]')->count());
-		self::assertSame(1, $crawler->filter('[data-inspector-font-icon]')->count());
+		$font_icon = $crawler->filter('[data-inspector-font-icon][role="combobox"]');
+		self::assertSame(1, $font_icon->count());
+		$icon_options = $crawler->filter('#' . $font_icon->attr('aria-controls') . '[role="listbox"][hidden]');
+		self::assertSame(1, $icon_options->count());
+		self::assertContains($icon_options->attr('data-stylesheet'), $crawler->filter('head link[rel="stylesheet"]')->extract(['href']));
 		self::assertSame(1, $crawler->filter('[data-inspector-icon-select] option[value=""]')->count());
 		self::assertSame(4, $crawler->filter('.abbc3-settings-group .abbc3-setting-row input[type="checkbox"]')->count());
 		self::assertSame(1, $crawler->filter('.abbc3-settings-group + fieldset [data-abbc3-composer]')->count());

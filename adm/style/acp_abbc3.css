@@ -409,6 +409,53 @@ form#abbc3_settings .abbc3-inspector .abbc3-inspector__identity small {
 	width: 100%;
 }
 
+.abbc3-icon-picker {
+	position: relative;
+	min-inline-size: 0;
+}
+
+.abbc3-icon-picker label {
+	display: block;
+}
+
+.abbc3-icon-options {
+	position: absolute;
+	inset-block-start: 100%;
+	inset-inline: 0;
+	z-index: 2;
+	box-sizing: border-box;
+	max-height: var(--abbc3-icon-options-height, 16em);
+	overflow: auto;
+	background: Field;
+	color: FieldText;
+	border: 1px solid GrayText;
+}
+
+.abbc3-icon-options-above {
+	inset-block-start: auto;
+	inset-block-end: 100%;
+}
+
+.abbc3-icon-option {
+	display: flex;
+	align-items: center;
+	gap: 0.5em;
+	padding: 0.35em 0.5em;
+	overflow-wrap: anywhere;
+	cursor: pointer;
+}
+
+.abbc3-icon-option:hover,
+.abbc3-icon-option[aria-selected="true"] {
+	background: Highlight;
+	color: HighlightText;
+}
+
+.abbc3-icon-option > .fa {
+	color: inherit;
+	flex-shrink: 0;
+}
+
 .abbc3-inspector__order {
 	display: flex;
 }
