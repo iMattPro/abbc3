@@ -17,7 +17,7 @@
 - Keep inline attachment indexes aligned on older phpBB versions and use core attachment ordering where phpBB has fixed it.
 - Preserve existing BBCode visibility on upgrade and keep existing `[soundcloud]` definitions. Fresh installations use `[bbvideo]` for SoundCloud embeds.
 - Keep unmodified bundled BBCodes readable when ABBC3 is disabled or uninstalled by providing standalone fallback definitions.
-- Fix fresh-install migration detection on SQLite and MySQL to avoid unnecessary post and private-message reparsing.
+- Avoid unnecessary post and private-message reparsing on fresh installations.
 - Allow an enclosing font color BBCode to override the automatic text color inside `[highlight]`.
 
 ### Requirements

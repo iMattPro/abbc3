@@ -80,6 +80,22 @@ class ext extends \phpbb\extension\base
 	}
 
 	/**
+	 * Discover migrations from disk because a CLI upgrade can retain the old finder cache.
+	 *
+	 * @return array
+	 */
+	protected function get_migration_file_list()
+	{
+		$files = $this->extension_finder
+			->extension_directory('/migrations')
+			->find_from_extension($this->extension_name, $this->extension_path, false);
+
+		$this->migrator->set_migrations($this->extension_finder->get_classes_from_files($files));
+
+		return $this->migrator->get_migrations();
+	}
+
+	/**
 	 * Record fresh install vs upgrade before any extension migrations run.
 	 *
 	 * @return void
@@ -118,7 +134,7 @@ class ext extends \phpbb\extension\base
 			return;
 		}
 
-		$fresh = !isset($installed[$migrations['old']]);
+		$fresh = !isset($installed[$migrations['old']]) && !isset($config['ABBC3_VERSION']);
 		if ($fresh)
 		{
 			// Capture this before the legacy installer can add or update SoundCloud.

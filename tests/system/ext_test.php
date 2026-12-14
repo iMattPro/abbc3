@@ -9,6 +9,7 @@
 namespace vse\abbc3\tests\system;
 
 use phpbb\cache\driver\file;
+use phpbb\cache\service as cache_service;
 use phpbb\config\db_text;
 use phpbb\db\migration\helper;
 use phpbb\db\migration\tool\config as config_tool;
@@ -26,9 +27,11 @@ class ext_test extends \phpbb_database_test_case
 	private const EXTENSION = 'vse/abbc3';
 	private const LEGACY_SCHEMA = '\vse\abbc3\migrations\v310_m3_install_schema';
 	private const LEGACY = '\vse\abbc3\migrations\v3310_m20_update_bbcodes';
+	private const LEGACY_UNPARSE = '\vse\abbc3\migrations\v336_m17_unparse';
 	private const TOOLBAR = '\vse\abbc3\migrations\v340_m21_toolbar';
 	private const INTEGRITY = '\vse\abbc3\migrations\v340_m23_toolbar_integrity';
 	private const PIPES_ACTION = '\vse\abbc3\migrations\v340_m24_pipes_action';
+	private const UPDATE_BBCODES = '\vse\abbc3\migrations\v340_m25_update_bbcodes';
 
 	private $db;
 	private $filesystem;
@@ -72,6 +75,7 @@ class ext_test extends \phpbb_database_test_case
 			'cache.driver' => $this->cache,
 			'filesystem' => $this->filesystem,
 			'dispatcher' => new \phpbb\event\dispatcher(),
+			'language' => new \phpbb\language\language(new \phpbb\language\language_file_loader($phpbb_root_path, $phpEx)),
 		] as $name => $service)
 		{
 			$this->container->set($name, $service);
@@ -99,28 +103,6 @@ class ext_test extends \phpbb_database_test_case
 			$this->filesystem->remove($this->root);
 		}
 		parent::tearDown();
-	}
-
-	public function test_unparse_cleanup_detects_only_recent_fresh_installs()
-	{
-		global $phpbb_root_path, $phpEx;
-
-		$first = '\\vse\\abbc3\\migrations\\v310_m1_remove_data';
-		$this->record_migrations([$first, self::LEGACY_SCHEMA]);
-		$migration = new \vse\abbc3\migrations\v336_m17_unparse(
-			$this->config, $this->db, $this->tools, $phpbb_root_path, $phpEx, 'phpbb_'
-		);
-		$where_schema = ' WHERE ' . $this->db->sql_in_set('migration_name', [self::LEGACY_SCHEMA]);
-		$this->db->sql_query('UPDATE ' . MIGRATIONS_TABLE . ' SET migration_start_time = ' . time() . $where_schema);
-		self::assertFalse($migration->effectively_installed());
-
-		$this->db->sql_query('UPDATE ' . MIGRATIONS_TABLE . ' SET migration_start_time = 1' . $where_schema);
-		self::assertTrue($migration->effectively_installed());
-
-		$this->db->sql_query('UPDATE ' . MIGRATIONS_TABLE . ' SET migration_start_time = ' . time() . $where_schema);
-		$this->db->sql_query('UPDATE ' . MIGRATIONS_TABLE . ' SET migration_start_time = 1, migration_end_time = 1 WHERE '
-			. $this->db->sql_in_set('migration_name', [$first]));
-		self::assertTrue($migration->effectively_installed());
 	}
 
 	public function supported_versions()
@@ -152,6 +134,7 @@ class ext_test extends \phpbb_database_test_case
 			'fresh installation' => [[], 1],
 			'upgrade before 3.3.10' => [[self::LEGACY_SCHEMA], 0],
 			'upgrade from 3.3.10 or later' => [[self::LEGACY_SCHEMA, self::LEGACY], 0],
+			'upgrade from the 3.0 MOD' => [[], 0, true],
 			'already migrated' => [[self::LEGACY_SCHEMA, self::LEGACY, self::TOOLBAR], null],
 		];
 	}
@@ -168,7 +151,7 @@ class ext_test extends \phpbb_database_test_case
 	}
 
 	/** @dataProvider soundcloud_install_contexts */
-	public function test_toolbar_migration_only_removes_soundcloud_added_on_fresh_install($upgrade, $preexisting, $retained, $highlight_placement, $stale_flags = false, $pipes_visible = true)
+	public function test_fresh_install_migrations_apply_defaults_and_clear_reparsers($upgrade, $preexisting, $retained, $highlight_placement, $stale_flags = false, $pipes_visible = true)
 	{
 		global $phpbb_root_path;
 		$state = $this->root . 'ext/vse/abbc3/migrations/';
@@ -187,6 +170,22 @@ class ext_test extends \phpbb_database_test_case
 		{
 			$this->config->set('abbc3_fresh_install', '');
 			$this->config->set('abbc3_remove_bundled_soundcloud', '');
+		}
+
+		$reparsers = new \phpbb\di\service_collection($this->container);
+		$reparser_manager = new \phpbb\textreparser\manager($this->config, $this->config_text, $reparsers);
+		$this->container->set('text_reparser.manager', $reparser_manager);
+		$reparser_names = ['text_reparser.post_text', 'text_reparser.pm_text'];
+		$reparse_config = ['abbc3_reparse' => 1];
+		foreach ($reparser_names as $name)
+		{
+			$reparser_manager->update_resume_data($name, 1, 15, 100);
+			$reparse_config[$name . '_cron_interval'] = 10;
+			$reparse_config[$name . '_last_cron'] = 0;
+		}
+		foreach ($reparse_config as $name => $value)
+		{
+			$this->config->set($name, $value);
 		}
 
 		$soundcloud = $this->catalog->get('soundcloud');
@@ -226,7 +225,13 @@ class ext_test extends \phpbb_database_test_case
 			// Simulate the legacy schema and data migrations after capturing install context.
 			$this->tools->sql_column_add(BBCODES_TABLE, 'bbcode_order', ['USINT', 0]);
 			$this->tools->sql_column_add(BBCODES_TABLE, 'bbcode_group', ['VCHAR:255', '']);
-			$this->record_migrations($upgrade ? [self::LEGACY] : [self::LEGACY_SCHEMA, self::LEGACY]);
+			$legacy_dependencies = [
+				self::LEGACY,
+				self::LEGACY_UNPARSE,
+				'\vse\abbc3\migrations\v333_m13_update_bbcodes',
+				'\vse\abbc3\migrations\v337_m18_auto_video',
+			];
+			$this->record_migrations($upgrade ? $legacy_dependencies : array_merge([self::LEGACY_SCHEMA], $legacy_dependencies));
 			if (!$preexisting)
 			{
 				$this->db->sql_query($insert);
@@ -236,6 +241,15 @@ class ext_test extends \phpbb_database_test_case
 			$this->manager->enable(self::EXTENSION);
 
 			self::assertTrue($this->manager->is_enabled(self::EXTENSION));
+			foreach ($reparse_config as $name => $value)
+			{
+				self::assertSame($upgrade ? $value : null, $this->config[$name] ?? null, $name);
+			}
+			$reparser_manager = new \phpbb\textreparser\manager($this->config, $this->config_text, $reparsers);
+			foreach ($reparser_names as $name)
+			{
+				self::assertSame($upgrade ? 15 : 0, $reparser_manager->get_resume_data($name)['range-max']);
+			}
 			$layout = (new toolbar_repository($this->db, 'phpbb_'))->get_layout();
 			self::assertSame($highlight_placement, $layout['bbcode:highlight']['placement']);
 			$media = $layout['extension:phpbb/mediaembed:media'];
@@ -247,7 +261,8 @@ class ext_test extends \phpbb_database_test_case
 			self::assertArrayNotHasKey('core:media', $layout);
 			self::assertSame($pipes_visible ? 'more' : 'hidden', $layout['action:pipes']['placement']);
 			self::assertArrayNotHasKey('bbcode:pipes', $layout);
-			self::assertFalse($this->definition(16));
+			$installer = $this->migrator->get_migration(self::UPDATE_BBCODES)->get_bbcodes_installer();
+			self::assertFalse($installer->bbcode_exists('pipes', 'pipes'));
 			if ($retained)
 			{
 				self::assertSame($template, $this->definition(15)['bbcode_tpl']);
@@ -255,7 +270,7 @@ class ext_test extends \phpbb_database_test_case
 			}
 			else
 			{
-				self::assertFalse($this->definition(15));
+				self::assertFalse($installer->bbcode_exists('soundcloud', 'soundcloud'));
 				self::assertArrayNotHasKey('bbcode:soundcloud', $layout);
 			}
 			$expected_more = ['action:plain'];
@@ -272,6 +287,7 @@ class ext_test extends \phpbb_database_test_case
 				$expected_more[] = 'action:pipes';
 			}
 			$expected_more[] = 'bbcode:font';
+			$expected_more = array_merge($expected_more, ['bbcode:offtopic', 'bbcode:spoil', 'bbcode:mod']);
 			self::assertSame($expected_more, array_keys(array_filter($layout, static function ($button) {
 				return $button['placement'] === 'more';
 			})));
@@ -367,8 +383,12 @@ class ext_test extends \phpbb_database_test_case
 	}
 
 	/** @dataProvider install_contexts */
-	public function test_initial_enable_records_install_context_and_creates_icon_directory(array $installed, $fresh)
+	public function test_initial_enable_records_install_context_and_creates_icon_directory(array $installed, $fresh, $legacy_mod = false)
 	{
+		if ($legacy_mod)
+		{
+			$this->config->set('ABBC3_VERSION', '3.0.0');
+		}
 		$this->record_migrations($installed);
 		$this->container->setParameter('core.root_path', $this->root);
 		$this->container->set('vse.abbc3.uninstall_manager', $this->uninstall_manager());
@@ -425,6 +445,100 @@ class ext_test extends \phpbb_database_test_case
 		self::assertSame('existing file', file_get_contents($this->root . 'images/abbc3'));
 	}
 
+	public function test_upgrade_runs_new_migrations_with_legacy_finder_cache()
+	{
+		global $phpbb_root_path, $phpEx;
+
+		$this->container->setParameter('core.root_path', $this->root);
+		$cache = new cache_service($this->cache, $this->config, $this->db, $this->container->get('dispatcher'), $this->root, $phpEx);
+		$manager = new manager($this->container, $this->db, $this->config, $this->filesystem, EXT_TABLE, $this->root, $phpEx, $cache);
+		$extension_path = $manager->get_extension_path(self::EXTENSION, true);
+		$this->filesystem->mkdir($extension_path . 'migrations');
+
+		$source = $phpbb_root_path . 'ext/vse/abbc3/migrations/';
+		$upgrade_files = glob($source . 'v340_*.php');
+		foreach (array_diff(glob($source . '*.php'), $upgrade_files) as $file)
+		{
+			$this->filesystem->copy($file, $extension_path . 'migrations/' . basename($file));
+		}
+
+		$finder = $manager->get_finder()->extension_directory('/migrations');
+		$legacy_files = $finder->find_from_extension(self::EXTENSION, $extension_path);
+		$this->migrator->set_migrations($finder->get_classes_from_files($legacy_files));
+		self::assertContains(self::LEGACY, $this->migrator->get_migrations());
+		$this->record_migrations($this->migrator->get_migrations());
+
+		foreach ($upgrade_files as $file)
+		{
+			$this->filesystem->copy($file, $extension_path . 'migrations/' . basename($file));
+		}
+		// A new finder still sees the cached file list after the upgrade files are copied.
+		$finder = $manager->get_finder()->extension_directory('/migrations');
+		self::assertSame($legacy_files, $finder->find_from_extension(self::EXTENSION, $extension_path));
+		$updated_files = $finder->find_from_extension(self::EXTENSION, $extension_path, false);
+		$new_migrations = $finder->get_classes_from_files(array_diff_key($updated_files, $legacy_files));
+		self::assertContains(self::TOOLBAR, $new_migrations);
+		self::assertContains(self::PIPES_ACTION, $new_migrations);
+
+		try
+		{
+			$this->tools->sql_column_add(BBCODES_TABLE, 'bbcode_order', ['USINT', 0]);
+			$this->tools->sql_column_add(BBCODES_TABLE, 'bbcode_group', ['VCHAR:255', '']);
+			$manager->enable(self::EXTENSION);
+
+			self::assertTrue($manager->is_enabled(self::EXTENSION));
+			foreach ($new_migrations as $migration)
+			{
+				$state = $this->migrator->migration_state($migration);
+				self::assertNotEmpty($state['migration_data_done'], $migration);
+			}
+			self::assertTrue($this->tools->sql_table_exists('phpbb_abbc3_toolbar'));
+			self::assertTrue($this->tools->sql_table_exists('phpbb_abbc3_bbcode_groups'));
+			$finder = $manager->get_finder()->extension_directory('/migrations');
+			self::assertSame($legacy_files, $finder->find_from_extension(self::EXTENSION, $extension_path));
+		}
+		finally
+		{
+			$this->remove_toolbar_test_schema();
+		}
+	}
+
+	public function test_updates_bundled_bbcodes_after_legacy_migrations_run_out_of_order()
+	{
+		$this->migrator->get_migration(self::LEGACY)->install_abbc3_bbcodes();
+		$legacy = $this->migrator->get_migration('\vse\abbc3\migrations\v310_m7_update_bbcodes');
+		$legacy->install_abbc3_bbcodes();
+		$installer = $legacy->get_bbcodes_installer();
+
+		$tags = ['spoil', 'offtopic', 'mod'];
+		$ids = [];
+		foreach ($tags as $tag)
+		{
+			$ids[$tag] = (int) $installer->bbcode_exists($tag, $tag . '=');
+			self::assertGreaterThan(0, $ids[$tag]);
+			self::assertNotSame($this->catalog->get($tag)['enhanced'], $this->definition($ids[$tag])['bbcode_tpl']);
+		}
+		$this->db->sql_query('UPDATE ' . BBCODES_TABLE . ' SET display_on_posting = 0 WHERE bbcode_id = ' . $ids['spoil']);
+
+		$this->record_migrations([self::PIPES_ACTION]);
+		$this->migrator->set_migrations([self::UPDATE_BBCODES]);
+		while (!$this->migrator->finished())
+		{
+			$this->migrator->update();
+		}
+		foreach ($ids as $tag => $id)
+		{
+			self::assertSame($this->catalog->get($tag)['enhanced'], $this->definition($id)['bbcode_tpl']);
+		}
+		self::assertSame(0, (int) $this->definition($ids['spoil'])['display_on_posting']);
+
+		$this->uninstall_manager()->prepare_disable();
+		foreach ($ids as $tag => $id)
+		{
+			self::assertSame($this->catalog->get($tag)['fallback'], $this->definition($id)['bbcode_tpl']);
+		}
+	}
+
 	public function test_upgrade_disable_reenable_and_purge_preserve_post_definitions()
 	{
 		global $phpbb_root_path, $phpEx;
@@ -434,7 +548,13 @@ class ext_test extends \phpbb_database_test_case
 		{
 			$this->filesystem->copy($migration, $state . basename($migration));
 		}
-		$this->record_migrations([self::LEGACY_SCHEMA, self::LEGACY]);
+		$this->record_migrations([
+			self::LEGACY_SCHEMA,
+			self::LEGACY,
+			self::LEGACY_UNPARSE,
+			'\vse\abbc3\migrations\v333_m13_update_bbcodes',
+			'\vse\abbc3\migrations\v337_m18_auto_video',
+		]);
 		$this->tools->sql_column_add(BBCODES_TABLE, 'bbcode_order', ['USINT', 0]);
 		$this->tools->sql_column_add(BBCODES_TABLE, 'bbcode_group', ['VCHAR:255', '']);
 		$this->container->setParameter('core.root_path', $this->root);

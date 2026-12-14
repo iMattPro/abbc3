@@ -31,6 +31,12 @@ class v340_m24_pipes_action extends \phpbb\db\migration\migration
 	/**
 	 * Preserve the bundled Pipes button's layout and remove its BBCode definition.
 	 *
+	 * ABBC3 never offered [pipes]...[/pipes] as markup for posts. The bundled BBCode
+	 * record let the Pipes help button use toolbar ordering, group permissions, and
+	 * icon settings. Clicking the button opened a dialog with pipe-table examples
+	 * and never inserted [pipes] tags. Authors write pipe-table syntax directly in
+	 * posts, where the PipeTables plugin parses it.
+	 *
 	 * @return void
 	 * @throws \Throwable
 	 */

@@ -20,6 +20,8 @@ class v340_m21_toolbar extends container_aware_migration
 	public static function depends_on()
 	{
 		return [
+			'\vse\abbc3\migrations\v333_m13_update_bbcodes',
+			'\vse\abbc3\migrations\v337_m18_auto_video',
 			'\vse\abbc3\migrations\v3310_m20_update_bbcodes',
 		];
 	}
@@ -82,8 +84,45 @@ class v340_m21_toolbar extends container_aware_migration
 		return [
 			['custom', [[$this, 'migrate_toolbar']]],
 			['custom', [[$this, 'migrate_groups']]],
+			['custom', [[$this, 'cancel_fresh_install_reparse']]],
 			['custom', [[$this, 'clear_install_context']]],
 		];
+	}
+
+	/**
+	 * Cancel the post and PM reparses queued by the legacy installer.
+	 *
+	 * @return void
+	 */
+	public function cancel_fresh_install_reparse()
+	{
+		if (empty($this->config['abbc3_fresh_install']))
+		{
+			return;
+		}
+
+		$this->config->delete('abbc3_reparse');
+
+		/** @var \phpbb\textreparser\manager $reparser_manager */
+		$reparser_manager = $this->container->get('text_reparser.manager');
+		foreach (['text_reparser.post_text', 'text_reparser.pm_text'] as $name)
+		{
+			$last_cron = $name . '_last_cron';
+			if (isset($this->config[$last_cron]) && $this->config[$last_cron] == 0)
+			{
+				$this->config->delete($last_cron);
+			}
+			if (!isset($this->config[$last_cron]))
+			{
+				$this->config->delete($name . '_cron_interval');
+			}
+
+			$resume_data = $reparser_manager->get_resume_data($name);
+			if (!empty($resume_data['range-max']))
+			{
+				$reparser_manager->update_resume_data($name, 1, 0, 100);
+			}
+		}
 	}
 
 	/**
