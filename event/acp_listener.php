@@ -118,7 +118,7 @@ class acp_listener implements EventSubscriberInterface
 	}
 
 	/**
-	 * Warn about hidden attachments on ABBC3's disable confirmation.
+	 * Warn about hidden text and attachments on ABBC3's disable confirmation.
 	 *
 	 * @param \phpbb\event\data $event The event object
 	 * @return void

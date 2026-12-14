@@ -49,7 +49,10 @@ class acp_listener_test extends acp_listener_base
 
 		$this->template->expects(self::once())->method('append_var')->with(
 			'CONFIRM_MESSAGE',
-			self::stringContains('Warning: Hidden attachments can become visible.')
+			self::logicalAnd(
+				self::stringContains('Disabling Advanced [BBCode] Box can expose hidden text and attachments.'),
+				self::stringContains('when quoting a post or viewing Topic Review under the reply form.')
+			)
 		);
 
 		$listener->warn_before_disable(new \phpbb\event\data([
