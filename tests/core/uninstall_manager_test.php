@@ -105,6 +105,28 @@ class uninstall_manager_test extends acp_base
 		self::assertFalse($this->cache->get('_renderer'));
 	}
 
+	public function test_bundled_bbvideo_uses_a_plain_link_when_disabled_or_purged()
+	{
+		$enhanced = '<a href="{URL}" class="bbvideo" data-bbvideo="{NUMBER1},{NUMBER2}" target="_blank">{URL}</a>';
+		$this->set_definition(13, '[BBvideo={NUMBER1},{NUMBER2}]{URL}[/BBvideo]', $enhanced);
+		$this->db->sql_query("UPDATE " . BBCODES_TABLE . " SET bbcode_helpline = 'ABBC3_BBVIDEO_HELPLINE' WHERE bbcode_id = 13");
+
+		$this->manager->prepare_disable();
+		$disabled = $this->get_definition(13);
+		self::assertSame('<a href="{URL}">{URL}</a>', $disabled['bbcode_tpl']);
+		self::assertSame(0, (int) $disabled['display_on_posting']);
+
+		$this->manager->restore_enable();
+		$enabled = $this->get_definition(13);
+		self::assertSame($enhanced, $enabled['bbcode_tpl']);
+		self::assertSame(1, (int) $enabled['display_on_posting']);
+
+		$this->manager->prepare_disable();
+		$this->manager->finish_purge();
+		self::assertSame($disabled, $this->get_definition(13));
+		self::assertNull($this->config_text->get('abbc3_disable_state'));
+	}
+
 	public function definition_changes()
 	{
 		return [
