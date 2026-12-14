@@ -228,8 +228,8 @@ class v340_m21_toolbar extends container_aware_migration
 		$this->db->sql_freeresult($result);
 
 		$sql = 'SELECT bbcode_id, bbcode_group
-			FROM ' . BBCODES_TABLE . "
-			WHERE bbcode_group <> ''";
+			FROM ' . BBCODES_TABLE . '
+			WHERE bbcode_group IS NOT NULL';
 		$result = $this->db->sql_query($sql);
 		$groups = [];
 		while ($row = $this->db->sql_fetchrow($result))

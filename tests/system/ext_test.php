@@ -237,7 +237,7 @@ class ext_test extends \phpbb_database_test_case
 				$this->db->sql_query($insert);
 			}
 			$this->db->sql_query('UPDATE ' . BBCODES_TABLE . ' SET bbcode_order = 10 WHERE bbcode_id IN (15, 16)');
-			$this->db->sql_query('UPDATE ' . BBCODES_TABLE . ' SET bbcode_order = 20 WHERE bbcode_id = 13');
+			$this->db->sql_query('UPDATE ' . BBCODES_TABLE . " SET bbcode_order = 20, bbcode_group = '2,2,,3' WHERE bbcode_id = 13");
 			$this->manager->enable(self::EXTENSION);
 
 			self::assertTrue($this->manager->is_enabled(self::EXTENSION));
@@ -250,7 +250,11 @@ class ext_test extends \phpbb_database_test_case
 			{
 				self::assertSame($upgrade ? 15 : 0, $reparser_manager->get_resume_data($name)['range-max']);
 			}
-			$layout = (new toolbar_repository($this->db, 'phpbb_'))->get_layout();
+			$repository = new toolbar_repository($this->db, 'phpbb_');
+			self::assertSame([2, 3], $repository->get_group_ids(13));
+			self::assertSame([], $repository->get_group_ids(14));
+			self::assertFalse($this->tools->sql_column_exists(BBCODES_TABLE, 'bbcode_group'));
+			$layout = $repository->get_layout();
 			self::assertSame($highlight_placement, $layout['bbcode:highlight']['placement']);
 			$media = $layout['extension:phpbb/mediaembed:media'];
 			self::assertSame('extension', $media['button_type']);
