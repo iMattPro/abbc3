@@ -483,6 +483,7 @@ class ext_test extends \phpbb_database_test_case
 		$new_migrations = $finder->get_classes_from_files(array_diff_key($updated_files, $legacy_files));
 		self::assertContains(self::TOOLBAR, $new_migrations);
 		self::assertContains(self::PIPES_ACTION, $new_migrations);
+		$this->update_definition(13, '[font={INTTEXT}]{TEXT}[/font]', '<span style="font-family: {INTTEXT}, sans-serif;">{TEXT}</span>');
 
 		try
 		{
@@ -498,6 +499,7 @@ class ext_test extends \phpbb_database_test_case
 			}
 			self::assertTrue($this->tools->sql_table_exists('phpbb_abbc3_toolbar'));
 			self::assertTrue($this->tools->sql_table_exists('phpbb_abbc3_bbcode_groups'));
+			self::assertSame($this->catalog->get('font')['enhanced'], $this->definition(13)['bbcode_tpl']);
 			$finder = $manager->get_finder()->extension_directory('/migrations');
 			self::assertSame($legacy_files, $finder->find_from_extension(self::EXTENSION, $extension_path));
 		}

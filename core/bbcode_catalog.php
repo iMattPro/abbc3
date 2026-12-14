@@ -18,7 +18,7 @@ class bbcode_catalog
 	public function all()
 	{
 		return [
-			'font' => $this->entry('[font={INTTEXT}]{TEXT}[/font]', '<span style="font-family: {INTTEXT}, sans-serif;">{TEXT}</span>', '<span style="font-family:{INTTEXT},sans-serif">{TEXT}</span>'),
+			'font' => $this->entry('[font={INTTEXT}]{TEXT}[/font]', '<span style="font-family: \'{INTTEXT}\', sans-serif; font-family: {INTTEXT}, sans-serif;">{TEXT}</span>', '<span style="font-family:\'{INTTEXT}\',sans-serif;font-family:{INTTEXT},sans-serif">{TEXT}</span>'),
 			'highlight' => $this->entry('[highlight={COLOR}]{TEXT}[/highlight]', '<span class="abbc3-highlight" style="background-color: {COLOR};">{TEXT}</span>', '<mark style="background-color:{COLOR}">{TEXT}</mark>'),
 			'align' => $this->entry('[align={IDENTIFIER}]{TEXT}[/align]', '<div style="text-align:{IDENTIFIER}">{TEXT}</div>', '<div style="text-align:{IDENTIFIER}">{TEXT}</div>'),
 			'float' => $this->entry('[float={IDENTIFIER}]{TEXT}[/float]', '<div style="float:{IDENTIFIER}; padding:0 10px;">{TEXT}</div>', '<div style="float:{IDENTIFIER};padding:0 10px">{TEXT}</div>'),

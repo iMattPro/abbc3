@@ -19,7 +19,7 @@
 				<div class="abbc3-menu__panel abbc3-menu__panel--font" data-abbc3-menu-panel role="listbox" aria-label="{{ lang(button.LABEL)|e('html_attr') }}" hidden>
 					{% for group, font_group in fonts %}
 						<div class="abbc3-menu__group" role="presentation">{{ lang(group) }}</div>
-						{% for font in font_group %}<button type="button" role="option" data-abbc3-font-value="{{ font }}" style="font-family:'{{ font }}',sans-serif">{{ font }}</button>{% endfor %}
+						{% for font in font_group %}<button type="button" role="option" data-abbc3-font-value="{{ font|e('html_attr') }}" style="font-family:'{{ font|e('css')|e('html_attr') }}',sans-serif">{{ font|e('html') }}</button>{% endfor %}
 					{% endfor %}
 				</div>
 			</div>
