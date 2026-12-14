@@ -6,19 +6,20 @@
 
 - Redesigned the posting toolbar with a collapsible **More** row, colors inherited from the phpBB style, and improved keyboard and focus handling.
 - Added a drag-and-drop toolbar composer with **Primary**, **More**, and **Hidden** placements, dividers, live preview, and autosave. Buttons support bundled or custom SVG and PNG icons, Font Awesome icons, and text labels.
-- Improved the custom BBCode group picker. Permission changes take effect immediately and are enforced for `[bbvideo]`.
+- Improved the custom BBCode group picker. Permission changes take effect immediately and apply to the `[bbvideo]` tag.
 - Added searchable Google Fonts in the ACP. An empty font selection sends no Google Fonts requests.
 - Redesigned the link, media, and table dialogs. The **Create tables** button no longer requires a `[pipes]` BBCode.
 - Added per-editor button exclusions for extensions that include phpBB's posting buttons. Updated bundled translations and ScaffoldBB style support.
 
 ### Fixes and upgrade behavior
 
-- Keep `[hidden]` content out of guest and bot search results, quoted replies, and Topic Review quote text.
+- Redact `[hidden]` text from guest and bot search excerpts, quoted replies, and Topic Review quote text. Hidden text remains indexed, so searching for a term found only inside `[hidden]` can still return the post.
 - Keep inline attachment indexes aligned on older phpBB versions and use core attachment ordering where phpBB has fixed it.
 - Preserve existing BBCode visibility on upgrade and keep existing `[soundcloud]` definitions. Fresh installations use `[bbvideo]` for SoundCloud embeds.
 - Keep unmodified bundled BBCodes readable when ABBC3 is disabled or uninstalled by providing standalone fallback definitions.
 - Avoid unnecessary post and private-message reparsing on fresh installations.
 - Allow an enclosing font color BBCode to override the automatic text color inside `[highlight]`.
+- When upgrading via the CLI, run `php bin/phpbbcli.php cache:purge` after replacing the extension files and before re-enabling ABBC3.
 
 ### Requirements
 
