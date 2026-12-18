@@ -67,6 +67,9 @@ class listener implements EventSubscriberInterface
 	/** @var bool[] */
 	protected $storage_reparsing = [];
 
+	/** @var array|null Prepared source of the post quoted in the reply editor */
+	private $prepared_post_quote;
+
 	/** @var toolbar_registry */
 	protected $toolbar_registry;
 
@@ -136,9 +139,9 @@ class listener implements EventSubscriberInterface
 			'core.search_modify_post_row'				=> 'redact_hidden_search_text',
 			'core.feed_modify_feed_row'					=> 'filter_feed_attachments',
 
-			'core.posting_modify_post_data'				=> 'redact_hidden_quote_source',
+			'core.posting_modify_post_data'				=> 'prepare_post_quote',
 			'core.topic_review_modify_post_list'		=> 'prepare_topic_review_attachments',
-			'core.topic_review_modify_row'				=> [['remove_hidden_review_attachments'], ['redact_hidden_review_quote']],
+			'core.topic_review_modify_row'				=> [['remove_hidden_review_attachments'], ['prepare_topic_review_quote']],
 		] + (self::needs_attachment_sorting(PHPBB_VERSION) ? [
 			'core.search_modify_rowset'					=> 'sort_attachments',
 			'core.mcp_topic_modify_post_data'			=> 'sort_attachments',
@@ -463,12 +466,12 @@ class listener implements EventSubscriberInterface
 	}
 
 	/**
-	 * Remove hidden content from the source post before phpBB decodes it for quoting.
+	 * Apply quote permissions to the source post before phpBB decodes it.
 	 *
 	 * @param \phpbb\event\data $event The event object
 	 * @return void
 	 */
-	public function redact_hidden_quote_source($event)
+	public function prepare_post_quote($event)
 	{
 		$post_data = $event['post_data'];
 		if ($event['mode'] !== 'quote' || !isset($post_data['post_text'], $post_data['bbcode_uid']))
@@ -476,17 +479,21 @@ class listener implements EventSubscriberInterface
 			return;
 		}
 
-		$text = $this->bbcodes_display->redact_hidden_quote_text($post_data['post_text'], $post_data['bbcode_uid'], $this->language->lang('ABBC3_HIDDEN_ON'));
+		$text = $this->bbcodes_display->prepare_quote_text($post_data['post_text'], $post_data['bbcode_uid'], $this->language->lang('ABBC3_HIDDEN_ON'));
+		$this->prepared_post_quote = [
+			'source' => [(int) $event['post_id'], $post_data['post_text'], $post_data['bbcode_uid']],
+			'text' => $text,
+		];
 		$event->update_subarray('post_data', 'post_text', $text);
 	}
 
 	/**
-	 * Redact the topic review's quote text while preserving the rendered message.
+	 * Apply permissions to Insert quote text while preserving the rendered message.
 	 *
 	 * @param \phpbb\event\data $event The event object
 	 * @return void
 	 */
-	public function redact_hidden_review_quote($event)
+	public function prepare_topic_review_quote($event)
 	{
 		if (empty($event['post_row']['DECODED_MESSAGE']))
 		{
@@ -494,7 +501,10 @@ class listener implements EventSubscriberInterface
 		}
 
 		$row = $event['row'];
-		$text = $this->bbcodes_display->redact_hidden_quote_text($row['post_text'], $row['bbcode_uid'], $this->language->lang('ABBC3_HIDDEN_ON'));
+		$source = [(int) $row['post_id'], $row['post_text'], $row['bbcode_uid']];
+		$text = ($this->prepared_post_quote['source'] ?? null) === $source
+			? $this->prepared_post_quote['text']
+			: $this->bbcodes_display->prepare_quote_text($row['post_text'], $row['bbcode_uid'], $this->language->lang('ABBC3_HIDDEN_ON'));
 		if ($text === $row['post_text'])
 		{
 			return;

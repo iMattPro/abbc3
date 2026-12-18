@@ -103,13 +103,69 @@ class bbcodes_display
 	 */
 	public function allow_custom_bbcodes(parser $service)
 	{
+		foreach ($this->restricted_bbcodes() as $bbcode_name)
+		{
+			$service->disable_bbcode($bbcode_name);
+		}
+	}
+
+	/**
+	 * Get the custom BBCodes the current user cannot use.
+	 *
+	 * @return string[] Names of restricted custom BBCodes
+	 */
+	protected function restricted_bbcodes(): array
+	{
+		$restricted = [];
 		foreach ($this->toolbar_repository->get_all_group_rules() as $bbcode_name => $groups)
 		{
 			if (!$this->user_in_bbcode_group($groups))
 			{
-				$service->disable_bbcode(rtrim($bbcode_name, '='));
+				$restricted[] = rtrim($bbcode_name, '=');
 			}
 		}
+		return $restricted;
+	}
+
+	/**
+	 * Prepare a stored post for quoting with the current user's BBCode permissions.
+	 *
+	 * @param string $text Stored post text in TextFormatter or legacy BBCode format
+	 * @param string $uid Post BBCode UID used to match legacy tags
+	 * @param string $label Localized label for omitted content
+	 * @return string Quote source with restricted BBCode markers stripped and hidden content redacted as needed
+	 */
+	public function prepare_quote_text(string $text, string $uid, string $label): string
+	{
+		$restricted = array_fill_keys(array_map('strtolower', $this->restricted_bbcodes()), true);
+		if (isset($restricted['hidden']) || !$this->can_view_hidden_content())
+		{
+			$text = $this->redact_hidden_text($text, $uid, ' (' . $label . ') ');
+		}
+		if (!$restricted || $text === '')
+		{
+			return $text;
+		}
+
+		if (!preg_match('#^<[rt][ >]#', $text))
+		{
+			if ($uid === '')
+			{
+				return $text;
+			}
+			$pattern = '#\[/?([\w-]+)(?:=[^\]]*)?:' . preg_quote($uid, '#') . '\]#i';
+			return preg_replace_callback($pattern, static function ($match) use ($restricted) {
+				return isset($restricted[strtolower($match[1])]) ? '' : $match[0];
+			}, $text);
+		}
+
+		// s9e stores paired BBCode syntax in s/e elements and standalone syntax as the entire tag body.
+		$marker = '<([se])>\[/?([\w-]+)(?=[\]\s=:/])[^<]*\]</\1>';
+		$standalone = '<([A-Z][A-Z0-9_:-]*)(?: [^>]*)?>\[([\w-]+)(?=[\]\s=:/])[^\[\]<>]*\]</\3>';
+		return preg_replace_callback('#' . $marker . '|' . $standalone . '#', static function ($match) use ($restricted) {
+			$bbcode = strtolower($match[4] ?? $match[2]);
+			return ($match[3] ?? '') !== 'CODE' && isset($restricted[$bbcode]) ? '' : $match[0];
+		}, $text);
 	}
 
 	/**
@@ -233,19 +289,6 @@ class bbcodes_display
 	public function redact_hidden_search_text($text, $uid)
 	{
 		return $this->can_view_hidden_content() ? $text : $this->redact_hidden_text($text, $uid, null);
-	}
-
-	/**
-	 * Replace hidden blocks in automatic quotes with a plain-text label for guests and bots.
-	 *
-	 * @param string $text Stored post text in TextFormatter or legacy BBCode format
-	 * @param string $uid Post BBCode UID used to match legacy tags
-	 * @param string $label Localized label for omitted content
-	 * @return string Quote source, with hidden blocks replaced for guests and bots
-	 */
-	public function redact_hidden_quote_text(string $text, string $uid, string $label): string
-	{
-		return $this->can_view_hidden_content() ? $text : $this->redact_hidden_text($text, $uid, ' (' . $label . ') ');
 	}
 
 	/**
