@@ -153,6 +153,35 @@ class bbcodes_display
 		return $attachments;
 	}
 
+	/** Check whether the requested post attachment is hidden from the current viewer. */
+	public function is_hidden_attachment(array $attachment): bool
+	{
+		if ($this->can_view_hidden_content() || $attachment['in_message'] || $attachment['is_orphan'])
+		{
+			return false;
+		}
+
+		// Read the post and its inline index together. Viewtopic orders attachments by descending ID.
+		$sql = 'SELECT p.post_text, p.bbcode_uid, (
+				SELECT COUNT(*)
+				FROM ' . ATTACHMENTS_TABLE . ' a
+				WHERE a.post_msg_id = p.post_id
+					AND a.in_message = 0
+					AND a.attach_id > ' . (int) $attachment['attach_id'] . '
+			) AS attachment_index
+			FROM ' . POSTS_TABLE . ' p
+			WHERE p.post_id = ' . (int) $attachment['post_msg_id'];
+		$result = $this->db->sql_query($sql);
+		$post = $this->db->sql_fetchrow($result);
+		$this->db->sql_freeresult($result);
+		if (!$post)
+		{
+			return false;
+		}
+		$hidden_indexes = $this->hidden_attachment_indexes($post['post_text'], $post['bbcode_uid']);
+		return in_array((int) $post['attachment_index'], array_map('intval', $hidden_indexes), true);
+	}
+
 	/**
 	 * Suppress attachments when phpBB would append hidden files to a guest feed item.
 	 *
@@ -176,11 +205,20 @@ class bbcodes_display
 	/**
 	 * Find attachment indexes referenced inside [hidden] with no visible reference.
 	 *
-	 * @param string $text Parsed TextFormatter markup
+	 * @param string $text Parsed TextFormatter markup or legacy post text
+	 * @param string $uid Post BBCode UID for legacy markup
 	 * @return string[] Index values with hidden references only
 	 */
-	protected function hidden_attachment_indexes(string $text): array
+	protected function hidden_attachment_indexes(string $text, string $uid = ''): array
 	{
+		if ($uid !== '' && stripos($text, '[hidden:' . $uid . ']') !== false && !preg_match('#^<[rt][ >]#', $text))
+		{
+			$pattern = '#\[attachment=([0-9]+):' . preg_quote($uid, '#') . '\]#i';
+			preg_match_all($pattern, $text, $all);
+			preg_match_all($pattern, $this->redact_hidden_text($text, $uid, null), $visible);
+			return array_diff($all[1], $visible[1]);
+		}
+
 		$indexes = Utils::getAttributeValues($text, 'ATTACHMENT', 'index');
 		return $indexes ? array_diff($indexes, Utils::getAttributeValues(Utils::removeTag($text, 'HIDDEN'), 'ATTACHMENT', 'index')) : [];
 	}

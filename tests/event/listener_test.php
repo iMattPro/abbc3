@@ -43,6 +43,7 @@ class listener_test extends listener_base
 			'core.viewtopic_modify_quick_reply_template_vars',
 			'core.viewtopic_modify_page_title',
 			'core.viewtopic_modify_post_row',
+			'core.download_file_send_to_browser_before',
 			'core.search_modify_post_row',
 			'core.feed_modify_feed_row',
 			'core.posting_modify_post_data',

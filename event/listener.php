@@ -132,6 +132,7 @@ class listener implements EventSubscriberInterface
 			'core.viewtopic_modify_quick_reply_template_vars' 	=> 'set_quick_reply',
 			'core.viewtopic_modify_page_title'			=> 'add_to_quickreply',
 			'core.viewtopic_modify_post_row'			=> 'remove_hidden_attachments',
+			'core.download_file_send_to_browser_before'	=> 'deny_hidden_attachment_download',
 			'core.search_modify_post_row'				=> 'redact_hidden_search_text',
 			'core.feed_modify_feed_row'					=> 'filter_feed_attachments',
 
@@ -450,6 +451,15 @@ class listener implements EventSubscriberInterface
 	public function filter_feed_attachments($event): void
 	{
 		$event['row'] = $this->bbcodes_display->filter_feed_attachments($event['row'], $event['feed']->get('text'));
+	}
+
+	/** Return phpBB's missing-attachment response for files hidden from this viewer. */
+	public function deny_hidden_attachment_download($event): void
+	{
+		if ($this->bbcodes_display->is_hidden_attachment($event['attachment']))
+		{
+			trigger_error('ERROR_NO_ATTACHMENT');
+		}
 	}
 
 	/**

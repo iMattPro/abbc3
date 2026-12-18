@@ -371,6 +371,37 @@ class bbcodes_test extends \phpbb_database_test_case
 		self::assertSame([3 => [2 => 'detached']], $bbcodes_manager->remove_hidden_attachments($parsed_attachments, $row));
 	}
 
+	public function test_direct_download_checks_legacy_attachment_indexes(): void
+	{
+		$this->user->data = ['user_id' => 2, 'is_bot' => true];
+		$display = $this->bbcodes_manager();
+		$text = '[hidden:abc][attachment=1:abc]private.jpg[/attachment:abc][/hidden:abc] '
+			. '[attachment=0:abc]public.jpg[/attachment:abc]';
+		$this->db->sql_query('INSERT INTO ' . POSTS_TABLE . ' ' . $this->db->sql_build_array('INSERT', [
+			'post_text' => $text,
+			'bbcode_uid' => 'abc',
+		]));
+		$post_id = (int) $this->db->sql_last_inserted_id();
+		$attachment = ['post_msg_id' => $post_id, 'in_message' => 0, 'is_orphan' => 0, 'attach_comment' => ''];
+		$attachments = [];
+		foreach ([0, 0, 1] as $in_message)
+		{
+			$attachment['in_message'] = $in_message;
+			$this->db->sql_query('INSERT INTO ' . ATTACHMENTS_TABLE . ' ' . $this->db->sql_build_array('INSERT', $attachment));
+			$attachments[] = $attachment + ['attach_id' => (int) $this->db->sql_last_inserted_id()];
+		}
+		[$hidden, $public, $private_message] = $attachments;
+
+		self::assertTrue($display->is_hidden_attachment($hidden));
+		self::assertFalse($display->is_hidden_attachment($public));
+		self::assertFalse($display->is_hidden_attachment($private_message));
+
+		// An attachment referenced outside [hidden] is public even if it is also used inside it.
+		$text .= ' [attachment=1:abc]private.jpg[/attachment:abc]';
+		$this->db->sql_query('UPDATE ' . POSTS_TABLE . ' SET ' . $this->db->sql_build_array('UPDATE', ['post_text' => $text]) . ' WHERE post_id = ' . $post_id);
+		self::assertFalse($display->is_hidden_attachment($hidden));
+	}
+
 	public function test_feed_attachments_are_suppressed_only_for_hidden_only_references(): void
 	{
 		$display = $this->bbcodes_manager();

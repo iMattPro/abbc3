@@ -113,6 +113,11 @@ class bbcode_posting_test extends \phpbb_functional_test_case
 		$db->sql_freeresult($result);
 		self::assertCount(3, $attachment_ids);
 		[$hidden_id, $inline_id, $detached_id] = $attachment_ids;
+		$hidden_download = 'download/file.php?id=' . $hidden_id;
+		self::request('GET', "$hidden_download&sid=$this->sid", [], false);
+		self::assert_response_status_code(200);
+		self::assertStringStartsWith("\xff\xd8\xff", self::get_content());
+		$this->add_lang('viewtopic');
 		$attachment_url = static function ($id) {
 			return '#download/file\.php\?id=' . $id . '(?![0-9])#';
 		};
@@ -174,6 +179,18 @@ class bbcode_posting_test extends \phpbb_functional_test_case
 			$db->sql_query('DELETE FROM ' . ACL_USERS_TABLE . $where);
 			$db->sql_multi_insert(ACL_USERS_TABLE, $permissions);
 			$clear_guest_permissions();
+			foreach ([$hidden_download, "$hidden_download&t=1"] as $download)
+			{
+				self::request('GET', $download, [], false);
+				self::assert_response_status_code(404);
+				self::assertStringContainsString($this->lang('ERROR_NO_ATTACHMENT'), self::get_content());
+			}
+			foreach ([$inline_id, $detached_id] as $id)
+			{
+				self::request('GET', 'download/file.php?id=' . $id, [], false);
+				self::assert_response_status_code(200);
+				self::assertStringStartsWith("\xff\xd8\xff", self::get_content());
+			}
 			$crawler = self::request('GET', $reply_url);
 			self::assertSame(1, preg_match($attachment_url($inline_id), $crawler->filter('#topicreview .content')->html()));
 			self::assertSame(1, preg_match($attachment_url($detached_id), $crawler->filter('#topicreview .attachbox')->html()));
