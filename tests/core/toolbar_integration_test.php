@@ -477,13 +477,17 @@ class toolbar_integration_test extends acp_base
 		$fields->loadHTML($this->context->retrieve_var('S_FORM_TOKEN'));
 		$form = new \DOMXPath($fields);
 		$created = (int) $form->evaluate('string(//input[@name="creation_time"]/@value)');
+		$token = $form->evaluate('string(//input[@name="form_token"]/@value)');
 		self::assertGreaterThan(0, $created);
-		// phpBB expects time to elapse before form submission, even when the token is valid.
-		$created--;
+		// phpBB requires the form token to be at least one second old.
+		if ($valid_token && $created === time())
+		{
+			sleep(1);
+		}
 		$input += [
 			'abbc3_save_scope' => $scope,
 			'creation_time' => $created,
-			'form_token' => $valid_token ? sha1($created . $this->user->data['user_form_salt'] . 'vse/abbc3') : 'invalid',
+			'form_token' => $valid_token ? $token : 'invalid',
 		];
 		foreach ($input as $name => $value)
 		{
