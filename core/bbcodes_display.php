@@ -96,16 +96,14 @@ class bbcodes_display
 	}
 
 	/**
-	 * Disable custom BBCodes restricted by the current group rules at parser setup.
+	 * Disable custom BBCodes restricted by the current group rules.
 	 *
 	 * @param parser $service Object from the text_formatter.parser service
 	 * @return void
-	 * @access public
 	 */
 	public function allow_custom_bbcodes(parser $service)
 	{
-		$rules = $this->toolbar_repository->get_all_group_rules();
-		foreach ($rules as $bbcode_name => $groups)
+		foreach ($this->toolbar_repository->get_all_group_rules() as $bbcode_name => $groups)
 		{
 			if (!$this->user_in_bbcode_group($groups))
 			{

@@ -55,45 +55,45 @@ class custom_bbcodes_test extends listener_base
 		self::assertEquals($custom_tags, $custom_tags);
 	}
 
-	/**
-	 * Data set for test_s9e_allow_custom_bbcodes
-	 *
-	 * @return array Test data
-	 */
-	public function s9e_allow_custom_bbcodes_data()
+	/** Group rules are skipped only while reparsing stored text. */
+	public function test_s9e_allow_custom_bbcodes()
 	{
-		return [
-			[false],
-			[true], //must use true last as the constant will persist through the tests.
-		];
-	}
-
-	/**
-	 * Test the s9e_allow_custom_bbcodes event is calling allow_custom_bbcodes()
-	 * once and sending it the text formatter parser service.
-	 *
-	 * @dataProvider s9e_allow_custom_bbcodes_data
-	 */
-	public function test_s9e_allow_custom_bbcodes($in_cron)
-	{
-		if ($in_cron)
-		{
-			define('IN_CRON', $in_cron);
-		}
-
+		$repository = $this->createMock(\vse\abbc3\core\toolbar_repository::class);
+		$repository->method('get_all_group_rules')->willReturn(['hidden' => [5], 'mod' => [5]]);
+		$this->bbcodes_display = $this->getMockBuilder(\vse\abbc3\core\bbcodes_display::class)
+			->setConstructorArgs([
+				$this->createMock(\phpbb\auth\auth::class),
+				$this->config,
+				$this->createMock(\phpbb\db\driver\driver_interface::class),
+				$this->createMock(\phpbb\extension\manager::class),
+				$this->user,
+				$repository,
+			])
+			->onlyMethods(['user_in_bbcode_group'])
+			->getMock();
+		$this->bbcodes_display->method('user_in_bbcode_group')->with([5])->willReturn(false);
 		$this->set_listener();
 
-		// Mock the text_formatter.parser service
-		$parser = $this->createMock('\phpbb\textformatter\s9e\parser');
-
-		$this->bbcodes_display->expects($in_cron ? self::never() : self::once())
-			->method('allow_custom_bbcodes')
-			->with($parser);
-
+		$configurator = new \s9e\TextFormatter\Configurator();
+		$configurator->BBCodes->addCustom('[HIDDEN]{TEXT}[/HIDDEN]', '<div>{TEXT}</div>');
+		$configurator->BBCodes->addCustom('[MOD]{TEXT}[/MOD]', '<strong>{TEXT}</strong>');
+		$cache = new \phpbb_mock_cache();
+		$cache->put('_parser', $configurator->finalize(['returnRenderer' => false])['parser']);
 		$dispatcher = new \phpbb\event\dispatcher();
-		$dispatcher->addListener('core.text_formatter_s9e_parser_setup', [$this->listener, 'allow_custom_bbcodes']);
+		$dispatcher->addSubscriber($this->listener);
+		$parser = new \phpbb\textformatter\s9e\parser($cache, '_parser', $this->createMock(\phpbb\textformatter\s9e\factory::class), $dispatcher);
+		$text = '[hidden]private[/hidden] [mod]moderator note[/mod]';
+		$parser->disable_bbcode('hidden');
 
-		$event_data = ['parser'];
-		$dispatcher->trigger_event('core.text_formatter_s9e_parser_setup', compact($event_data));
+		$dispatcher->trigger_event('core.modify_text_for_storage_before', ['mode' => 'text_reparser.post_text']);
+		$xml = $parser->parse($text);
+		self::assertStringNotContainsString('<HIDDEN>', $xml);
+		self::assertStringContainsString('<MOD>', $xml);
+
+		$dispatcher->trigger_event('core.modify_text_for_storage_after');
+		$dispatcher->trigger_event('core.modify_text_for_storage_before', ['mode' => 'post']);
+		$parser->parse($text);
+		self::assertSame([['UNAUTHORISED_BBCODE', '[hidden]'], ['UNAUTHORISED_BBCODE', '[mod]']], $parser->get_errors());
+		$dispatcher->trigger_event('core.modify_text_for_storage_after');
 	}
 }

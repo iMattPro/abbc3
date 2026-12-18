@@ -64,6 +64,9 @@ class listener implements EventSubscriberInterface
 	/** @var bool */
 	protected $quick_reply = false;
 
+	/** @var bool[] */
+	protected $storage_reparsing = [];
+
 	/** @var toolbar_registry */
 	protected $toolbar_registry;
 
@@ -118,7 +121,9 @@ class listener implements EventSubscriberInterface
 			'core.display_custom_bbcodes_modify_sql'	=> 'custom_bbcode_modify_sql',
 			'core.display_custom_bbcodes_modify_row'	=> 'display_custom_bbcodes',
 
-			'core.text_formatter_s9e_parser_setup'		=> 'allow_custom_bbcodes',
+			'core.text_formatter_s9e_parse_before'		=> 'allow_custom_bbcodes',
+			'core.modify_text_for_storage_before'		=> 'begin_text_storage',
+			'core.modify_text_for_storage_after'		=> 'end_text_storage',
 			'core.text_formatter_s9e_configure_after'	=> ['configure_bbcodes', -1], // force the lowest priority
 			'core.text_formatter_s9e_renderer_setup'	=> 'set_hidden_bbcode_params',
 
@@ -355,12 +360,31 @@ class listener implements EventSubscriberInterface
 	 */
 	public function allow_custom_bbcodes($event)
 	{
-		if (defined('IN_CRON'))
+		if (!end($this->storage_reparsing))
 		{
-			return; // do no apply bbcode permissions if in a cron job (for 3.1 to 3.2 update reparsing)
+			$this->bbcodes_display->allow_custom_bbcodes($event['parser']);
 		}
+	}
 
-		$this->bbcodes_display->allow_custom_bbcodes($event['parser']);
+	/**
+	 * Suspend group restrictions while phpBB reparses stored text.
+	 *
+	 * @param \phpbb\event\data $event The event object
+	 * @return void
+	 */
+	public function begin_text_storage($event): void
+	{
+		$this->storage_reparsing[] = strpos($event['mode'], 'text_reparser.') === 0;
+	}
+
+	/**
+	 * Clear the reparse context when phpBB finishes storing the text.
+	 *
+	 * @return void
+	 */
+	public function end_text_storage(): void
+	{
+		array_pop($this->storage_reparsing);
 	}
 
 	/**
