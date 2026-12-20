@@ -458,7 +458,7 @@ class toolbar_integration_test extends acp_base
 		return [
 			'valid icon choice' => ['setting', ['setting_name' => 'abbc3_icons_type', 'setting_value' => 'svg'], true, E_USER_NOTICE, 'svg', 'more'],
 			'invalid icon choice' => ['setting', ['setting_name' => 'abbc3_icons_type', 'setting_value' => 'jpg'], true, E_USER_WARNING, 'png', 'more'],
-			'invalid form token' => ['setting', ['setting_name' => 'abbc3_icons_type', 'setting_value' => 'svg'], false, E_USER_WARNING, 'png', 'more'],
+			'invalid form token' => ['setting', ['setting_name' => 'abbc3_icons_type', 'setting_value' => 'svg'], false, E_USER_WARNING, 'png', 'more', 'FORM_INVALID'],
 			'toolbar placement' => ['toolbar', [
 				'toolbar_primary' => ['bbcode:font'],
 				'toolbar_more' => ['bbcode:highlight', 'bbcode:align', 'bbcode:float', 'bbcode:sup'],
@@ -477,13 +477,18 @@ class toolbar_integration_test extends acp_base
 		$fields->loadHTML($this->context->retrieve_var('S_FORM_TOKEN'));
 		$form = new \DOMXPath($fields);
 		$created = (int) $form->evaluate('string(//input[@name="creation_time"]/@value)');
+		$token = $form->evaluate('string(//input[@name="form_token"]/@value)');
 		self::assertGreaterThan(0, $created);
-		// phpBB expects time to elapse before form submission, even when the token is valid.
-		$created--;
+		self::assertNotSame('', $token);
+		// phpBB can reject a submission made in the same second the form was rendered.
+		if (time() === $created)
+		{
+			sleep(1);
+		}
 		$input += [
 			'abbc3_save_scope' => $scope,
 			'creation_time' => $created,
-			'form_token' => $valid_token ? sha1($created . $this->user->data['user_form_salt'] . 'vse/abbc3') : 'invalid',
+			'form_token' => $valid_token ? $token : 'invalid',
 		];
 		foreach ($input as $name => $value)
 		{
