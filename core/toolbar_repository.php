@@ -89,7 +89,8 @@ class toolbar_repository
 			$existing_separators = [];
 			foreach ($layout as $key => $row)
 			{
-				if ($require_complete && $row['button_type'] === 'bbcode' && !$this->matches_bbcode_tag($key, $row['bbcode_tag']))
+				if ($require_complete && $row['button_type'] === 'bbcode'
+					&& ($row['bbcode_tag'] === null || !$this->matches_bbcode_tag($key, $row['bbcode_tag'])))
 				{
 					$this->db->sql_transaction('commit');
 					return false;
@@ -229,9 +230,9 @@ class toolbar_repository
 		}
 	}
 
-	protected function matches_bbcode_tag(string $key, ?string $tag): bool
+	protected function matches_bbcode_tag(string $key, string $tag): bool
 	{
-		return $tag !== null && $key === 'bbcode:' . strtolower(rtrim($tag, '='));
+		return $key === 'bbcode:' . strtolower(rtrim($tag, '='));
 	}
 
 	/**
@@ -252,7 +253,7 @@ class toolbar_repository
 
 			$id = (int) $row['bbcode_id'];
 			$tag = $row['bbcode_tag'];
-			if ($this->matches_bbcode_tag($key, $tag))
+			if ($tag !== null && $this->matches_bbcode_tag($key, $tag))
 			{
 				$matching_ids[$id] = true;
 				continue;
