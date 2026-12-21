@@ -69,7 +69,7 @@ class custom_bbcodes_test extends listener_base
 				$this->user,
 				$repository,
 			])
-			->onlyMethods(['user_in_bbcode_group'])
+			->setMethods(['user_in_bbcode_group'])
 			->getMock();
 		$this->bbcodes_display->method('user_in_bbcode_group')->with([5])->willReturn(false);
 		$this->set_listener();
