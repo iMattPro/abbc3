@@ -371,6 +371,59 @@ class bbcodes_test extends \phpbb_database_test_case
 		self::assertSame([3 => [2 => 'detached']], $bbcodes_manager->remove_hidden_attachments($parsed_attachments, $row));
 	}
 
+	public function test_quote_keeps_allowed_markup_and_removes_restricted_bbcode_markers(): void
+	{
+		$repository = $this->createMock(toolbar_repository::class);
+		$repository->method('get_all_group_rules')->willReturn(['mod=' => [6], 'BBvideo' => [6], 'hidden' => [6]]);
+		$xml = '<r><MOD><s>[mod=Staff]</s><B><s>[b]</s>Notice<e>[/b]</e></B><e>[/mod]</e></MOD> '
+			. '<YOUTUBE><s>[bbvideo]</s>https://example.com/video<e>[/bbvideo]</e></YOUTUBE> '
+			. '<YOUTUBE>[bbvideo url="https://example.com/video"]</YOUTUBE> '
+			. '<CODE><s>[code]</s>[mod=Example]literal[/mod]<e>[/code]</e></CODE> '
+			. '<HIDDEN><s>[hidden]</s>private<e>[/hidden]</e></HIDDEN></r>';
+		$this->user->data['user_id'] = ANONYMOUS;
+		$display = $this->bbcodes_manager($repository);
+		self::assertSame('[b]Notice[/b] https://example.com/video  [code][mod=Example]literal[/mod][/code]  (Hidden content) ',
+			\s9e\TextFormatter\Unparser::unparse($display->prepare_quote_text($xml, '', 'Hidden content')));
+		$legacy = '[mod=Staff:abc][b:abc]Notice[/b:abc][/mod:abc] [hidden:abc]private[/hidden:abc]';
+		self::assertSame('[b:abc]Notice[/b:abc]  (Hidden content) ', $display->prepare_quote_text($legacy, 'abc', 'Hidden content'));
+		$this->user->data['user_id'] = 3;
+		self::assertSame('[b:abc]Notice[/b:abc]  (Hidden content) ', $this->bbcodes_manager($repository)->prepare_quote_text($legacy, 'abc', 'Hidden content'));
+
+		$this->user->data['user_id'] = 2;
+		self::assertSame($xml, $this->bbcodes_manager($repository)->prepare_quote_text($xml, '', 'Hidden content'));
+	}
+
+	public function test_direct_download_checks_legacy_attachment_indexes(): void
+	{
+		$this->user->data = ['user_id' => 2, 'is_bot' => true];
+		$display = $this->bbcodes_manager();
+		$text = '[hidden:abc][attachment=1:abc]private.jpg[/attachment:abc][/hidden:abc] '
+			. '[attachment=0:abc]public.jpg[/attachment:abc]';
+		$this->db->sql_query('INSERT INTO ' . POSTS_TABLE . ' ' . $this->db->sql_build_array('INSERT', [
+			'post_text' => $text,
+			'bbcode_uid' => 'abc',
+		]));
+		$post_id = (int) $this->db->sql_last_inserted_id();
+		$attachment = ['post_msg_id' => $post_id, 'in_message' => 0, 'is_orphan' => 0, 'attach_comment' => ''];
+		$attachments = [];
+		foreach ([0, 0, 1] as $in_message)
+		{
+			$attachment['in_message'] = $in_message;
+			$this->db->sql_query('INSERT INTO ' . ATTACHMENTS_TABLE . ' ' . $this->db->sql_build_array('INSERT', $attachment));
+			$attachments[] = $attachment + ['attach_id' => (int) $this->db->sql_last_inserted_id()];
+		}
+		[$hidden, $public, $private_message] = $attachments;
+
+		self::assertTrue($display->is_hidden_attachment($hidden));
+		self::assertFalse($display->is_hidden_attachment($public));
+		self::assertFalse($display->is_hidden_attachment($private_message));
+
+		// An attachment referenced outside [hidden] is public even if it is also used inside it.
+		$text .= ' [attachment=1:abc]private.jpg[/attachment:abc]';
+		$this->db->sql_query('UPDATE ' . POSTS_TABLE . ' SET ' . $this->db->sql_build_array('UPDATE', ['post_text' => $text]) . ' WHERE post_id = ' . $post_id);
+		self::assertFalse($display->is_hidden_attachment($hidden));
+	}
+
 	public function test_feed_attachments_are_suppressed_only_for_hidden_only_references(): void
 	{
 		$display = $this->bbcodes_manager();
@@ -454,13 +507,15 @@ class bbcodes_test extends \phpbb_database_test_case
 	/** @dataProvider quote_redaction_inputs */
 	public function test_quote_redaction_applies_to_guests_and_bots(string $text, string $expected, string $label = 'Hidden content'): void
 	{
-		$display = $this->bbcodes_manager();
+		$repository = $this->createMock(toolbar_repository::class);
+		$repository->method('get_all_group_rules')->willReturn([]);
+		$display = $this->bbcodes_manager($repository);
 		$this->user->data = ['user_id' => ANONYMOUS, 'is_bot' => false];
-		self::assertSame($expected, $display->redact_hidden_quote_text($text, 'abc', $label));
+		self::assertSame($expected, $display->prepare_quote_text($text, 'abc', $label));
 		$this->user->data = ['user_id' => 2, 'is_bot' => true];
-		self::assertSame($expected, $display->redact_hidden_quote_text($text, 'abc', $label));
+		self::assertSame($expected, $display->prepare_quote_text($text, 'abc', $label));
 		$this->user->data = ['user_id' => 2, 'is_bot' => false];
-		self::assertSame($text, $display->redact_hidden_quote_text($text, 'abc', $label));
+		self::assertSame($text, $display->prepare_quote_text($text, 'abc', $label));
 	}
 
 	public function test_attachment_redaction_preserves_empty_posts_and_registered_viewers()

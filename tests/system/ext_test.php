@@ -32,6 +32,7 @@ class ext_test extends \phpbb_database_test_case
 	private const INTEGRITY = '\vse\abbc3\migrations\v340_m23_toolbar_integrity';
 	private const PIPES_ACTION = '\vse\abbc3\migrations\v340_m24_pipes_action';
 	private const UPDATE_BBCODES = '\vse\abbc3\migrations\v340_m25_update_bbcodes';
+	private const RESTORE_REPARSER_CONFIG = '\vse\abbc3\migrations\v340_m26_restore_reparser_config';
 
 	private $db;
 	private $filesystem;
@@ -180,7 +181,7 @@ class ext_test extends \phpbb_database_test_case
 		foreach ($reparser_names as $name)
 		{
 			$reparser_manager->update_resume_data($name, 1, 15, 100);
-			$reparse_config[$name . '_cron_interval'] = 10;
+			$reparse_config[$name . '_cron_interval'] = $upgrade ? 30 : 10;
 			$reparse_config[$name . '_last_cron'] = 0;
 		}
 		foreach ($reparse_config as $name => $value)
@@ -243,7 +244,7 @@ class ext_test extends \phpbb_database_test_case
 			self::assertTrue($this->manager->is_enabled(self::EXTENSION));
 			foreach ($reparse_config as $name => $value)
 			{
-				self::assertSame($upgrade ? $value : null, $this->config[$name] ?? null, $name);
+				self::assertSame(!$upgrade && $name === 'abbc3_reparse' ? null : $value, $this->config[$name] ?? null, $name);
 			}
 			$reparser_manager = new \phpbb\textreparser\manager($this->config, $this->config_text, $reparsers);
 			foreach ($reparser_names as $name)
@@ -306,6 +307,55 @@ class ext_test extends \phpbb_database_test_case
 		{
 			$this->remove_toolbar_test_schema();
 		}
+	}
+
+	public function test_repair_migration_restores_missing_cron_settings_without_resetting_reparses(): void
+	{
+		$post = 'text_reparser.post_text';
+		$pm = 'text_reparser.pm_text';
+		foreach ([$post, $pm] as $name)
+		{
+			$this->config->delete($name . '_cron_interval');
+			$this->config->delete($name . '_last_cron');
+		}
+		$this->config->set($pm . '_cron_interval', 0);
+		$this->config->set('reparse_lock', 0);
+
+		$reparsers = new \phpbb\di\service_collection($this->container);
+		$this->container->set($post, new \phpbb\textreparser\plugins\post_text($this->db, POSTS_TABLE));
+		$reparsers->add($post);
+		$manager = new \phpbb\textreparser\manager($this->config, $this->config_text, $reparsers);
+		$manager->update_resume_data($post, 2, 15, 50);
+		$manager->update_resume_data($pm, 3, 20, 25);
+		$cron = new \phpbb\cron\task\text_reparser\reparser($this->config, $this->config_text, $this->createMock(\phpbb\lock\db::class), $manager, $reparsers);
+		$cron->set_reparser($post);
+		self::assertTrue($cron->is_runnable());
+		self::assertFalse($cron->should_run());
+
+		$this->record_migrations([self::UPDATE_BBCODES]);
+		$this->migrator->set_migrations([self::RESTORE_REPARSER_CONFIG]);
+		while (!$this->migrator->finished())
+		{
+			$this->migrator->update();
+		}
+
+		self::assertTrue($cron->should_run());
+		self::assertSame(10, $this->config[$post . '_cron_interval']);
+		self::assertSame(0, $this->config[$post . '_last_cron']);
+		self::assertSame(0, $this->config[$pm . '_cron_interval']);
+		self::assertSame(0, $this->config[$pm . '_last_cron']);
+		$manager = new \phpbb\textreparser\manager($this->config, $this->config_text, $reparsers);
+		self::assertSame(['range-min' => 2, 'range-max' => 15, 'range-size' => 50], $manager->get_resume_data($post));
+		self::assertSame(['range-min' => 3, 'range-max' => 20, 'range-size' => 25], $manager->get_resume_data($pm));
+
+		while ($this->migrator->migration_state(self::RESTORE_REPARSER_CONFIG) !== false)
+		{
+			$this->migrator->revert(self::RESTORE_REPARSER_CONFIG);
+		}
+		self::assertSame(10, $this->config[$post . '_cron_interval']);
+		self::assertSame(0, $this->config[$post . '_last_cron']);
+		self::assertSame(0, $this->config[$pm . '_cron_interval']);
+		self::assertSame(0, $this->config[$pm . '_last_cron']);
 	}
 
 	public function pipes_layouts()

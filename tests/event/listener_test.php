@@ -34,13 +34,16 @@ class listener_test extends listener_base
 			'core.display_custom_bbcodes',
 			'core.display_custom_bbcodes_modify_sql',
 			'core.display_custom_bbcodes_modify_row',
-			'core.text_formatter_s9e_parser_setup',
+			'core.text_formatter_s9e_parse_before',
+			'core.modify_text_for_storage_before',
+			'core.modify_text_for_storage_after',
 			'core.text_formatter_s9e_configure_after',
 			'core.text_formatter_s9e_renderer_setup',
 			'core.help_manager_add_block_after',
 			'core.viewtopic_modify_quick_reply_template_vars',
 			'core.viewtopic_modify_page_title',
 			'core.viewtopic_modify_post_row',
+			'core.download_file_send_to_browser_before',
 			'core.search_modify_post_row',
 			'core.feed_modify_feed_row',
 			'core.posting_modify_post_data',
@@ -151,5 +154,38 @@ class listener_test extends listener_base
 		extract($dispatcher->trigger_event('core.topic_review_modify_row', compact('row', 'post_row')));
 		self::assertSame([], $attachments[3]);
 		self::assertFalse($post_row['S_HAS_ATTACHMENTS']);
+	}
+
+	public function test_topic_review_reuses_prepared_quote_for_the_same_source(): void
+	{
+		global $cache, $config, $user;
+		$cache = new \phpbb_mock_null_cache();
+		$config = $this->config;
+		$config['allow_nocensors'] = false;
+		$user = $this->user;
+		$user->data['user_options'] = 0;
+		$this->set_listener();
+
+		$original = '[mod=Staff:abc]Notice[/mod:abc]';
+		$this->bbcodes_display->expects(self::exactly(2))
+			->method('prepare_quote_text')
+			->willReturnCallback(static function ($text) use ($original) {
+				return $text === $original ? 'Notice' : $text;
+			});
+		$dispatcher = new \phpbb\event\dispatcher();
+		$dispatcher->addSubscriber($this->listener);
+
+		$row = ['post_id' => '3', 'post_text' => $original, 'bbcode_uid' => 'abc'];
+		$quote = $dispatcher->trigger_event('core.posting_modify_post_data', ['mode' => 'quote', 'post_id' => 3, 'post_data' => $row]);
+		self::assertSame('Notice', $quote['post_data']['post_text']);
+
+		$post_row = ['DECODED_MESSAGE' => '[mod=Staff]Notice[/mod]'];
+		$review = $dispatcher->trigger_event('core.topic_review_modify_row', compact('row', 'post_row'));
+		self::assertSame('Notice', $review['post_row']['DECODED_MESSAGE']);
+
+		$row['post_text'] = 'Edited notice';
+		$post_row['DECODED_MESSAGE'] = 'Edited notice';
+		$review = $dispatcher->trigger_event('core.topic_review_modify_row', compact('row', 'post_row'));
+		self::assertSame('Edited notice', $review['post_row']['DECODED_MESSAGE']);
 	}
 }

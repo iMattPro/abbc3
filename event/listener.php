@@ -64,6 +64,12 @@ class listener implements EventSubscriberInterface
 	/** @var bool */
 	protected $quick_reply = false;
 
+	/** @var bool[] */
+	protected $storage_reparsing = [];
+
+	/** @var array|null Prepared source of the post quoted in the reply editor */
+	private $prepared_post_quote;
+
 	/** @var toolbar_registry */
 	protected $toolbar_registry;
 
@@ -118,7 +124,9 @@ class listener implements EventSubscriberInterface
 			'core.display_custom_bbcodes_modify_sql'	=> 'custom_bbcode_modify_sql',
 			'core.display_custom_bbcodes_modify_row'	=> 'display_custom_bbcodes',
 
-			'core.text_formatter_s9e_parser_setup'		=> 'allow_custom_bbcodes',
+			'core.text_formatter_s9e_parse_before'		=> 'allow_custom_bbcodes',
+			'core.modify_text_for_storage_before'		=> 'begin_text_storage',
+			'core.modify_text_for_storage_after'		=> 'end_text_storage',
 			'core.text_formatter_s9e_configure_after'	=> ['configure_bbcodes', -1], // force the lowest priority
 			'core.text_formatter_s9e_renderer_setup'	=> 'set_hidden_bbcode_params',
 
@@ -127,12 +135,13 @@ class listener implements EventSubscriberInterface
 			'core.viewtopic_modify_quick_reply_template_vars' 	=> 'set_quick_reply',
 			'core.viewtopic_modify_page_title'			=> 'add_to_quickreply',
 			'core.viewtopic_modify_post_row'			=> 'remove_hidden_attachments',
+			'core.download_file_send_to_browser_before'	=> 'deny_hidden_attachment_download',
 			'core.search_modify_post_row'				=> 'redact_hidden_search_text',
 			'core.feed_modify_feed_row'					=> 'filter_feed_attachments',
 
-			'core.posting_modify_post_data'				=> 'redact_hidden_quote_source',
+			'core.posting_modify_post_data'				=> 'prepare_post_quote',
 			'core.topic_review_modify_post_list'		=> 'prepare_topic_review_attachments',
-			'core.topic_review_modify_row'				=> [['remove_hidden_review_attachments'], ['redact_hidden_review_quote']],
+			'core.topic_review_modify_row'				=> [['remove_hidden_review_attachments'], ['prepare_topic_review_quote']],
 		] + (self::needs_attachment_sorting(PHPBB_VERSION) ? [
 			'core.search_modify_rowset'					=> 'sort_attachments',
 			'core.mcp_topic_modify_post_data'			=> 'sort_attachments',
@@ -355,12 +364,31 @@ class listener implements EventSubscriberInterface
 	 */
 	public function allow_custom_bbcodes($event)
 	{
-		if (defined('IN_CRON'))
+		if (!end($this->storage_reparsing))
 		{
-			return; // do no apply bbcode permissions if in a cron job (for 3.1 to 3.2 update reparsing)
+			$this->bbcodes_display->allow_custom_bbcodes($event['parser']);
 		}
+	}
 
-		$this->bbcodes_display->allow_custom_bbcodes($event['parser']);
+	/**
+	 * Suspend group restrictions while phpBB reparses stored text.
+	 *
+	 * @param \phpbb\event\data $event The event object
+	 * @return void
+	 */
+	public function begin_text_storage($event): void
+	{
+		$this->storage_reparsing[] = strpos($event['mode'], 'text_reparser.') === 0;
+	}
+
+	/**
+	 * Clear the reparse context when phpBB finishes storing the text.
+	 *
+	 * @return void
+	 */
+	public function end_text_storage(): void
+	{
+		array_pop($this->storage_reparsing);
 	}
 
 	/**
@@ -428,13 +456,22 @@ class listener implements EventSubscriberInterface
 		$event['row'] = $this->bbcodes_display->filter_feed_attachments($event['row'], $event['feed']->get('text'));
 	}
 
+	/** Return phpBB's missing-attachment response for files hidden from this viewer. */
+	public function deny_hidden_attachment_download($event): void
+	{
+		if ($this->bbcodes_display->is_hidden_attachment($event['attachment']))
+		{
+			trigger_error('ERROR_NO_ATTACHMENT');
+		}
+	}
+
 	/**
-	 * Remove hidden content from the source post before phpBB decodes it for quoting.
+	 * Apply quote permissions to the source post before phpBB decodes it.
 	 *
 	 * @param \phpbb\event\data $event The event object
 	 * @return void
 	 */
-	public function redact_hidden_quote_source($event)
+	public function prepare_post_quote($event)
 	{
 		$post_data = $event['post_data'];
 		if ($event['mode'] !== 'quote' || !isset($post_data['post_text'], $post_data['bbcode_uid']))
@@ -442,17 +479,21 @@ class listener implements EventSubscriberInterface
 			return;
 		}
 
-		$text = $this->bbcodes_display->redact_hidden_quote_text($post_data['post_text'], $post_data['bbcode_uid'], $this->language->lang('ABBC3_HIDDEN_ON'));
+		$text = $this->bbcodes_display->prepare_quote_text($post_data['post_text'], $post_data['bbcode_uid'], $this->language->lang('ABBC3_HIDDEN_ON'));
+		$this->prepared_post_quote = [
+			'source' => [(int) $event['post_id'], $post_data['post_text'], $post_data['bbcode_uid']],
+			'text' => $text,
+		];
 		$event->update_subarray('post_data', 'post_text', $text);
 	}
 
 	/**
-	 * Redact the topic review's quote text while preserving the rendered message.
+	 * Apply permissions to Insert quote text while preserving the rendered message.
 	 *
 	 * @param \phpbb\event\data $event The event object
 	 * @return void
 	 */
-	public function redact_hidden_review_quote($event)
+	public function prepare_topic_review_quote($event)
 	{
 		if (empty($event['post_row']['DECODED_MESSAGE']))
 		{
@@ -460,7 +501,10 @@ class listener implements EventSubscriberInterface
 		}
 
 		$row = $event['row'];
-		$text = $this->bbcodes_display->redact_hidden_quote_text($row['post_text'], $row['bbcode_uid'], $this->language->lang('ABBC3_HIDDEN_ON'));
+		$source = [(int) $row['post_id'], $row['post_text'], $row['bbcode_uid']];
+		$text = ($this->prepared_post_quote['source'] ?? null) === $source
+			? $this->prepared_post_quote['text']
+			: $this->bbcodes_display->prepare_quote_text($row['post_text'], $row['bbcode_uid'], $this->language->lang('ABBC3_HIDDEN_ON'));
 		if ($text === $row['post_text'])
 		{
 			return;

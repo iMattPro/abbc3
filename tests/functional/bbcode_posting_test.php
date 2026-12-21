@@ -113,6 +113,11 @@ class bbcode_posting_test extends \phpbb_functional_test_case
 		$db->sql_freeresult($result);
 		self::assertCount(3, $attachment_ids);
 		[$hidden_id, $inline_id, $detached_id] = $attachment_ids;
+		$hidden_download = 'download/file.php?id=' . $hidden_id;
+		self::request('GET', "$hidden_download&sid=$this->sid", [], false);
+		self::assert_response_status_code(200);
+		self::assertStringStartsWith("\xff\xd8\xff", self::get_content());
+		$this->add_lang('viewtopic');
 		$attachment_url = static function ($id) {
 			return '#download/file\.php\?id=' . $id . '(?![0-9])#';
 		};
@@ -174,6 +179,18 @@ class bbcode_posting_test extends \phpbb_functional_test_case
 			$db->sql_query('DELETE FROM ' . ACL_USERS_TABLE . $where);
 			$db->sql_multi_insert(ACL_USERS_TABLE, $permissions);
 			$clear_guest_permissions();
+			foreach ([$hidden_download, "$hidden_download&t=1"] as $download)
+			{
+				self::request('GET', $download, [], false);
+				self::assert_response_status_code(404);
+				self::assertStringContainsString($this->lang('ERROR_NO_ATTACHMENT'), self::get_content());
+			}
+			foreach ([$inline_id, $detached_id] as $id)
+			{
+				self::request('GET', 'download/file.php?id=' . $id, [], false);
+				self::assert_response_status_code(200);
+				self::assertStringStartsWith("\xff\xd8\xff", self::get_content());
+			}
 			$crawler = self::request('GET', $reply_url);
 			self::assertSame(1, preg_match($attachment_url($inline_id), $crawler->filter('#topicreview .content')->html()));
 			self::assertSame(1, preg_match($attachment_url($detached_id), $crawler->filter('#topicreview .attachbox')->html()));
@@ -236,6 +253,75 @@ class bbcode_posting_test extends \phpbb_functional_test_case
 		self::assertStringContainsString('Log in or register to view this post.', $reply_text);
 		self::assertStringNotContainsString($private, $reply_text);
 		self::assertStringNotContainsString('Hidden image', $reply_text);
+	}
+
+	/**
+	 * A regular member can quote a moderator notice and cannot submit their own.
+	 */
+	public function test_group_restricted_bbcode_in_quotes()
+	{
+		$moderator = 'quote-moderator';
+		$member = 'quote-member';
+		$review_member = 'quote-review-member';
+		$this->create_user($moderator, 'quote-moderator@example.com');
+		$this->create_user($member, 'quote-member@example.com');
+		$this->create_user($review_member, 'quote-review-member@example.com');
+		$this->add_user_group('GLOBAL_MODERATORS', [$moderator]);
+		$db = $this->get_db();
+		$result = $db->sql_query("SELECT bbcode_id FROM " . BBCODES_TABLE . " WHERE bbcode_tag = 'mod'");
+		$bbcode_id = (int) $db->sql_fetchfield('bbcode_id');
+		$db->sql_freeresult($result);
+		self::assertGreaterThan(0, $bbcode_id);
+		$repository = new \vse\abbc3\core\toolbar_repository($db, 'phpbb_');
+		$groups = $repository->get_group_ids($bbcode_id);
+		$repository->set_group_ids($bbcode_id, [$this->get_group_id('GLOBAL_MODERATORS')]);
+
+		try
+		{
+			$notice = 'Please stay on topic.';
+			$markup = '[mod=Moderator]' . $notice . '[/mod]';
+			$this->login($moderator);
+			$post = $this->create_topic(2, 'Moderator notice for quotes', $markup);
+			$this->logout();
+			$this->login($member);
+
+			$topic_id = $post['topic_id'];
+			$post_id = $post['post_id'];
+			$quote_url = "posting.php?mode=quote&p=$post_id&sid=$this->sid";
+			$crawler = self::request('GET', $quote_url);
+			$quote = $crawler->filter('textarea[name="message"]')->text();
+			self::assertStringContainsString($notice, $quote);
+			self::assertStringNotContainsString('[mod', $quote);
+			$quoted = $this->submit_post($quote_url, 'POST_REPLY', [
+				'subject' => 'Direct quote', 'message' => $quote . "\nUnderstood.", 'post' => true, 'topic_id' => $topic_id,
+			]);
+			$this->logout();
+			$this->login($review_member);
+
+			$subject = 'Unauthorized moderator notice';
+			$this->create_post(2, $topic_id, $subject, $markup, [], $this->lang('UNAUTHORISED_BBCODE', '[mod]'));
+			$result = $db->sql_query("SELECT COUNT(*) AS total FROM " . POSTS_TABLE . " WHERE post_subject = '" . $db->sql_escape($subject) . "'");
+			self::assertSame(0, (int) $db->sql_fetchfield('total'));
+			$db->sql_freeresult($result);
+
+			$crawler = self::request('GET', "posting.php?mode=reply&t=$topic_id&sid=$this->sid");
+			$insert_quote = $crawler->filter("#message_$post_id")->text();
+			self::assertSame($notice, $insert_quote);
+			self::assertCount(1, $crawler->filter("#topicreview a[onclick^=\"addquote($post_id,\"]"));
+			$inserted = $this->create_post(2, $topic_id, 'Insert quote', "[quote]{$insert_quote}[/quote]\nUnderstood.");
+
+			$crawler = self::request('GET', "viewtopic.php?t=$topic_id&sid=$this->sid");
+			self::assertStringContainsString($notice, $crawler->filter("#p$post_id .content .abbc3-mod-alert")->text());
+			foreach ([$quoted, $inserted] as $reply)
+			{
+				self::assertStringContainsString($notice, $crawler->filter("#p{$reply['post_id']} .content blockquote")->text());
+				self::assertCount(0, $crawler->filter("#p{$reply['post_id']} .content .abbc3-mod-alert"));
+			}
+		}
+		finally
+		{
+			$repository->set_group_ids($bbcode_id, $groups);
+		}
 	}
 
 	/**

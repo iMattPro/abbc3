@@ -464,6 +464,16 @@
 				closeWizard(wizard);
 			}
 		});
+		wizard.addEventListener('keydown', event => {
+			if (event.key !== 'Enter' || event.isComposing || !event.target.matches('input[type="text"]')) {
+				return;
+			}
+			event.preventDefault();
+			const submit = wizard.querySelector('#bbcode_wizard_submit');
+			if (submit && !event.repeat && !event.target.readOnly) {
+				submit.click();
+			}
+		});
 		wizard.addEventListener('change', event => {
 			if (event.target.id === 'bbvideo_wizard_sites') {
 				wizard.querySelector('#bbvideo_wizard_example').value = event.target.value;

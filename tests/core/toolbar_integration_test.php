@@ -480,8 +480,8 @@ class toolbar_integration_test extends acp_base
 		$token = $form->evaluate('string(//input[@name="form_token"]/@value)');
 		self::assertGreaterThan(0, $created);
 		self::assertNotSame('', $token);
-		// phpBB can reject a submission made in the same second the form was rendered.
-		if (time() === $created)
+		// phpBB requires the form token to be at least one second old.
+		if ($valid_token && $created === time())
 		{
 			sleep(1);
 		}

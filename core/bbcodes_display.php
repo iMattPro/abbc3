@@ -96,22 +96,76 @@ class bbcodes_display
 	}
 
 	/**
-	 * Disable custom BBCodes restricted by the current group rules at parser setup.
+	 * Disable custom BBCodes restricted by the current group rules.
 	 *
 	 * @param parser $service Object from the text_formatter.parser service
 	 * @return void
-	 * @access public
 	 */
 	public function allow_custom_bbcodes(parser $service)
 	{
-		$rules = $this->toolbar_repository->get_all_group_rules();
-		foreach ($rules as $bbcode_name => $groups)
+		foreach ($this->restricted_bbcodes() as $bbcode_name)
+		{
+			$service->disable_bbcode($bbcode_name);
+		}
+	}
+
+	/**
+	 * Get the custom BBCodes the current user cannot use.
+	 *
+	 * @return string[] Names of restricted custom BBCodes
+	 */
+	protected function restricted_bbcodes(): array
+	{
+		$restricted = [];
+		foreach ($this->toolbar_repository->get_all_group_rules() as $bbcode_name => $groups)
 		{
 			if (!$this->user_in_bbcode_group($groups))
 			{
-				$service->disable_bbcode(rtrim($bbcode_name, '='));
+				$restricted[] = rtrim($bbcode_name, '=');
 			}
 		}
+		return $restricted;
+	}
+
+	/**
+	 * Prepare a stored post for quoting with the current user's BBCode permissions.
+	 *
+	 * @param string $text Stored post text in TextFormatter or legacy BBCode format
+	 * @param string $uid Post BBCode UID used to match legacy tags
+	 * @param string $label Localized label for omitted content
+	 * @return string Quote source with restricted BBCode markers stripped and hidden content redacted as needed
+	 */
+	public function prepare_quote_text(string $text, string $uid, string $label): string
+	{
+		$restricted = array_fill_keys(array_map('strtolower', $this->restricted_bbcodes()), true);
+		if (isset($restricted['hidden']) || !$this->can_view_hidden_content())
+		{
+			$text = $this->redact_hidden_text($text, $uid, ' (' . $label . ') ');
+		}
+		if (!$restricted || $text === '')
+		{
+			return $text;
+		}
+
+		if (!preg_match('#^<[rt][ >]#', $text))
+		{
+			if ($uid === '')
+			{
+				return $text;
+			}
+			$pattern = '#\[/?([\w-]+)(?:=[^\]]*)?:' . preg_quote($uid, '#') . '\]#i';
+			return preg_replace_callback($pattern, static function ($match) use ($restricted) {
+				return isset($restricted[strtolower($match[1])]) ? '' : $match[0];
+			}, $text);
+		}
+
+		// s9e stores paired BBCode syntax in s/e elements and standalone syntax as the entire tag body.
+		$marker = '<([se])>\[/?([\w-]+)(?=[\]\s=:/])[^<]*\]</\1>';
+		$standalone = '<([A-Z][A-Z0-9_:-]*)(?: [^>]*)?>\[([\w-]+)(?=[\]\s=:/])[^\[\]<>]*\]</\3>';
+		return preg_replace_callback('#' . $marker . '|' . $standalone . '#', static function ($match) use ($restricted) {
+			$bbcode = strtolower($match[4] ?? $match[2]);
+			return ($match[3] ?? '') !== 'CODE' && isset($restricted[$bbcode]) ? '' : $match[0];
+		}, $text);
 	}
 
 	/**
@@ -155,6 +209,35 @@ class bbcodes_display
 		return $attachments;
 	}
 
+	/** Check whether the requested post attachment is hidden from the current viewer. */
+	public function is_hidden_attachment(array $attachment): bool
+	{
+		if ($this->can_view_hidden_content() || $attachment['in_message'] || $attachment['is_orphan'])
+		{
+			return false;
+		}
+
+		// Read the post and its inline index together. Viewtopic orders attachments by descending ID.
+		$sql = 'SELECT p.post_text, p.bbcode_uid, (
+				SELECT COUNT(*)
+				FROM ' . ATTACHMENTS_TABLE . ' a
+				WHERE a.post_msg_id = p.post_id
+					AND a.in_message = 0
+					AND a.attach_id > ' . (int) $attachment['attach_id'] . '
+			) AS attachment_index
+			FROM ' . POSTS_TABLE . ' p
+			WHERE p.post_id = ' . (int) $attachment['post_msg_id'];
+		$result = $this->db->sql_query($sql);
+		$post = $this->db->sql_fetchrow($result);
+		$this->db->sql_freeresult($result);
+		if (!$post)
+		{
+			return false;
+		}
+		$hidden_indexes = $this->hidden_attachment_indexes($post['post_text'], $post['bbcode_uid']);
+		return in_array((int) $post['attachment_index'], array_map('intval', $hidden_indexes), true);
+	}
+
 	/**
 	 * Suppress attachments when phpBB would append hidden files to a guest feed item.
 	 *
@@ -178,11 +261,20 @@ class bbcodes_display
 	/**
 	 * Find attachment indexes referenced inside [hidden] with no visible reference.
 	 *
-	 * @param string $text Parsed TextFormatter markup
+	 * @param string $text Parsed TextFormatter markup or legacy post text
+	 * @param string $uid Post BBCode UID for legacy markup
 	 * @return string[] Index values with hidden references only
 	 */
-	protected function hidden_attachment_indexes(string $text): array
+	protected function hidden_attachment_indexes(string $text, string $uid = ''): array
 	{
+		if ($uid !== '' && stripos($text, '[hidden:' . $uid . ']') !== false && !preg_match('#^<[rt][ >]#', $text))
+		{
+			$pattern = '#\[attachment=([0-9]+):' . preg_quote($uid, '#') . '\]#i';
+			preg_match_all($pattern, $text, $all);
+			preg_match_all($pattern, $this->redact_hidden_text($text, $uid, null), $visible);
+			return array_diff($all[1], $visible[1]);
+		}
+
 		$indexes = Utils::getAttributeValues($text, 'ATTACHMENT', 'index');
 		return $indexes ? array_diff($indexes, Utils::getAttributeValues(Utils::removeTag($text, 'HIDDEN'), 'ATTACHMENT', 'index')) : [];
 	}
@@ -197,19 +289,6 @@ class bbcodes_display
 	public function redact_hidden_search_text($text, $uid)
 	{
 		return $this->can_view_hidden_content() ? $text : $this->redact_hidden_text($text, $uid, null);
-	}
-
-	/**
-	 * Replace hidden blocks in automatic quotes with a plain-text label for guests and bots.
-	 *
-	 * @param string $text Stored post text in TextFormatter or legacy BBCode format
-	 * @param string $uid Post BBCode UID used to match legacy tags
-	 * @param string $label Localized label for omitted content
-	 * @return string Quote source, with hidden blocks replaced for guests and bots
-	 */
-	public function redact_hidden_quote_text(string $text, string $uid, string $label): string
-	{
-		return $this->can_view_hidden_content() ? $text : $this->redact_hidden_text($text, $uid, ' (' . $label . ') ');
 	}
 
 	/**
