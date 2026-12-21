@@ -65,7 +65,7 @@ class bbcodes_test extends \phpbb_database_test_case
 	 * @param \vse\abbc3\core\toolbar_repository|null $repository Optional toolbar repository
 	 * @return \vse\abbc3\core\bbcodes_display BBCode display service
 	 */
-	protected function bbcodes_manager(?toolbar_repository $repository = null)
+	protected function bbcodes_manager(toolbar_repository|null $repository = null)
 	{
 		$repository = $repository ?? $this->createMock(toolbar_repository::class);
 		return new \vse\abbc3\core\bbcodes_display($this->auth, $this->config, $this->db, $this->ext_manager, $this->user, $repository);

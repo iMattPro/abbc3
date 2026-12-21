@@ -520,7 +520,7 @@ class toolbar_integration_test extends acp_base
 		self::assertSame($placement, (new toolbar_repository($this->db, 'phpbb_'))->get_layout()['bbcode:font']['placement']);
 	}
 
-	private function controller(?manager $manager = null)
+	private function controller(manager|null $manager = null)
 	{
 		global $phpbb_extension_manager, $config, $request, $template, $phpbb_dispatcher, $phpbb_container;
 		$phpbb_extension_manager = $this->manager;
