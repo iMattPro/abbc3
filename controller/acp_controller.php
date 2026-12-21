@@ -302,7 +302,7 @@ class acp_controller
 	 */
 	protected function get_google_fonts()
 	{
-		$fonts = json_decode($this->config_text->get('abbc3_google_fonts'), true);
+		$fonts = json_decode($this->config_text->get('abbc3_google_fonts') ?? '', true);
 		return $fonts ? implode("\n", $fonts) : '';
 	}
 
@@ -317,7 +317,7 @@ class acp_controller
 	{
 		$fonts = $this->request->variable('abbc3_google_fonts', '', true);
 		$stored_value = $this->config_text->get('abbc3_google_fonts');
-		$stored_fonts = json_decode($stored_value, true);
+		$stored_fonts = json_decode($stored_value ?? '', true);
 
 		if (!empty($fonts))
 		{
