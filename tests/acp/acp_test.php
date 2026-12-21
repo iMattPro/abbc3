@@ -85,7 +85,7 @@ class acp_test extends \phpbb_database_test_case
 		self::$font_url = '';
 		self::$font_context_options = [];
 
-		global $user, $phpbb_container, $phpbb_root_path, $phpEx;
+		global $user, $language, $phpbb_container, $phpbb_root_path, $phpEx;
 
 		$this->cache = $this->createMock('\phpbb\cache\driver\driver_interface');
 		$this->config = new \phpbb\config\config([
@@ -100,7 +100,7 @@ class acp_test extends \phpbb_database_test_case
 		$this->config_text = new \phpbb\config\db_text($this->db, 'phpbb_config_text');
 		$this->config_text->set('abbc3_google_fonts', '["Droid Sans","Roboto"]');
 		$lang_loader = new \phpbb\language\language_file_loader($phpbb_root_path, $phpEx);
-		$this->lang = new \phpbb\language\language($lang_loader);
+		$this->lang = $language = new \phpbb\language\language($lang_loader);
 		$this->request = $this->createMock('\phpbb\request\request');
 		$this->template = $this->createMock('\phpbb\template\template');
 		$this->ext_manager = new \phpbb_mock_extension_manager($phpbb_root_path);
@@ -114,7 +114,7 @@ class acp_test extends \phpbb_database_test_case
 		$user->lang = new \phpbb_mock_lang();
 	}
 
-	public function main_module_data()
+	public static function main_module_data()
 	{
 		return [
 			[0],
@@ -193,11 +193,15 @@ class acp_test extends \phpbb_database_test_case
 				'badge.svg' => 'images/abbc3/icons/badge.svg',
 			],
 		];
-		$finder = $this->createMock(\phpbb\finder::class);
+		$finder = $this->createMock(\phpbb\finder\finder::class);
 		$finder->method('set_extensions')->with(['vse/abbc3'])->willReturnSelf();
 		$finder->method('extension_directory')->with('/images/icons')->willReturnSelf();
 		$finder->method('core_path')->with('images/abbc3/icons/')->willReturnSelf();
-		$finder->expects(self::exactly(2))->method('suffix')->withConsecutive(['.svg'], ['.png'])->willReturnSelf();
+		$suffixes = [];
+		$finder->expects(self::exactly(2))->method('suffix')->willReturnCallback(function ($suffix) use ($finder, &$suffixes) {
+			$suffixes[] = $suffix;
+			return $finder;
+		});
 		$finder->expects(self::exactly(2))->method('find')->willReturnOnConsecutiveCalls(
 			[
 				'ext/vse/abbc3/images/icons/bold.svg' => 'vse/abbc3',
@@ -236,6 +240,7 @@ class acp_test extends \phpbb_database_test_case
 		$controller
 			->set_u_action('foo')
 			->handle();
+		self::assertSame(['.svg', '.png'], $suffixes);
 	}
 
 	/**
@@ -431,7 +436,7 @@ class acp_test extends \phpbb_database_test_case
 	 *
 	 * @return array Invalid autosave requests
 	 */
-	public function invalid_autosave_data()
+	public static function invalid_autosave_data()
 	{
 		return [
 			['unknown', '', ''],
@@ -441,7 +446,7 @@ class acp_test extends \phpbb_database_test_case
 		];
 	}
 
-	public function save_google_fonts_data()
+	public static function save_google_fonts_data()
 	{
 		return [
 			['', '', E_USER_NOTICE, 'CONFIG_UPDATED'],

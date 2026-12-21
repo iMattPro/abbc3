@@ -19,7 +19,7 @@ class acp_bbcode_group_select_test extends acp_base
 		$this->lang->add_lang('common');
 	}
 
-	public function bbcode_group_select_data()
+	public static function bbcode_group_select_data()
 	{
 		return [
 			[[], []],

@@ -144,7 +144,7 @@ class toolbar_repository_test extends acp_base
 		self::assertSame([], $registry->get_admin_buttons()['more']);
 	}
 
-	public function stale_toolbar_submissions()
+	public static function stale_toolbar_submissions()
 	{
 		return [
 			'button added' => [['bbcode:font']],
@@ -251,14 +251,16 @@ class toolbar_repository_test extends acp_base
 	{
 		global $phpbb_root_path, $phpEx;
 		$this->insert_button('bbcode:font', 13, 'hidden', 3, 'admin-icon');
-		$tools = (new \phpbb\db\tools\factory())->get($this->db);
+		$tools = (new \phpbb\db\tools\factory())->get($this->new_doctrine_dbal());
+		$tools->set_table_prefix('phpbb_');
 		$migration = new \vse\abbc3\migrations\v340_m21_toolbar(
 			new \phpbb\config\config([]),
 			$this->db,
 			$tools,
 			$phpbb_root_path,
 			$phpEx,
-			'phpbb_'
+			'phpbb_',
+			self::get_core_tables()
 		);
 
 		$tools->sql_column_add(BBCODES_TABLE, 'bbcode_order', ['UINT', 0]);
@@ -289,7 +291,7 @@ class toolbar_repository_test extends acp_base
 		self::assertSame([1, 2], $this->repository->get_group_ids(15));
 	}
 
-	public function layout_inputs()
+	public static function layout_inputs()
 	{
 		return [
 			'duplicates and unknown entries' => [['bbcode:font', 'unknown', 'bbcode:font'], ['bbcode:font', 'bbcode:highlight'], 'new_icon', ' FA-Star ', 'new_icon', 'star', 'more'],
@@ -425,7 +427,7 @@ class toolbar_repository_test extends acp_base
 		self::assertSame(1, (int) $this->get_display_state(15));
 	}
 
-	public function transactional_updates()
+	public static function transactional_updates()
 	{
 		return [
 			'layout write' => ['save_layout', [['primary' => ['bbcode:font', 'bbcode:highlight']], [], []], 'UPDATE ON phpbb_abbc3_toolbar WHEN OLD.bbcode_id = 14', ['hidden', 'primary'], 1, [1]],

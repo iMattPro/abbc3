@@ -17,7 +17,7 @@ class custom_bbcodes_test extends listener_base
 	 *
 	 * @return array Test data
 	 */
-	public function custom_bbcodes_data()
+	public static function custom_bbcodes_data()
 	{
 		return [
 			['', '', true],
@@ -69,7 +69,7 @@ class custom_bbcodes_test extends listener_base
 				$this->user,
 				$repository,
 			])
-			->setMethods(['user_in_bbcode_group'])
+			->onlyMethods(['user_in_bbcode_group'])
 			->getMock();
 		$this->bbcodes_display->method('user_in_bbcode_group')->with([5])->willReturn(false);
 		$this->set_listener();

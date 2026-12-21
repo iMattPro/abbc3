@@ -71,7 +71,7 @@ class bbcodes_test extends \phpbb_database_test_case
 		return new \vse\abbc3\core\bbcodes_display($this->auth, $this->config, $this->db, $this->ext_manager, $this->user, $repository);
 	}
 
-	public function bbcode_data()
+	private static function bbcode_data()
 	{
 		return [
 			1 => [
@@ -92,9 +92,9 @@ class bbcodes_test extends \phpbb_database_test_case
 		];
 	}
 
-	public function allowed_bbcodes_data()
+	public static function allowed_bbcodes_data()
 	{
-		$bbcode_data = $this->bbcode_data();
+		$bbcode_data = self::bbcode_data();
 
 		return [
 			[
@@ -143,9 +143,9 @@ class bbcodes_test extends \phpbb_database_test_case
 		$bbcodes_manager->allow_custom_bbcodes($service);
 	}
 
-	public function display_bbcodes_data()
+	public static function display_bbcodes_data()
 	{
-		$bbcode_data = $this->bbcode_data();
+		$bbcode_data = self::bbcode_data();
 
 		return [
 			[
@@ -170,7 +170,7 @@ class bbcodes_test extends \phpbb_database_test_case
 		];
 	}
 
-	public function button_markup_cases()
+	public static function button_markup_cases()
 	{
 		return [
 			'bare tag with required parameter' => ['badge', '[badge={TEXT1}]{TEXT2}[/badge]', '[badge=]', '[/badge]'],
@@ -226,7 +226,7 @@ class bbcodes_test extends \phpbb_database_test_case
 		}
 	}
 
-	public function bbcode_group_data()
+	public static function bbcode_group_data()
 	{
 		return [
 			[2, '1,2,3', true],
@@ -254,7 +254,7 @@ class bbcodes_test extends \phpbb_database_test_case
 		self::assertEquals($expected, $bbcodes_manager->user_in_bbcode_group($group_ids));
 	}
 
-	public function bbcode_statuses_test_data()
+	public static function bbcode_statuses_test_data()
 	{
 		return [
 			[
@@ -448,7 +448,7 @@ class bbcodes_test extends \phpbb_database_test_case
 		self::assertSame($mixed, $display->filter_feed_attachments($mixed, 'post_text'));
 	}
 
-	public function search_redaction_inputs()
+	public static function search_redaction_inputs()
 	{
 		$xml = '<r>before<HIDDEN><s>[hidden]</s>private<HIDDEN>nested</HIDDEN><ATTACHMENT index="0">secret.jpg</ATTACHMENT><e>[/hidden]</e></HIDDEN>after<ATTACHMENT index="1">public.jpg</ATTACHMENT></r>';
 		$redacted_xml = '<r>before<HIDDEN> </HIDDEN>after<ATTACHMENT index="1">public.jpg</ATTACHMENT></r>';
@@ -476,7 +476,7 @@ class bbcodes_test extends \phpbb_database_test_case
 		self::assertSame($expected, $this->bbcodes_manager()->redact_hidden_search_text($text, $uid));
 	}
 
-	public function quote_redaction_inputs(): array
+	public static function quote_redaction_inputs(): array
 	{
 		return [
 			'nested formatter blocks and attachments' => [
@@ -614,12 +614,12 @@ class bbcodes_test extends \phpbb_database_test_case
 			->method('get_renderer')
 			->willReturn($s9e_renderer_mock);
 
+		$calls = [];
 		$s9e_renderer_mock->expects(self::exactly(2))
 			->method('setParameters')
-			->withConsecutive(
-				[['param1' => 'value1', 'param2' => 'value2']],
-				[['param3' => 'value3']]
-			);
+			->willReturnCallback(function ($params) use (&$calls) {
+				$calls[] = $params;
+			});
 
 		$bbcodes_manager = $this->bbcodes_manager();
 
@@ -634,6 +634,10 @@ class bbcodes_test extends \phpbb_database_test_case
 			'param1' => 'value1', // cached won't be set again
 			'param3' => 'value3'  // new will be set
 		]);
+		self::assertSame([
+			['param1' => 'value1', 'param2' => 'value2'],
+			['param3' => 'value3'],
+		], $calls);
 	}
 
 	/**

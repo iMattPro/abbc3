@@ -12,7 +12,6 @@ namespace vse\abbc3\tests\core;
 
 use phpbb\config\config;
 use phpbb\db\driver\driver_interface as db;
-use phpbb\filesystem\filesystem;
 use phpbb\group\helper;
 use phpbb\language\language;
 use phpbb\language\language_file_loader;
@@ -65,6 +64,8 @@ class acp_base extends \phpbb_database_test_case
 		$user->data['user_form_salt'] = '';
 		$this->group_helper = new helper(
 			$this->createMock('\phpbb\auth\auth'),
+			$this->createMock(\phpbb\avatar\helper::class),
+			$this->db,
 			$this->createMock('\phpbb\cache\service'),
 			new config([]),
 			$this->lang,
@@ -73,11 +74,11 @@ class acp_base extends \phpbb_database_test_case
 				new symfony_request(
 					new \phpbb_mock_request()
 				),
-				new filesystem(),
 				$this->request,
 				$phpbb_root_path,
 				$phpEx
 			),
+			$this->createMock(\phpbb\template\template::class),
 			$this->user
 		);
 	}

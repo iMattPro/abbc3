@@ -127,7 +127,7 @@ class uninstall_manager_test extends acp_base
 		self::assertNull($this->config_text->get('abbc3_disable_state'));
 	}
 
-	public function definition_changes()
+	public static function definition_changes()
 	{
 		return [
 			'edited template' => ['[font={INTTEXT}]{TEXT}[/font]', '<span>{TEXT}</span>'],

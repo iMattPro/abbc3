@@ -97,6 +97,9 @@ class acp_module_test extends \phpbb_functional_test_case
 		$this->submit_setting($form, 'abbc3_pipes', 0);
 		$this->submit_setting($form, 'abbc3_qr_bbcodes', 1);
 		$this->submit_setting($form, 'abbc3_auto_video', 1);
+		// The ACP JavaScript enables the fieldset before submitting the font setting.
+		$crawler->filter('textarea#abbc3_google_fonts')->closest('fieldset[disabled]')->getNode(0)->removeAttribute('disabled');
+		$form = $crawler->filter('#abbc3_settings')->form();
 		$crawler = self::submit($form, ['abbc3_save_scope' => 'fonts', 'abbc3_google_fonts' => "Droid Sans\nRoboto"]);
 		$this->assertContainsLang('CONFIG_UPDATED', $crawler->filter('.successbox')->text());
 
@@ -109,7 +112,7 @@ class acp_module_test extends \phpbb_functional_test_case
 		self::assertSame(1, $crawler->filter('[data-key="action:pipes"][hidden] input[data-toolbar-key]')->count());
 		self::assertSame(1, $crawler->filter('input[name="abbc3_auto_video"][checked]')->count());
 		self::assertSame('svg', $crawler->filter('input[name="abbc3_icons_type"][checked]')->attr('value'));
-		self::assertEquals("Droid Sans\nRoboto", $crawler->filter('textarea#abbc3_google_fonts')->text());
+		self::assertSame("Droid Sans\nRoboto", $crawler->filter('textarea#abbc3_google_fonts')->text(null, false));
 
 		// Restore settings needed for future functional tests
 		$form = $crawler->filter('#abbc3_settings')->form();
@@ -118,13 +121,6 @@ class acp_module_test extends \phpbb_functional_test_case
 		$this->submit_setting($form, 'abbc3_icons_type', 'png');
 		$crawler = $this->submit_setting($form, 'abbc3_pipes', 1);
 		$this->assertContainsLang('CONFIG_UPDATED', $crawler->filter('.successbox')->text());
-
-		// While we're here, lets enable quick reply, so we can test that later
-		$crawler = self::request('GET', "adm/index.php?i=acp_forums&icat=6&mode=manage&parent_id=1&f=2&action=edit&sid=$this->sid");
-		$form_data = ['enable_quick_reply' => 1];
-		$form = $crawler->selectButton($this->lang('SUBMIT'))->form();
-		$crawler = self::submit($form, $form_data);
-		self::assertGreaterThan(0, $crawler->filter('.successbox')->count());
 	}
 
 	/**

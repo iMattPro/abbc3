@@ -17,7 +17,7 @@ class custom_bbcode_modify_sql_test extends listener_base
 	 *
 	 * @return array Test data
 	 */
-	public function custom_bbcode_modify_sql_data()
+	public static function custom_bbcode_modify_sql_data()
 	{
 		return [
 			[

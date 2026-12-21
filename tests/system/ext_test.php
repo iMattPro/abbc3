@@ -17,6 +17,7 @@ use phpbb\db\migrator;
 use phpbb\db\tools\factory;
 use phpbb\extension\manager;
 use phpbb\filesystem\filesystem;
+use phpbb\finder\factory as finder_factory;
 use Symfony\Component\DependencyInjection\Container;
 use vse\abbc3\core\bbcode_catalog;
 use vse\abbc3\core\toolbar_repository;
@@ -63,7 +64,8 @@ class ext_test extends \phpbb_database_test_case
 		$this->root = $temporary_path . '/';
 		$this->filesystem->mkdir($this->root . 'cache');
 		$this->filesystem->mkdir($this->root . 'images/abbc3');
-		$this->tools = (new factory())->get($this->db);
+		$this->tools = (new factory())->get($this->new_doctrine_dbal());
+		$this->tools->set_table_prefix('phpbb_');
 		$this->cache = new file($this->root . 'cache/');
 		$this->config = new \phpbb\config\db($this->db, $this->cache, CONFIG_TABLE);
 		$this->config_text = new db_text($this->db, CONFIG_TEXT_TABLE);
@@ -75,7 +77,7 @@ class ext_test extends \phpbb_database_test_case
 			'config_text' => $this->config_text,
 			'cache.driver' => $this->cache,
 			'filesystem' => $this->filesystem,
-			'dispatcher' => new \phpbb\event\dispatcher(),
+			'event_dispatcher' => new \phpbb\event\dispatcher(),
 			'language' => new \phpbb\language\language(new \phpbb\language\language_file_loader($phpbb_root_path, $phpEx)),
 		] as $name => $service)
 		{
@@ -92,9 +94,9 @@ class ext_test extends \phpbb_database_test_case
 			$this->container->setParameter($name, $value);
 		}
 
-		$this->migrator = new migrator($this->container, $this->config, $this->db, $this->tools, MIGRATIONS_TABLE, $phpbb_root_path, $phpEx, 'phpbb_', [new config_tool($this->config)], new helper());
+		$this->migrator = new migrator($this->container, $this->config, $this->db, $this->tools, MIGRATIONS_TABLE, $phpbb_root_path, $phpEx, 'phpbb_', self::get_core_tables(), [new config_tool($this->config)], new helper());
 		$this->container->set('migrator', $this->migrator);
-		$this->manager = new manager($this->container, $this->db, $this->config, $this->filesystem, EXT_TABLE, $this->root, $phpEx);
+		$this->manager = new manager($this->container, $this->db, $this->config, new finder_factory(null, false, $this->root, $phpEx), EXT_TABLE, $this->root);
 	}
 
 	protected function tearDown(): void
@@ -106,7 +108,7 @@ class ext_test extends \phpbb_database_test_case
 		parent::tearDown();
 	}
 
-	public function supported_versions()
+	public static function supported_versions()
 	{
 		return [
 			'minimum version' => ['3.3.5', true],
@@ -129,7 +131,7 @@ class ext_test extends \phpbb_database_test_case
 		self::assertSame($expected, $this->manager->get_extension(self::EXTENSION)->is_enableable());
 	}
 
-	public function install_contexts()
+	public static function install_contexts()
 	{
 		return [
 			'fresh installation' => [[], 1],
@@ -140,7 +142,7 @@ class ext_test extends \phpbb_database_test_case
 		];
 	}
 
-	public function soundcloud_install_contexts()
+	public static function soundcloud_install_contexts()
 	{
 		return [
 			'fresh install removes bundled definition' => [false, false, false, 'more'],
@@ -327,7 +329,7 @@ class ext_test extends \phpbb_database_test_case
 		$manager = new \phpbb\textreparser\manager($this->config, $this->config_text, $reparsers);
 		$manager->update_resume_data($post, 2, 15, 50);
 		$manager->update_resume_data($pm, 3, 20, 25);
-		$cron = new \phpbb\cron\task\text_reparser\reparser($this->config, $this->config_text, $this->createMock(\phpbb\lock\db::class), $manager, $reparsers);
+		$cron = new \phpbb\cron\task\text_reparser\reparser($this->config, $this->createMock(\phpbb\lock\db::class), $manager, $reparsers);
 		$cron->set_reparser($post);
 		self::assertTrue($cron->is_runnable());
 		self::assertFalse($cron->should_run());
@@ -358,7 +360,7 @@ class ext_test extends \phpbb_database_test_case
 		self::assertSame(0, $this->config[$pm . '_last_cron']);
 	}
 
-	public function pipes_layouts()
+	public static function pipes_layouts()
 	{
 		return [
 			'primary' => ['primary', '{TEXT}', false],
@@ -504,8 +506,8 @@ class ext_test extends \phpbb_database_test_case
 		global $phpbb_root_path, $phpEx;
 
 		$this->container->setParameter('core.root_path', $this->root);
-		$cache = new cache_service($this->cache, $this->config, $this->db, $this->container->get('dispatcher'), $this->root, $phpEx);
-		$manager = new manager($this->container, $this->db, $this->config, $this->filesystem, EXT_TABLE, $this->root, $phpEx, $cache);
+		$cache = new cache_service($this->cache, $this->config, $this->db, $this->container->get('event_dispatcher'), $this->root, $phpEx);
+		$manager = new manager($this->container, $this->db, $this->config, new finder_factory($cache, true, $this->root, $phpEx), EXT_TABLE, $this->root, $cache);
 		$extension_path = $manager->get_extension_path(self::EXTENSION, true);
 		$this->filesystem->mkdir($extension_path . 'migrations');
 

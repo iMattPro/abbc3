@@ -5,7 +5,7 @@ on: [push, pull_request]
 jobs:
     call-tests:
         name: Extension tests
-        uses: phpbb-extensions/test-framework/.github/workflows/tests.yml@3.3.x
+        uses: phpbb-extensions/test-framework/.github/workflows/tests.yml@master
         with:
             EXTNAME: vse/abbc3   # Your extension vendor/package name
             CODECOV: 1           # Run code coverage via codecov? 1 or 0

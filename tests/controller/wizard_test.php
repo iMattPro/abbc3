@@ -60,7 +60,7 @@ class wizard_test extends \phpbb_test_case
 		);
 	}
 
-	public function bbcode_wizard_data()
+	public static function bbcode_wizard_data()
 	{
 		return [
 			['bbvideo', true, 200, '@vse_abbc3/abbc3_bbvideo_wizard.html'],
@@ -124,7 +124,7 @@ class wizard_test extends \phpbb_test_case
 		self::assertEquals(200, $response->getStatusCode());
 	}
 
-	public function bbcode_wizard_fails_data()
+	public static function bbcode_wizard_fails_data()
 	{
 		return [
 			['bbvideo', false],

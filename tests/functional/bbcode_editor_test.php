@@ -32,7 +32,7 @@ class bbcode_editor_test extends \phpbb_functional_test_case
 		$this->get_db();
 		$this->db->sql_query("UPDATE " . self::$config['table_prefix'] . "abbc3_toolbar SET font_icon = 'star', icon = 'glow' WHERE button_key = 'bbcode:glow'");
 		$this->db->sql_query("UPDATE " . self::$config['table_prefix'] . "abbc3_toolbar SET font_icon = '', icon = '' WHERE button_key = 'bbcode:fade'");
-		$this->db->sql_query("UPDATE " . CONFIG_TABLE . " SET config_value = '1' WHERE config_name = 'allow_cdn'");
+		$this->db->sql_query("UPDATE " . CONFIG_TABLE . " SET config_value = '1' WHERE config_name IN ('allow_cdn', 'abbc3_bbcode_bar')");
 		$this->db->sql_query("UPDATE " . CONFIG_TEXT_TABLE . " SET config_value = '[\"Droid Sans\",\"Roboto\"]' WHERE config_name = 'abbc3_google_fonts'");
 		$this->purge_cache();
 		$this->login();
@@ -103,6 +103,9 @@ class bbcode_editor_test extends \phpbb_functional_test_case
 	 */
 	public function test_quick_reply()
 	{
+		$this->db->sql_query("UPDATE " . CONFIG_TABLE . " SET config_value = '1' WHERE config_name IN ('allow_quick_reply', 'abbc3_qr_bbcodes')");
+		$this->db->sql_query('UPDATE ' . FORUMS_TABLE . ' SET forum_flags = forum_flags | ' . FORUM_FLAG_QUICK_REPLY . ' WHERE forum_id = 2');
+		$this->purge_cache();
 		$crawler = self::request('GET', 'viewtopic.php?f=2&p=1&sid=' . $this->sid);
 		$this->run_checks($crawler);
 	}

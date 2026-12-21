@@ -64,7 +64,7 @@ class faq_test extends \phpbb_database_test_case
 		$this->bbcodes_help = new \vse\abbc3\core\bbcodes_help($bbcodes_display, $config, $db, $this->language, $this->template);
 	}
 
-	public function faq_test_data()
+	public static function faq_test_data()
 	{
 		return [
 			[1, ['ABBC3_FONT_HELPLINE', 'ABBC3_HIGHLIGHT_HELPLINE', 'ABBC3_ALIGN_HELPLINE', 'ABBC3_AUTOVIDEO_HELPLINE']],
@@ -79,31 +79,26 @@ class faq_test extends \phpbb_database_test_case
 	{
 		$this->user->data['user_id'] = $user_id;
 
+		$calls = [];
 		$this->template->expects(self::exactly(count($expected) + 1))
 			->method('assign_block_vars')
-			->withConsecutive(
-				['faq_block', [
-					'BLOCK_TITLE'	=> 'ABBC3_FAQ_TITLE',
-					'SWITCH_COLUMN'	=> false,
-				]],
-				['faq_block.faq_row', [
-					'FAQ_QUESTION'	=> @$expected[0],
-					'FAQ_ANSWER'	=> 'ABBC3_FAQ_ANSWER',
-				]],
-				['faq_block.faq_row', [
-					'FAQ_QUESTION'	=> @$expected[1],
-					'FAQ_ANSWER'	=> 'ABBC3_FAQ_ANSWER',
-				]],
-				['faq_block.faq_row', [
-					'FAQ_QUESTION'	=> @$expected[2],
-					'FAQ_ANSWER'	=> 'ABBC3_FAQ_ANSWER',
-				]],
-				['faq_block.faq_row', [
-					'FAQ_QUESTION'	=> @$expected[3],
-					'FAQ_ANSWER'	=> 'ABBC3_FAQ_ANSWER',
-				]]
-			);
+			->willReturnCallback(function ($block, $vars) use (&$calls) {
+				$calls[] = [$block, $vars];
+			});
 
 		$this->bbcodes_help->faq();
+
+		$expected_calls = [['faq_block', [
+			'BLOCK_TITLE' => 'ABBC3_FAQ_TITLE',
+			'SWITCH_COLUMN' => false,
+		]]];
+		foreach ($expected as $question)
+		{
+			$expected_calls[] = ['faq_block.faq_row', [
+				'FAQ_QUESTION' => $question,
+				'FAQ_ANSWER' => 'ABBC3_FAQ_ANSWER',
+			]];
+		}
+		self::assertSame($expected_calls, $calls);
 	}
 }

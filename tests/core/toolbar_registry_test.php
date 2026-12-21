@@ -8,7 +8,6 @@
 
 namespace vse\abbc3\tests\core;
 
-use phpbb\db\tools\factory;
 use vse\abbc3\core\toolbar_registry;
 use vse\abbc3\core\toolbar_repository;
 
@@ -70,35 +69,26 @@ class toolbar_registry_test extends acp_base
 
 	public function test_saving_and_clearing_toolbar_font_icon_preserves_native_icon()
 	{
-		$tools = (new factory())->get($this->db);
-		$tools->sql_column_add(BBCODES_TABLE, 'bbcode_font_icon', ['VCHAR:64', '']);
-		try
-		{
-			$this->db->sql_query('UPDATE ' . BBCODES_TABLE . " SET bbcode_font_icon = 'heart' WHERE bbcode_id = 14");
-			$repository = new toolbar_repository($this->db, 'phpbb_');
-			$registry = new toolbar_registry($repository);
-			$repository->sync_bbcode(14, 'highlight=');
-			$registry->add_custom(['name' => 'highlight', 'tag' => 'highlight=', 'bbcode_id' => 14, 'type' => 'button', 'label' => 'Highlight']);
-			$placements = ['more' => ['bbcode:highlight']];
+		$this->db->sql_query('UPDATE ' . BBCODES_TABLE . " SET bbcode_font_icon = 'heart' WHERE bbcode_id = 14");
+		$repository = new toolbar_repository($this->db, 'phpbb_');
+		$registry = new toolbar_registry($repository);
+		$repository->sync_bbcode(14, 'highlight=');
+		$registry->add_custom(['name' => 'highlight', 'tag' => 'highlight=', 'bbcode_id' => 14, 'type' => 'button', 'label' => 'Highlight']);
+		$placements = ['more' => ['bbcode:highlight']];
 
-			foreach (['star', ''] as $font_icon)
-			{
-				$repository->save_layout($placements, [], ['bbcode:highlight' => $font_icon]);
-				$editor = $registry->get_editor_buttons()['more'][0];
-				$admin = $registry->get_admin_buttons()['more'][0];
-				self::assertSame($font_icon, $editor['font_icon']);
-				self::assertSame($font_icon, $admin['font_icon']);
-				self::assertSame('highlight', $editor['icon']);
-
-				$result = $this->db->sql_query('SELECT bbcode_font_icon FROM ' . BBCODES_TABLE . ' WHERE bbcode_id = 14');
-				$native_icon = $this->db->sql_fetchfield('bbcode_font_icon');
-				$this->db->sql_freeresult($result);
-				self::assertSame('heart', $native_icon);
-			}
-		}
-		finally
+		foreach (['star', ''] as $font_icon)
 		{
-			$tools->sql_column_remove(BBCODES_TABLE, 'bbcode_font_icon');
+			$repository->save_layout($placements, [], ['bbcode:highlight' => $font_icon]);
+			$editor = $registry->get_editor_buttons()['more'][0];
+			$admin = $registry->get_admin_buttons()['more'][0];
+			self::assertSame($font_icon, $editor['font_icon']);
+			self::assertSame($font_icon, $admin['font_icon']);
+			self::assertSame('highlight', $editor['icon']);
+
+			$result = $this->db->sql_query('SELECT bbcode_font_icon FROM ' . BBCODES_TABLE . ' WHERE bbcode_id = 14');
+			$native_icon = $this->db->sql_fetchfield('bbcode_font_icon');
+			$this->db->sql_freeresult($result);
+			self::assertSame('heart', $native_icon);
 		}
 	}
 }

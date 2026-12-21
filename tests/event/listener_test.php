@@ -54,7 +54,7 @@ class listener_test extends listener_base
 		})));
 	}
 
-	public function attachment_sorting_versions(): array
+	public static function attachment_sorting_versions(): array
 	{
 		return [
 			['3.3.17', true],

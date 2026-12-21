@@ -17,7 +17,7 @@ class acp_bbcodes_modify_create_test extends acp_listener_base
 	 *
 	 * @return array Test data
 	 */
-	public function acp_bbcodes_modify_create_data()
+	public static function acp_bbcodes_modify_create_data()
 	{
 		return [
 			['$bbcode_group', '', [], [], [], ['bbcode_group' => '$bbcode_group']],

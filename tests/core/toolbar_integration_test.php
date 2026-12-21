@@ -15,6 +15,8 @@ use phpbb\config\db_text;
 use phpbb\event\dispatcher;
 use phpbb\extension\manager;
 use phpbb\filesystem\filesystem;
+use phpbb\finder\factory as finder_factory;
+use phpbb\form\form_helper;
 use phpbb\language\language;
 use phpbb\path_helper;
 use phpbb\request\request;
@@ -22,6 +24,7 @@ use phpbb\routing\helper;
 use phpbb\routing\resources_locator\resources_locator_interface;
 use phpbb\routing\router;
 use phpbb\symfony_request;
+use phpbb\template\assets_bag;
 use phpbb\template\context;
 use phpbb\template\twig\environment;
 use phpbb\template\twig\extension;
@@ -85,13 +88,13 @@ class toolbar_integration_test extends acp_base
 		$this->config_text = new db_text($this->db, CONFIG_TEXT_TABLE);
 		$this->filesystem = new filesystem();
 		$this->dispatcher = $phpbb_dispatcher = new dispatcher();
-		$this->manager = new manager(new Container(), $this->db, $this->config, $this->filesystem, EXT_TABLE, $phpbb_root_path, $phpEx);
-		$path_helper = new path_helper(new symfony_request($this->request), $this->filesystem, $this->request, $phpbb_root_path, $phpEx);
+		$this->manager = new manager(new Container(), $this->db, $this->config, new finder_factory(null, false, $phpbb_root_path, $phpEx), EXT_TABLE, $phpbb_root_path);
+		$path_helper = new path_helper(new symfony_request($this->request), $this->request, $phpbb_root_path, $phpEx);
 		$this->context = new context();
-		$environment = new environment($this->config, $this->filesystem, $path_helper, '', null, new loader($this->filesystem, ''), $this->dispatcher, ['cache' => false]);
+		$environment = new environment(new assets_bag(), $this->config, $this->filesystem, $path_helper, '', null, new loader(), $this->dispatcher, ['cache' => false]);
 		$environment->getLoader()->setPaths($phpbb_root_path . 'ext/vse/abbc3/styles/prosilver/template', 'vse_abbc3');
 		$environment->getLoader()->addPath($phpbb_root_path . 'ext/vse/abbc3/styles/all/template', 'vse_abbc3');
-		$this->template = new twig($path_helper, $this->config, $this->context, $environment, '', $this->user, [new extension($this->context, $environment, $this->user)]);
+		$this->template = new twig($path_helper, $this->config, $this->context, $environment, '', $this->user, [new extension($this->context, $environment, $this->lang)]);
 		$this->repository = new toolbar_repository($this->db, 'phpbb_');
 		$this->registry = new toolbar_registry($this->repository);
 		$this->user->data['user_id'] = 2;
@@ -109,7 +112,7 @@ class toolbar_integration_test extends acp_base
 			{
 				return ['ext/vse/abbc3/config/routing.yml'];
 			}
-		}, new YamlFileLoader(new FileLocator($phpbb_root_path)), $phpEx, '') extends router {
+		}, new YamlFileLoader(new FileLocator($phpbb_root_path)), $phpEx, '', '', '') extends router {
 			protected function create_dumped_url_generator()
 			{
 				$this->create_new_url_generator();
@@ -122,7 +125,7 @@ class toolbar_integration_test extends acp_base
 			new bbcodes_help($display, $this->config, $this->db, $this->lang, $this->template),
 			$this->config,
 			$this->config_text,
-			new helper($this->config, $router, new symfony_request($this->request), $this->request, $this->filesystem, $phpbb_root_path, $phpEx),
+			new helper($this->config, $router, new symfony_request($this->request), $this->request, $phpbb_root_path, $phpEx),
 			$this->lang,
 			$this->template,
 			$this->user,
@@ -215,11 +218,11 @@ class toolbar_integration_test extends acp_base
 		{
 			$templates['@test_hooks/event/' . $name . '.html'] = $markup;
 		}
-		$files = new loader($this->filesystem);
+		$files = new loader();
 		$files->addPath($phpbb_root_path . 'ext/vse/abbc3/styles/all/template', 'vse_abbc3');
-		$path_helper = new path_helper(new symfony_request($this->request), $this->filesystem, $this->request, $phpbb_root_path, 'php');
-		$environment = new environment($this->config, $this->filesystem, $path_helper, '', $manager, new ChainLoader([new ArrayLoader($templates), $files]), $this->dispatcher, ['cache' => false, 'debug' => true]);
-		$environment->addExtension(new extension($this->context, $environment, $this->user));
+		$path_helper = new path_helper(new symfony_request($this->request), $this->request, $phpbb_root_path, 'php');
+		$environment = new environment(new assets_bag(), $this->config, $this->filesystem, $path_helper, '', $manager, new ChainLoader([new ArrayLoader($templates), $files]), $this->dispatcher, ['cache' => false, 'debug' => true]);
+		$environment->addExtension(new extension($this->context, $environment, $this->lang));
 
 		$template = '@vse_abbc3/abbc3_posting_buttons.html';
 		$html = $environment->render($template, ['HOOK_CONTROLS' => true]);
@@ -237,7 +240,7 @@ class toolbar_integration_test extends acp_base
 		self::assertStringNotContainsString('data-abbc3-more-toggle', $environment->render($template));
 	}
 
-	public function composer_availability()
+	public static function composer_availability()
 	{
 		return [
 			'Media Embed unavailable, Pipes disabled' => [false, 1, 0, false],
@@ -249,15 +252,18 @@ class toolbar_integration_test extends acp_base
 	/** @dataProvider composer_availability */
 	public function test_composer_availability_preserves_complete_layout($mediaembed_enabled, $media_setting, $pipes_setting, $media_available)
 	{
-		$language_files = [['posting'], ['acp_abbc3', 'vse/abbc3']];
+		$language_files = [['posting', null], ['acp_abbc3', 'vse/abbc3']];
 		if ($media_available)
 		{
 			$language_files[] = ['common', 'phpbb/mediaembed'];
 		}
 		$this->lang = $this->createMock(language::class);
+		$loaded_language_files = [];
 		$this->lang->expects(self::exactly(count($language_files)))
 			->method('add_lang')
-			->withConsecutive(...$language_files);
+			->willReturnCallback(function (...$args) use (&$loaded_language_files) {
+				$loaded_language_files[] = $args;
+			});
 
 		$media = 'extension:phpbb/mediaembed:media';
 		$this->db->sql_query("INSERT INTO phpbb_abbc3_toolbar (button_key, button_type, placement, sort_order, icon) VALUES
@@ -270,6 +276,7 @@ class toolbar_integration_test extends acp_base
 		$manager->method('is_enabled')->with('phpbb/mediaembed')->willReturn($mediaembed_enabled);
 		$manager->method('get_finder')->willReturn($this->manager->get_finder());
 		$this->controller($manager)->handle();
+		self::assertSame($language_files, $loaded_language_files);
 
 		$rows = $this->context->get_data_ref()['toolbar_primary'];
 		self::assertSame(['core:bold', $media, 'action:pipes'], array_column($rows, 'KEY'));
@@ -381,7 +388,7 @@ class toolbar_integration_test extends acp_base
 		self::assertSame($layout, $this->repository->get_layout());
 	}
 
-	public function media_sites()
+	public static function media_sites()
 	{
 		return [
 			'YouTube preferred over alphabetic first' => [['youtube', 'vimeo'], false, ['Vimeo', 'YouTube'], 'YouTube'],
@@ -453,7 +460,7 @@ class toolbar_integration_test extends acp_base
 		);
 	}
 
-	public function acp_submissions()
+	public static function acp_submissions()
 	{
 		return [
 			'valid icon choice' => ['setting', ['setting_name' => 'abbc3_icons_type', 'setting_value' => 'svg'], true, E_USER_NOTICE, 'svg', 'more'],
@@ -515,7 +522,7 @@ class toolbar_integration_test extends acp_base
 
 	private function controller(?manager $manager = null)
 	{
-		global $phpbb_extension_manager, $config, $request, $template, $phpbb_dispatcher;
+		global $phpbb_extension_manager, $config, $request, $template, $phpbb_dispatcher, $phpbb_container;
 		$phpbb_extension_manager = $this->manager;
 		$config = new \phpbb\config\db($this->db, new dummy(), CONFIG_TABLE);
 		foreach ($this->config as $name => $value)
@@ -523,6 +530,8 @@ class toolbar_integration_test extends acp_base
 			$config->set($name, $value);
 		}
 		$config->set('form_token_lifetime', 7200);
+		$phpbb_container = new Container();
+		$phpbb_container->set('form_helper', new form_helper($config, $this->request, $this->user));
 
 		$request = $this->request;
 		$template = $this->template;

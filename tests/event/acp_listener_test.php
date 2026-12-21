@@ -62,7 +62,7 @@ class acp_listener_test extends acp_listener_base
 		]));
 	}
 
-	public function other_extension_actions()
+	public static function other_extension_actions()
 	{
 		return [
 			'disable another extension' => ['disable_pre', 'phpbb/mediaembed', 'acp_ext_disable'],

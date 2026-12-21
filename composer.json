@@ -29,6 +29,9 @@
 			"directory": "/customise/db/extension/advanced_bbcode_box",
 			"filename": "version_check",
 			"ssl": true
+		},
+		"branch-alias": {
+			"dev-dev/4.0": "3.4.x-dev"
 		}
 	},
 	"require-dev": {
