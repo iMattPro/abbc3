@@ -250,7 +250,7 @@ class listener implements EventSubscriberInterface
 	 */
 	protected function get_google_fonts()
 	{
-		$fonts = json_decode($this->config_text->get('abbc3_google_fonts'), true);
+		$fonts = json_decode($this->config_text->get('abbc3_google_fonts') ?? '', true);
 		if (!is_array($fonts))
 		{
 			return [];
