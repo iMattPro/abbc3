@@ -25,9 +25,10 @@
 			</div>
 		{% else %}
 			{% set icon = icons[button.ICON] ?? null %}
-			{% set has_icon = button.FONT_ICON or icon %}
+			{% set font_icon = button.FONT_ICON ?: (icon ? '' : button.NATIVE_FONT_ICON) %}
+			{% set has_icon = font_icon or icon %}
 			<button type="button"
-				class="abbc3-control{{ button.FONT_ICON ? ' abbc3-control--font-icon' : (icon ? ' abbc3-control--icon' : ' abbc3-control--text') }}"
+				class="abbc3-control{{ font_icon ? ' abbc3-control--font-icon' : (icon ? ' abbc3-control--icon' : ' abbc3-control--text') }}"
 				{% if button.ACCESSKEY %}accesskey="{{ button.ACCESSKEY }}"{% endif %}
 				data-abbc3-action="{{ button.TYPE == 'color' ? 'color' : (button.TYPE == 'plain' ? 'plain' : button.ACTION) }}"
 				data-abbc3-open="{{ button.OPEN }}"
@@ -35,7 +36,7 @@
 				data-abbc3-name="{{ button.NAME }}"
 				aria-label="{{ lang(button.LABEL)|e('html_attr') }}"
 				title="{{ lang(button.LABEL)|e('html_attr') }}">
-				{% if button.FONT_ICON %}<i class="fa fa-{{ button.FONT_ICON }} fa-fw abbc3-control__font-icon" aria-hidden="true"></i>{% elseif icon %}<img class="abbc3-control__icon" src="{{ root ~ icon }}" alt="" aria-hidden="true">{% endif %}
+				{% if font_icon %}<i class="fa fa-{{ font_icon }} fa-fw abbc3-control__font-icon" aria-hidden="true"></i>{% elseif icon %}<img class="abbc3-control__icon" src="{{ root ~ icon }}" alt="" aria-hidden="true">{% endif %}
 				<span class="abbc3-control__fallback{{ has_icon ? ' abbc3-control__fallback--hidden' }}">{{ button.NAME }}</span>
 			</button>
 		{% endif %}

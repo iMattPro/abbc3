@@ -99,6 +99,7 @@ services:
             - '%text_formatter.cache.renderer.key%'
             - '@vse.abbc3.toolbar_repository'
             - '@vse.abbc3.toolbar_registry'
+            - '@dbal.tools'
 
     vse.abbc3.wizard:
         class: vse\abbc3\controller\wizard

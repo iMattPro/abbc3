@@ -13,6 +13,7 @@ namespace vse\abbc3\controller;
 use phpbb\cache\driver\driver_interface as cache;
 use phpbb\config\config;
 use phpbb\config\db_text;
+use phpbb\db\tools\tools_interface;
 use phpbb\extension\manager as ext_manager;
 use phpbb\language\language;
 use phpbb\request\request;
@@ -56,6 +57,9 @@ class acp_controller
 	/** @var toolbar_registry */
 	protected $toolbar_registry;
 
+	/** @var tools_interface */
+	protected $db_tools;
+
 	/** @var string */
 	public $u_action;
 
@@ -76,8 +80,9 @@ class acp_controller
 	 * @param string $renderer_key TextFormatter renderer cache key
 	 * @param toolbar_repository $toolbar_repository Toolbar layout storage
 	 * @param toolbar_registry $toolbar_registry Toolbar buttons for the ACP
+	 * @param tools_interface $db_tools Database schema tools
 	 */
-	public function __construct(cache $cache, config $config, db_text $db_text, ext_manager $ext_manager, language $language, request $request, template $template, $parser_key, $renderer_key, toolbar_repository $toolbar_repository, toolbar_registry $toolbar_registry)
+	public function __construct(cache $cache, config $config, db_text $db_text, ext_manager $ext_manager, language $language, request $request, template $template, $parser_key, $renderer_key, toolbar_repository $toolbar_repository, toolbar_registry $toolbar_registry, tools_interface $db_tools)
 	{
 		$this->cache = $cache;
 		$this->config = $config;
@@ -90,6 +95,7 @@ class acp_controller
 		$this->renderer_key = $renderer_key;
 		$this->toolbar_repository = $toolbar_repository;
 		$this->toolbar_registry = $toolbar_registry;
+		$this->db_tools = $db_tools;
 	}
 
 	/**
@@ -117,6 +123,7 @@ class acp_controller
 			$this->save_scope($this->request->variable('abbc3_save_scope', ''));
 		}
 
+		$this->toolbar_repository->set_include_native_font_icons($this->db_tools->sql_column_exists(BBCODES_TABLE, 'bbcode_font_icon'));
 		$this->toolbar_repository->reconcile_layout([], true);
 		$this->display_settings();
 	}
@@ -186,6 +193,7 @@ class acp_controller
 					'LABEL' => $button['label'],
 					'ICON' => $button['icon'],
 					'FONT_ICON' => $button['font_icon'],
+					'NATIVE_FONT_ICON' => $button['native_font_icon'],
 					'CONDITION' => $condition,
 					'AVAILABLE' => $toolbar_capabilities[$condition] ?? true,
 				]);
