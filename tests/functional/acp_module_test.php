@@ -102,6 +102,7 @@ class acp_module_test extends \phpbb_functional_test_case
 		self::assertStringNotContainsString('BBCODE_B_HELP', $crawler->text());
 		self::assertSame($this->lang('BBCODE_B_HELP'), $crawler->filter('[data-key="core:bold"] [data-item-select]')->attr('title'));
 		self::assertLessThan(strpos($crawler->html(), $this->lang('ABBC3_LEGEND_ADD_ONS')), strpos($crawler->html(), $this->lang('ABBC3_TOOLBAR_COMPOSER')));
+		self::assertNull($crawler->filter('[data-key="bbcode:fade"]')->attr('data-native-font-icon'));
 
 		// Check the BBCodes module is installed in the ABBC3 module
 		$this->assertContainsLang('ACP_BBCODES', $crawler->filter("#menu")->text());

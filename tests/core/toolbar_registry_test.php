@@ -69,7 +69,12 @@ class toolbar_registry_test extends acp_base
 
 	public function test_saving_and_clearing_toolbar_font_icon_preserves_native_icon()
 	{
-		$this->db->sql_query('UPDATE ' . BBCODES_TABLE . " SET bbcode_font_icon = 'heart' WHERE bbcode_id = 14");
+		$native_icons_supported = version_compare(PHPBB_VERSION, '4.0.0-a1', '>=');
+		if ($native_icons_supported)
+		{
+			$this->db->sql_query('UPDATE ' . BBCODES_TABLE . " SET bbcode_font_icon = 'heart' WHERE bbcode_id = 14");
+		}
+
 		$repository = new toolbar_repository($this->db, 'phpbb_');
 		$registry = new toolbar_registry($repository);
 		$repository->sync_bbcode(14, 'highlight=');
@@ -79,11 +84,14 @@ class toolbar_registry_test extends acp_base
 		self::assertSame('', $registry->get_admin_buttons()['more'][0]['native_font_icon']);
 		self::assertArrayNotHasKey('bbcode_font_icon', $repository->get_layout()['bbcode:highlight']);
 
-		$repository->set_include_native_font_icons(true);
-		$queries = $this->db->sql_num_queries();
-		self::assertSame('heart', $registry->get_admin_buttons()['more'][0]['native_font_icon']);
-		self::assertSame('heart', $repository->get_layout()['bbcode:highlight']['bbcode_font_icon']);
-		self::assertSame($queries + 1, $this->db->sql_num_queries());
+		if ($native_icons_supported)
+		{
+			$repository->set_include_native_font_icons(true);
+			$queries = $this->db->sql_num_queries();
+			self::assertSame('heart', $registry->get_admin_buttons()['more'][0]['native_font_icon']);
+			self::assertSame('heart', $repository->get_layout()['bbcode:highlight']['bbcode_font_icon']);
+			self::assertSame($queries + 1, $this->db->sql_num_queries());
+		}
 
 		foreach (['star', ''] as $font_icon)
 		{
@@ -92,13 +100,16 @@ class toolbar_registry_test extends acp_base
 			$admin = $registry->get_admin_buttons()['more'][0];
 			self::assertSame($font_icon, $editor['font_icon']);
 			self::assertSame($font_icon, $admin['font_icon']);
-			self::assertSame('heart', $admin['native_font_icon']);
+			self::assertSame($native_icons_supported ? 'heart' : '', $admin['native_font_icon']);
 			self::assertSame('highlight', $editor['icon']);
 
-			$result = $this->db->sql_query('SELECT bbcode_font_icon FROM ' . BBCODES_TABLE . ' WHERE bbcode_id = 14');
-			$native_icon = $this->db->sql_fetchfield('bbcode_font_icon');
-			$this->db->sql_freeresult($result);
-			self::assertSame('heart', $native_icon);
+			if ($native_icons_supported)
+			{
+				$result = $this->db->sql_query('SELECT bbcode_font_icon FROM ' . BBCODES_TABLE . ' WHERE bbcode_id = 14');
+				$native_icon = $this->db->sql_fetchfield('bbcode_font_icon');
+				$this->db->sql_freeresult($result);
+				self::assertSame('heart', $native_icon);
+			}
 		}
 
 		$repository->set_include_native_font_icons(false);

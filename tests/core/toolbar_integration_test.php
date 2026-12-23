@@ -103,6 +103,16 @@ class toolbar_integration_test extends acp_base
 
 	public static function custom_icon_fallbacks()
 	{
+		if (version_compare(PHPBB_VERSION, '4.0.0-a1', '<'))
+		{
+			return [
+				'ABBC3 font icon overrides image' => ['highlight', 'star', null, 'font-icon', 'fa-star'],
+				'ABBC3 image' => ['highlight', '', null, 'icon', '/images/icons/highlight.png'],
+				'text with no icon' => ['', '', null, 'text', 'class="abbc3-control__fallback">highlight</span>'],
+				'text with missing image' => ['missing-highlight-icon', '', null, 'text', 'class="abbc3-control__fallback">highlight</span>'],
+			];
+		}
+
 		return [
 			'ABBC3 font icon overrides image and native icon' => ['highlight', 'star', 'heart', 'font-icon', 'fa-star'],
 			'ABBC3 image overrides native icon' => ['highlight', '', 'heart', 'icon', '/images/icons/highlight.png'],
