@@ -10,6 +10,7 @@
 
 namespace vse\abbc3\controller;
 
+use phpbb\db\tools\tools_interface;
 use PHPUnit\Framework\MockObject\MockObject;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use vse\abbc3\core\toolbar_registry;
@@ -55,6 +56,9 @@ class acp_test extends \phpbb_database_test_case
 	/** @var \phpbb\db\driver\driver_interface */
 	protected $db;
 
+	/** @var tools_interface|MockObject */
+	protected $db_tools;
+
 	/** @var \phpbb_mock_extension_manager */
 	protected $ext_manager;
 
@@ -97,6 +101,8 @@ class acp_test extends \phpbb_database_test_case
 			'abbc3_auto_video' => 1,
 		]);
 		$this->db = $this->new_dbal();
+		$this->db_tools = $this->createMock(tools_interface::class);
+		$this->db_tools->method('sql_column_exists')->willReturn(false);
 		$this->config_text = new \phpbb\config\db_text($this->db, 'phpbb_config_text');
 		$this->config_text->set('abbc3_google_fonts', '["Droid Sans","Roboto"]');
 		$lang_loader = new \phpbb\language\language_file_loader($phpbb_root_path, $phpEx);
@@ -107,7 +113,7 @@ class acp_test extends \phpbb_database_test_case
 		$this->container = $phpbb_container = $this->createMock('\Symfony\Component\DependencyInjection\ContainerInterface');
 		$this->toolbar_registry = $this->createMock(toolbar_registry::class);
 		$this->toolbar_registry->method('get_admin_buttons')->willReturn([]);
-		$this->acp_controller = new \vse\abbc3\controller\acp_controller($this->cache, $this->config, $this->config_text, $this->ext_manager, $this->lang, $this->request, $this->template, '', '', $this->createMock(toolbar_repository::class), $this->toolbar_registry);
+		$this->acp_controller = new \vse\abbc3\controller\acp_controller($this->cache, $this->config, $this->config_text, $this->ext_manager, $this->lang, $this->request, $this->template, '', '', $this->createMock(toolbar_repository::class), $this->toolbar_registry, $this->db_tools);
 
 		// Used in build_select function
 		$user = new \phpbb_mock_user();
@@ -211,7 +217,7 @@ class acp_test extends \phpbb_database_test_case
 		);
 		$manager = $this->createMock(\phpbb\extension\manager::class);
 		$manager->method('get_finder')->willReturn($finder);
-		$controller = new acp_controller($this->cache, $this->config, $this->config_text, $manager, $this->lang, $this->request, $this->template, '', '', $this->createMock(toolbar_repository::class), $this->toolbar_registry);
+		$controller = new acp_controller($this->cache, $this->config, $this->config_text, $manager, $this->lang, $this->request, $this->template, '', '', $this->createMock(toolbar_repository::class), $this->toolbar_registry, $this->db_tools);
 
 		$expected = [
 			'S_ABBC3_PIPES'			=> $this->config['abbc3_pipes'],
@@ -349,7 +355,7 @@ class acp_test extends \phpbb_database_test_case
 			['setting_name', '', false, \phpbb\request\request_interface::REQUEST, 'abbc3_pipes'],
 			['setting_value', 0, false, \phpbb\request\request_interface::REQUEST, 0],
 		]);
-		$controller = new \vse\abbc3\controller\acp_controller($this->cache, $this->config, $this->config_text, $this->ext_manager, $this->lang, $this->request, $this->template, '', '', $repository, $this->toolbar_registry);
+		$controller = new \vse\abbc3\controller\acp_controller($this->cache, $this->config, $this->config_text, $this->ext_manager, $this->lang, $this->request, $this->template, '', '', $repository, $this->toolbar_registry, $this->db_tools);
 
 		try
 		{
@@ -387,7 +393,7 @@ class acp_test extends \phpbb_database_test_case
 			['toolbar_icon', ['' => ''], false, \phpbb\request\request_interface::REQUEST, $icons],
 			['toolbar_font_icon', ['' => ''], false, \phpbb\request\request_interface::REQUEST, $font_icons],
 		]);
-		$controller = new \vse\abbc3\controller\acp_controller($this->cache, $this->config, $this->config_text, $this->ext_manager, $this->lang, $this->request, $this->template, '', '', $repository, $this->toolbar_registry);
+		$controller = new \vse\abbc3\controller\acp_controller($this->cache, $this->config, $this->config_text, $this->ext_manager, $this->lang, $this->request, $this->template, '', '', $repository, $this->toolbar_registry, $this->db_tools);
 
 		try
 		{

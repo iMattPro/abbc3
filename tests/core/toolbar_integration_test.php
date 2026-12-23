@@ -12,6 +12,7 @@ use phpbb\auth\auth;
 use phpbb\cache\driver\dummy;
 use phpbb\config\config;
 use phpbb\config\db_text;
+use phpbb\db\tools\tools_interface;
 use phpbb\event\dispatcher;
 use phpbb\extension\manager;
 use phpbb\filesystem\filesystem;
@@ -97,7 +98,29 @@ class toolbar_integration_test extends acp_base
 		$this->user->data['user_id'] = 2;
 	}
 
-	public function test_posting_events_produce_editor_buttons_and_redacted_results()
+	public static function custom_icon_fallbacks()
+	{
+		if (version_compare(PHPBB_VERSION, '4.0.0-a1', '<'))
+		{
+			return [
+				'ABBC3 font icon overrides image' => ['highlight', 'star', null, 'font-icon', 'fa-star'],
+				'ABBC3 image' => ['highlight', '', null, 'icon', '/images/icons/highlight.png'],
+				'text with no icon' => ['', '', null, 'text', 'class="abbc3-control__fallback">highlight</span>'],
+				'text with missing image' => ['missing-highlight-icon', '', null, 'text', 'class="abbc3-control__fallback">highlight</span>'],
+			];
+		}
+
+		return [
+			'ABBC3 font icon overrides image and native icon' => ['highlight', 'star', 'heart', 'font-icon', 'fa-star'],
+			'ABBC3 image overrides native icon' => ['highlight', '', 'heart', 'icon', '/images/icons/highlight.png'],
+			'native icon with no ABBC3 icon' => ['', '', 'heart', 'font-icon', 'fa-heart'],
+			'native icon with missing ABBC3 image' => ['missing-highlight-icon', '', 'heart', 'font-icon', 'fa-heart'],
+			'text without the phpBB 4 icon field' => ['', '', null, 'text', 'class="abbc3-control__fallback">highlight</span>'],
+		];
+	}
+
+	/** @dataProvider custom_icon_fallbacks */
+	public function test_posting_events_produce_editor_buttons_and_redacted_results($image, $font_icon, $native_icon, $control_style, $expected_markup)
 	{
 		global $phpbb_root_path, $phpEx, $phpbb_extension_manager;
 		$phpbb_extension_manager = $this->manager;
@@ -139,7 +162,11 @@ class toolbar_integration_test extends acp_base
 		$media = 'extension:phpbb/mediaembed:media';
 		$this->db->sql_query("INSERT INTO phpbb_abbc3_toolbar (button_key, button_type) VALUES ('$media', 'extension')");
 		$this->repository->set_group_ids(17, []);
-		$this->repository->save_layout(['primary' => ['bbcode:font', $media], 'more' => ['bbcode:highlight', 'bbcode:sup', 'action:pipes']], [], ['bbcode:sup' => 'star']);
+		$this->repository->save_layout(
+			['primary' => ['bbcode:font', $media], 'more' => ['bbcode:highlight', 'bbcode:sup', 'action:pipes']],
+			['bbcode:highlight' => $image],
+			['bbcode:highlight' => $font_icon, 'bbcode:sup' => 'star']
+		);
 
 		foreach ([
 			[13, 'font=', '[font={INTTEXT}]{TEXT}[/font]', 'Font &amp; family', true],
@@ -149,7 +176,7 @@ class toolbar_integration_test extends acp_base
 		] as [$id, $tag, $match, $label, $allowed])
 		{
 			$result = $this->dispatcher->trigger_event('core.display_custom_bbcodes_modify_row', [
-				'custom_tags' => ['BBCODE_HELPLINE' => $label] + ($id === 14 ? ['BBCODE_FONT_ICON' => 'heart'] : []),
+				'custom_tags' => ['BBCODE_HELPLINE' => $label] + ($id === 14 && $native_icon !== null ? ['BBCODE_FONT_ICON' => $native_icon] : []),
 				'row' => ['bbcode_id' => $id, 'bbcode_tag' => $tag, 'bbcode_match' => $match],
 			]);
 			self::assertSame($allowed, $result['custom_tags']['S_CUSTOM_BBCODE_ALLOWED'], $tag);
@@ -163,14 +190,22 @@ class toolbar_integration_test extends acp_base
 		self::assertSame(['[highlight=yellow]', '[sup]', ''], array_column($blocks['abbc3_more'], 'OPEN'));
 		self::assertSame(['[/highlight]', '[/sup]', ''], array_column($blocks['abbc3_more'], 'CLOSE'));
 		self::assertSame(['', '', 'wizard'], array_column($blocks['abbc3_more'], 'ACTION'));
-		self::assertSame(['', 'star', ''], array_column($blocks['abbc3_more'], 'FONT_ICON'));
+		self::assertSame([$font_icon, 'star', ''], array_column($blocks['abbc3_more'], 'FONT_ICON'));
 		self::assertSame(['Open Sans', 'Roboto'], $this->context->retrieve_var('ABBC3_BBCODE_FONTS')['ABBC3_GOOGLE_FONTS']);
 		self::assertStringContainsString('/wizard/bbcode/url', $this->context->retrieve_var('UA_ABBC3_URL_WIZARD'));
 
 		$this->lang->add_lang('abbc3', 'vse/abbc3');
 		$this->template->set_filenames(['body' => '@vse_abbc3/abbc3_posting_buttons.html']);
+		$html = $this->template->assign_display('body');
+		$document = new \DOMDocument();
+		$document->loadHTML($html);
+		$xpath = new \DOMXPath($document);
+		$highlight = $xpath->query('//button[@data-abbc3-name="highlight"]')->item(0);
+		self::assertInstanceOf(\DOMElement::class, $highlight);
+		self::assertSame('abbc3-control abbc3-control--' . $control_style, $highlight->getAttribute('class'));
+		self::assertStringContainsString($expected_markup, $document->saveHTML($highlight));
 		$pipes_button = 'data-abbc3-name="pipes"';
-		self::assertStringContainsString($pipes_button, $this->template->assign_display('body'));
+		self::assertStringContainsString($pipes_button, $html);
 		$media_button = 'data-abbc3-name="media"';
 		self::assertStringNotContainsString($media_button, $this->template->assign_display('body'));
 		$this->template->assign_var('S_BBCODE_MEDIA', true);
@@ -513,7 +548,7 @@ class toolbar_integration_test extends acp_base
 		self::assertSame($placement, (new toolbar_repository($this->db, 'phpbb_'))->get_layout()['bbcode:font']['placement']);
 	}
 
-	private function controller(?manager $manager = null)
+	private function controller(?manager $manager = null, ?tools_interface $db_tools = null)
 	{
 		global $phpbb_extension_manager, $config, $request, $template, $phpbb_dispatcher;
 		$phpbb_extension_manager = $this->manager;
@@ -531,7 +566,12 @@ class toolbar_integration_test extends acp_base
 		{
 			acp_test::$valid_form = null;
 		}
-		return new acp_controller(new dummy(), $config, $this->config_text, $manager ?? $this->manager, $this->lang, $this->request, $this->template, 'parser', 'renderer', $this->repository, $this->registry);
+		if ($db_tools === null)
+		{
+			$db_tools = $this->createMock(tools_interface::class);
+			$db_tools->method('sql_column_exists')->willReturn(false);
+		}
+		return new acp_controller(new dummy(), $config, $this->config_text, $manager ?? $this->manager, $this->lang, $this->request, $this->template, 'parser', 'renderer', $this->repository, $this->registry, $db_tools);
 	}
 
 }
