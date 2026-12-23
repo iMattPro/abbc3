@@ -41,6 +41,14 @@ class acp_module_test extends \phpbb_functional_test_case
 		$this->admin_login();
 		$db = $this->get_db();
 		$db->sql_query("UPDATE " . self::$config['table_prefix'] . "abbc3_toolbar SET font_icon = '', icon = '' WHERE button_key = 'bbcode:fade'");
+		$native_icons_supported = version_compare(PHPBB_VERSION, '4.0.0-a1', '>=');
+		if ($native_icons_supported)
+		{
+			$prefix = self::$config['table_prefix'];
+			$db->sql_query("UPDATE {$prefix}bbcodes SET bbcode_font_icon = 'heart'
+				WHERE bbcode_id = (SELECT bbcode_id FROM {$prefix}abbc3_toolbar WHERE button_key = 'bbcode:glow')");
+			$db->sql_query("UPDATE {$prefix}abbc3_toolbar SET font_icon = '', icon = '' WHERE button_key = 'bbcode:glow'");
+		}
 
 		// Check ABBC3 ACP module
 		$crawler = self::request('GET', 'adm/index.php?i=\vse\abbc3\acp\abbc3_module&mode=settings&sid=' . $this->sid);
@@ -72,6 +80,14 @@ class acp_module_test extends \phpbb_functional_test_case
 		self::assertFalse($this->get_bbcode_display_state('pipes'));
 		self::assertSame(1, $crawler->filter('[data-key="bbcode:fade"] .abbc3-item-select--text')->count());
 		self::assertSame(1, $crawler->filter('[data-key="bbcode:fade"] [data-item-icon][hidden]')->count());
+		if ($native_icons_supported)
+		{
+			$glow = $crawler->filter('[data-key="bbcode:glow"]');
+			self::assertSame(1, $glow->count());
+			self::assertSame('heart', $glow->attr('data-native-font-icon'));
+			self::assertSame(1, $glow->filter('[data-item-icon] .fa-heart')->count());
+			self::assertSame('', $glow->filter('[data-font-icon-value]')->attr('value'));
+		}
 		self::assertSame(1, $crawler->filter('[data-name="font"] [data-item-icon][aria-hidden="true"]')->count());
 		self::assertSame(0, $crawler->filter('[data-item-icon][hidden][aria-hidden], [data-inspector-icon][hidden][aria-hidden]')->count());
 		$font_icon = $crawler->filter('[data-inspector-font-icon][role="combobox"]');

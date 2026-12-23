@@ -76,6 +76,15 @@ class toolbar_registry_test extends acp_base
 		$registry->add_custom(['name' => 'highlight', 'tag' => 'highlight=', 'bbcode_id' => 14, 'type' => 'button', 'label' => 'Highlight']);
 		$placements = ['more' => ['bbcode:highlight']];
 
+		self::assertSame('', $registry->get_admin_buttons()['more'][0]['native_font_icon']);
+		self::assertArrayNotHasKey('bbcode_font_icon', $repository->get_layout()['bbcode:highlight']);
+
+		$repository->set_include_native_font_icons(true);
+		$queries = $this->db->sql_num_queries();
+		self::assertSame('heart', $registry->get_admin_buttons()['more'][0]['native_font_icon']);
+		self::assertSame('heart', $repository->get_layout()['bbcode:highlight']['bbcode_font_icon']);
+		self::assertSame($queries + 1, $this->db->sql_num_queries());
+
 		foreach (['star', ''] as $font_icon)
 		{
 			$repository->save_layout($placements, [], ['bbcode:highlight' => $font_icon]);
@@ -83,6 +92,7 @@ class toolbar_registry_test extends acp_base
 			$admin = $registry->get_admin_buttons()['more'][0];
 			self::assertSame($font_icon, $editor['font_icon']);
 			self::assertSame($font_icon, $admin['font_icon']);
+			self::assertSame('heart', $admin['native_font_icon']);
 			self::assertSame('highlight', $editor['icon']);
 
 			$result = $this->db->sql_query('SELECT bbcode_font_icon FROM ' . BBCODES_TABLE . ' WHERE bbcode_id = 14');
@@ -90,5 +100,9 @@ class toolbar_registry_test extends acp_base
 			$this->db->sql_freeresult($result);
 			self::assertSame('heart', $native_icon);
 		}
+
+		$repository->set_include_native_font_icons(false);
+		self::assertSame('', $registry->get_admin_buttons()['more'][0]['native_font_icon']);
+		self::assertArrayNotHasKey('bbcode_font_icon', $repository->get_layout()['bbcode:highlight']);
 	}
 }
