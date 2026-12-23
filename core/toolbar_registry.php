@@ -125,6 +125,7 @@ class toolbar_registry
 			$button['key'] = $key;
 			$button['icon'] = $row['icon'];
 			$button['font_icon'] = $row['font_icon'];
+			$button['native_font_icon'] = $row['button_type'] === 'bbcode' ? ($row['bbcode_font_icon'] ?? '') : '';
 			$button['order'] = (int) $row['sort_order'];
 			$buttons[$row['placement']][] = $button;
 		}

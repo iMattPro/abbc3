@@ -319,6 +319,11 @@
 		iconSelect.value = name;
 	};
 	const fontIconName = item => item.querySelector('[data-font-icon-value]').value;
+	const resolveIcon = item => {
+		const override = fontIconName(item);
+		const path = override ? '' : iconPath(iconName(item));
+		return { fontIcon: override || (path ? '' : item.dataset.nativeFontIcon), path };
+	};
 	const normalizeFontIcon = value => value.trim().replace(/^fa-/i, '').toLowerCase().replace(/[^a-z0-9-]/g, '');
 	const isSelectControl = item => item.dataset.type === 'size' || item.dataset.name === 'font';
 	const setIconVisibility = (container, visible) => {
@@ -341,7 +346,7 @@
 			setIconVisibility(container, true);
 			return;
 		}
-		const fontIcon = fontIconName(item);
+		const { fontIcon, path } = resolveIcon(item);
 		if (fontIcon) {
 			const icon = document.createElement('i');
 			icon.className = `fa fa-${fontIcon} fa-fw`;
@@ -350,7 +355,6 @@
 			setIconVisibility(container, true);
 			return;
 		}
-		const path = iconPath(iconName(item));
 		if (!path) {
 			setIconVisibility(container, false);
 			return;
@@ -388,8 +392,7 @@
 		control.tabIndex = -1;
 		control.title = item.dataset.label;
 		control.setAttribute('aria-hidden', 'true');
-		const fontIcon = fontIconName(item);
-		const path = fontIcon ? '' : iconPath(iconName(item));
+		const { fontIcon, path } = resolveIcon(item);
 		if (fontIcon) {
 			control.classList.add('abbc3-control--font-icon');
 			const icon = document.createElement('i');

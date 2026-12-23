@@ -293,6 +293,7 @@ class listener implements EventSubscriberInterface
 				'action' => $action,
 				'tag' => $event['row']['bbcode_tag'],
 				'bbcode_id' => (int) $event['row']['bbcode_id'],
+				'native_font_icon' => $custom['BBCODE_FONT_ICON'] ?? '',
 			]);
 		}
 	}
@@ -351,6 +352,7 @@ class listener implements EventSubscriberInterface
 			'CONDITION' => $button['condition'] ?? '',
 			'ICON' => $button['icon'] ?? $button['name'],
 			'FONT_ICON' => $button['font_icon'] ?? '',
+			'NATIVE_FONT_ICON' => $button['native_font_icon'] ?? '',
 			'ACTION' => $button['action'] ?? '',
 		];
 	}

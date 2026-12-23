@@ -24,6 +24,7 @@ class toolbar_repository
 	protected $groups_table;
 
 	protected $layout;
+	protected $include_native_font_icons = false;
 	protected $group_ids;
 	protected $group_rules;
 
@@ -41,7 +42,21 @@ class toolbar_repository
 	}
 
 	/**
-	 * Load the saved toolbar layout with custom BBCode names and help lines.
+	 * Select native font icons when the ACP has verified the column exists.
+	 *
+	 * @param bool $include Include native font icons in layout reads
+	 */
+	public function set_include_native_font_icons(bool $include): void
+	{
+		if ($this->include_native_font_icons !== $include)
+		{
+			$this->include_native_font_icons = $include;
+			$this->layout = null;
+		}
+	}
+
+	/**
+	 * Load the saved toolbar layout with custom BBCode names, help lines and optional native icons.
 	 *
 	 * @return array Layout rows keyed by button key
 	 */
@@ -52,7 +67,7 @@ class toolbar_repository
 			return $this->layout;
 		}
 
-		$sql = 'SELECT t.*, b.bbcode_tag, b.bbcode_helpline
+		$sql = 'SELECT t.*, b.bbcode_tag, b.bbcode_helpline' . ($this->include_native_font_icons ? ', b.bbcode_font_icon' : '') . '
 			FROM ' . $this->toolbar_table . ' t
 			LEFT JOIN ' . BBCODES_TABLE . ' b ON b.bbcode_id = t.bbcode_id
 			ORDER BY t.placement, t.sort_order, t.button_key';
