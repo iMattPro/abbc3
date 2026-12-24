@@ -161,7 +161,8 @@ class bbcodes_display
 
 		// s9e stores paired BBCode syntax in s/e elements and standalone syntax as the entire tag body.
 		$marker = '<([se])>\[/?([\w-]+)(?=[\]\s=:/])[^<]*\]</\1>';
-		$standalone = '<([A-Z][A-Z0-9_:-]*)(?: [^>]*)?>\[([\w-]+)(?=[\]\s=:/])[^\[\]<>]*\]</\3>';
+		// Match up to the XML closing tag because quoted BBCode attributes can contain brackets.
+		$standalone = '<([A-Z][A-Z0-9_:-]*)(?: [^>]*)?>\[([\w-]+)(?=[\]\s=:/])[^<>]*\]</\3>';
 		return preg_replace_callback('#' . $marker . '|' . $standalone . '#', static function ($match) use ($restricted) {
 			$bbcode = strtolower($match[4] ?? $match[2]);
 			return ($match[3] ?? '') !== 'CODE' && isset($restricted[$bbcode]) ? '' : $match[0];

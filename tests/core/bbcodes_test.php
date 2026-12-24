@@ -393,6 +393,33 @@ class bbcodes_test extends \phpbb_database_test_case
 		self::assertSame($xml, $this->bbcodes_manager($repository)->prepare_quote_text($xml, '', 'Hidden content'));
 	}
 
+	public function test_quote_removes_standalone_bbcode_with_brackets_in_its_attribute(): void
+	{
+		$repository = $this->createMock(toolbar_repository::class);
+		$repository->method('get_all_group_rules')->willReturn(['notice' => [6]]);
+		$configurator = new \s9e\TextFormatter\Configurator();
+		$configurator->BBCodes->addFromRepository('CODE');
+		$configurator->BBCodes->addFromRepository('QUOTE');
+		$configurator->BBCodes->addCustom('[notice={TEXT}]', '<strong>{TEXT}</strong>');
+		$parser = $configurator->finalize(['returnRenderer' => false])['parser'];
+		$notice = '[notice="a [b] c"]';
+		$xml = $parser->parse('Read this: ' . $notice . 'Next line.');
+		self::assertStringContainsString('<NOTICE ', $xml);
+
+		$this->user->data['user_id'] = 2;
+		self::assertSame($xml, $this->bbcodes_manager($repository)->prepare_quote_text($xml, '', 'Hidden content'));
+
+		$this->user->data['user_id'] = 3;
+		$display = $this->bbcodes_manager($repository);
+		$quote = \s9e\TextFormatter\Unparser::unparse($display->prepare_quote_text($xml, '', 'Hidden content'));
+		self::assertSame('Read this: Next line.', $quote);
+		$code = $parser->parse('[code]' . $notice . '[/code]');
+		self::assertSame($code, $display->prepare_quote_text($code, '', 'Hidden content'));
+		$parser->disableTag('NOTICE');
+		$parser->parse('[quote]' . $quote . '[/quote]');
+		self::assertSame([], $parser->getLogger()->getLogs());
+	}
+
 	public function test_direct_download_checks_legacy_attachment_indexes(): void
 	{
 		$this->user->data = ['user_id' => 2, 'is_bot' => true];
