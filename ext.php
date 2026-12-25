@@ -55,6 +55,12 @@ class ext extends \phpbb\extension\base
 				{
 					$filesystem->mkdir($icon_path);
 				}
+
+				$index = $icon_path . '/index.htm';
+				if (!file_exists($index) && !is_link($index))
+				{
+					$filesystem->touch($index);
+				}
 			}
 			catch (filesystem_exception $e)
 			{
